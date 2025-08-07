@@ -58,7 +58,7 @@
  * @param[in] toplev_boxlist top level box list
  * @return                   if correct (true) or wrong (false)
  */
-OPJ_BOOL check_JP2boxidx(boxlist_param_t *toplev_boxlist);
+CI_BOOL check_JP2boxidx(boxlist_param_t *toplev_boxlist);
 
 /**
  * set code index parameters (parse cidx box)
@@ -68,7 +68,7 @@ OPJ_BOOL check_JP2boxidx(boxlist_param_t *toplev_boxlist);
  * @param[out] codeidx  pointer to index parameters
  * @return              if succeeded (true) or failed (false)
  */
-OPJ_BOOL set_cidxdata(box_param_t *cidx_box, index_param_t *codeidx);
+CI_BOOL set_cidxdata(box_param_t *cidx_box, index_param_t *codeidx);
 
 index_param_t * parse_jp2file(int fd)
 {
@@ -99,11 +99,11 @@ index_param_t * parse_jp2file(int fd)
         return NULL;
     }
 
-    jp2idx = (index_param_t *)opj_malloc(sizeof(index_param_t));
+    jp2idx = (index_param_t *)ci_malloc(sizeof(index_param_t));
 
     if (!set_cidxdata(cidx, jp2idx)) {
         fprintf(FCGI_stderr, "Error: Not correctl format in cidx box\n");
-        opj_free(jp2idx);
+        ci_free(jp2idx);
         delete_boxlist(&toplev_boxlist);
         return NULL;
     }
@@ -202,27 +202,27 @@ void delete_index(index_param_t **index)
     for (i = 0; i < (int)((*index)->SIZ.XTnum * (*index)->SIZ.YTnum); i++) {
         delete_mhixbox(&((*index)->tileheader[i]));
     }
-    opj_free((*index)->tileheader);
+    ci_free((*index)->tileheader);
 
     for (i = 0; i < (*index)->SIZ.Csiz; i++) {
         delete_faixbox(&((*index)->precpacket[i]));
     }
-    opj_free((*index)->precpacket);
+    ci_free((*index)->precpacket);
 
-    opj_free(*index);
+    ci_free(*index);
 }
 
 void delete_COD(CODmarker_param_t COD)
 {
     if (COD.XPsiz) {
-        opj_free(COD.XPsiz);
+        ci_free(COD.XPsiz);
     }
     if (COD.YPsiz) {
-        opj_free(COD.YPsiz);
+        ci_free(COD.YPsiz);
     }
 }
 
-OPJ_BOOL check_JP2boxidx(boxlist_param_t *toplev_boxlist)
+CI_BOOL check_JP2boxidx(boxlist_param_t *toplev_boxlist)
 {
     box_param_t *iptr, *fidx, *prxy;
     box_param_t *cidx, *jp2c;
@@ -265,13 +265,13 @@ OPJ_BOOL check_JP2boxidx(boxlist_param_t *toplev_boxlist)
         fprintf(FCGI_stderr, "Reference jp2c header in prxy box not correct\n");
     }
     pos += obh->headlen;
-    opj_free(obh);
+    ci_free(obh);
 
     ni = fetch_DBox1byte(prxy, pos);
     if (ni != 1) {
         fprintf(FCGI_stderr, "Multiple indexes not supported\n");
-        opj_free(prxy);
-        return OPJ_FALSE;
+        ci_free(prxy);
+        return CI_FALSE;
     }
     pos += 1;
 
@@ -286,11 +286,11 @@ OPJ_BOOL check_JP2boxidx(boxlist_param_t *toplev_boxlist)
         fprintf(FCGI_stderr, "Reference cidx header in prxy box not correct\n");
     }
     pos += ibh->headlen;
-    opj_free(ibh);
+    ci_free(ibh);
 
-    opj_free(prxy);
+    ci_free(prxy);
 
-    return OPJ_TRUE;
+    return CI_TRUE;
 }
 
 /**
@@ -301,7 +301,7 @@ OPJ_BOOL check_JP2boxidx(boxlist_param_t *toplev_boxlist)
  * @param[out] jp2idx   pointer to index parameters
  * @return              if succeeded (true) or failed (false)
  */
-OPJ_BOOL set_cptrdata(box_param_t *cidx_box, index_param_t *jp2idx);
+CI_BOOL set_cptrdata(box_param_t *cidx_box, index_param_t *jp2idx);
 
 /**
  * set code index parameters from mhix box for main header
@@ -312,7 +312,7 @@ OPJ_BOOL set_cptrdata(box_param_t *cidx_box, index_param_t *jp2idx);
  * @param[out] jp2idx     pointer to index parameters
  * @return                if succeeded (true) or failed (false)
  */
-OPJ_BOOL set_mainmhixdata(box_param_t *cidx_box, codestream_param_t codestream,
+CI_BOOL set_mainmhixdata(box_param_t *cidx_box, codestream_param_t codestream,
                           index_param_t *jp2idx);
 
 /**
@@ -323,7 +323,7 @@ OPJ_BOOL set_mainmhixdata(box_param_t *cidx_box, codestream_param_t codestream,
  * @param[out] jp2idx     pointer to index parameters
  * @return                if succeeded (true) or failed (false)
  */
-OPJ_BOOL set_tpixdata(box_param_t *cidx_box, index_param_t *jp2idx);
+CI_BOOL set_tpixdata(box_param_t *cidx_box, index_param_t *jp2idx);
 
 /**
  * set code index parameters from thix box
@@ -333,7 +333,7 @@ OPJ_BOOL set_tpixdata(box_param_t *cidx_box, index_param_t *jp2idx);
  * @param[out] jp2idx     pointer to index parameters
  * @return                if succeeded (true) or failed (false)
  */
-OPJ_BOOL set_thixdata(box_param_t *cidx_box, index_param_t *jp2idx);
+CI_BOOL set_thixdata(box_param_t *cidx_box, index_param_t *jp2idx);
 
 /**
  * set code index parameters from ppix box
@@ -343,9 +343,9 @@ OPJ_BOOL set_thixdata(box_param_t *cidx_box, index_param_t *jp2idx);
  * @param[out] jp2idx     pointer to index parameters
  * @return                if succeeded (true) or failed (false)
  */
-OPJ_BOOL set_ppixdata(box_param_t *cidx_box, index_param_t *jp2idx);
+CI_BOOL set_ppixdata(box_param_t *cidx_box, index_param_t *jp2idx);
 
-OPJ_BOOL set_cidxdata(box_param_t *cidx_box, index_param_t *jp2idx)
+CI_BOOL set_cidxdata(box_param_t *cidx_box, index_param_t *jp2idx)
 {
     box_param_t *manf_box;
     manfbox_param_t *manf;
@@ -361,58 +361,58 @@ OPJ_BOOL set_cidxdata(box_param_t *cidx_box, index_param_t *jp2idx)
 
     if (!search_boxheader("mhix", manf)) {
         fprintf(FCGI_stderr, "Error: mhix box not present in manfbox\n");
-        opj_free(jp2idx);
+        ci_free(jp2idx);
         delete_manfbox(&manf);
-        return OPJ_FALSE;
+        return CI_FALSE;
     }
     set_mainmhixdata(cidx_box, codestream, jp2idx);
 
     if (!search_boxheader("tpix", manf)) {
         fprintf(FCGI_stderr, "Error: tpix box not present in manfbox\n");
-        opj_free(jp2idx);
+        ci_free(jp2idx);
         delete_manfbox(&manf);
-        return OPJ_FALSE;
+        return CI_FALSE;
     }
     set_tpixdata(cidx_box, jp2idx);
 
     if (!search_boxheader("thix", manf)) {
         fprintf(FCGI_stderr, "Error: thix box not present in manfbox\n");
-        opj_free(jp2idx);
+        ci_free(jp2idx);
         delete_manfbox(&manf);
-        return OPJ_FALSE;
+        return CI_FALSE;
     }
     set_thixdata(cidx_box, jp2idx);
 
     if (!search_boxheader("ppix", manf)) {
         fprintf(FCGI_stderr, "Error: ppix box not present in manfbox\n");
-        opj_free(jp2idx);
+        ci_free(jp2idx);
         delete_manfbox(&manf);
-        return OPJ_FALSE;
+        return CI_FALSE;
     }
     set_ppixdata(cidx_box, jp2idx);
 
     delete_manfbox(&manf);
-    opj_free(manf_box);
+    ci_free(manf_box);
 
-    return OPJ_TRUE;
+    return CI_TRUE;
 }
 
-OPJ_BOOL set_cptrdata(box_param_t *cidx_box, index_param_t *jp2idx)
+CI_BOOL set_cptrdata(box_param_t *cidx_box, index_param_t *jp2idx)
 {
     box_param_t *box;   /**< cptr box*/
     Byte2_t dr, cont;
 
     if (!(box = gene_boxbyType(cidx_box->fd, get_DBoxoff(cidx_box),
                                get_DBoxlen(cidx_box), "cptr"))) {
-        return OPJ_FALSE;
+        return CI_FALSE;
     }
 
     /* DR: Data Reference. */
     /* If 0, the codestream or its Fragment Table box exists in the current file*/
     if ((dr = fetch_DBox2bytebigendian(box, 0))) {
         fprintf(FCGI_stderr, "Error: Codestream not present in current file\n");
-        opj_free(box);
-        return OPJ_FALSE;
+        ci_free(box);
+        return CI_FALSE;
     }
 
     /* CONT: Container Type*/
@@ -420,16 +420,16 @@ OPJ_BOOL set_cptrdata(box_param_t *cidx_box, index_param_t *jp2idx)
     /* bytes within its file or resource.*/
     if ((cont = fetch_DBox2bytebigendian(box, 2))) {
         fprintf(FCGI_stderr, "Error: Can't cope with fragmented codestreams yet\n");
-        opj_free(box);
-        return OPJ_FALSE;
+        ci_free(box);
+        return CI_FALSE;
     }
 
-    jp2idx->offset = (OPJ_OFF_T)fetch_DBox8bytebigendian(box, 4);
+    jp2idx->offset = (CI_OFF_T)fetch_DBox8bytebigendian(box, 4);
     jp2idx->length = fetch_DBox8bytebigendian(box, 12);
 
-    opj_free(box);
+    ci_free(box);
 
-    return OPJ_TRUE;
+    return CI_TRUE;
 }
 
 
@@ -443,7 +443,7 @@ OPJ_BOOL set_cptrdata(box_param_t *cidx_box, index_param_t *jp2idx)
  * @param[out] SIZ        SIZ marker parameters pointer
  * @return                if succeeded (true) or failed (false)
  */
-OPJ_BOOL set_SIZmkrdata(markeridx_param_t *sizmkidx,
+CI_BOOL set_SIZmkrdata(markeridx_param_t *sizmkidx,
                         codestream_param_t codestream, SIZmarker_param_t *SIZ);
 
 /**
@@ -456,10 +456,10 @@ OPJ_BOOL set_SIZmkrdata(markeridx_param_t *sizmkidx,
  * @param[out] COD        COD marker parameters pointer
  * @return                if succeeded (true) or failed (false)
  */
-OPJ_BOOL set_CODmkrdata(markeridx_param_t *codmkidx,
+CI_BOOL set_CODmkrdata(markeridx_param_t *codmkidx,
                         codestream_param_t codestream, CODmarker_param_t *COD);
 
-OPJ_BOOL set_mainmhixdata(box_param_t *cidx_box, codestream_param_t codestream,
+CI_BOOL set_mainmhixdata(box_param_t *cidx_box, codestream_param_t codestream,
                           index_param_t *jp2idx)
 {
     box_param_t *mhix_box;
@@ -469,13 +469,13 @@ OPJ_BOOL set_mainmhixdata(box_param_t *cidx_box, codestream_param_t codestream,
 
     if (!(mhix_box = gene_boxbyType(cidx_box->fd, get_DBoxoff(cidx_box),
                                     get_DBoxlen(cidx_box), "mhix"))) {
-        return OPJ_FALSE;
+        return CI_FALSE;
     }
 
     jp2idx->mhead_length = fetch_DBox8bytebigendian(mhix_box, 0);
 
     mhix = gene_mhixbox(mhix_box);
-    opj_free(mhix_box);
+    ci_free(mhix_box);
 
     sizmkidx = search_markeridx(0xff51, mhix);
     set_SIZmkrdata(sizmkidx, codestream, &(jp2idx->SIZ));
@@ -485,10 +485,10 @@ OPJ_BOOL set_mainmhixdata(box_param_t *cidx_box, codestream_param_t codestream,
 
     delete_mhixbox(&mhix);
 
-    return OPJ_TRUE;
+    return CI_TRUE;
 }
 
-OPJ_BOOL set_tpixdata(box_param_t *cidx_box, index_param_t *jp2idx)
+CI_BOOL set_tpixdata(box_param_t *cidx_box, index_param_t *jp2idx)
 {
     box_param_t *tpix_box;   /**< tpix box*/
     box_param_t *faix_box;   /**< faix box*/
@@ -496,112 +496,112 @@ OPJ_BOOL set_tpixdata(box_param_t *cidx_box, index_param_t *jp2idx)
     if (!(tpix_box = gene_boxbyType(cidx_box->fd, get_DBoxoff(cidx_box),
                                     get_DBoxlen(cidx_box), "tpix"))) {
         fprintf(FCGI_stderr, "Error: tpix box not present in cidx box\n");
-        return OPJ_FALSE;
+        return CI_FALSE;
     }
 
     if (!(faix_box = gene_boxbyType(tpix_box->fd, get_DBoxoff(tpix_box),
                                     get_DBoxlen(tpix_box), "faix"))) {
         fprintf(FCGI_stderr, "Error: faix box not present in tpix box\n");
-        opj_free(tpix_box);
-        return OPJ_FALSE;
+        ci_free(tpix_box);
+        return CI_FALSE;
     }
 
     jp2idx->tilepart = gene_faixbox(faix_box);
 
-    opj_free(tpix_box);
-    opj_free(faix_box);
+    ci_free(tpix_box);
+    ci_free(faix_box);
 
-    return OPJ_TRUE;
+    return CI_TRUE;
 }
 
-OPJ_BOOL set_thixdata(box_param_t *cidx_box, index_param_t *jp2idx)
+CI_BOOL set_thixdata(box_param_t *cidx_box, index_param_t *jp2idx)
 {
     box_param_t *thix_box, *manf_box, *mhix_box;
     manfbox_param_t *manf;
     boxheader_param_t *ptr;
     mhixbox_param_t *mhix;
     Byte8_t pos;
-    OPJ_OFF_T mhixseqoff;
+    CI_OFF_T mhixseqoff;
     Byte2_t tile_no;
 
     if (!(thix_box = gene_boxbyType(cidx_box->fd, get_DBoxoff(cidx_box),
                                     get_DBoxlen(cidx_box), "thix"))) {
         fprintf(FCGI_stderr, "Error: thix box not present in cidx box\n");
-        return OPJ_FALSE;
+        return CI_FALSE;
     }
 
     if (!(manf_box = gene_boxbyType(thix_box->fd, get_DBoxoff(thix_box),
                                     get_DBoxlen(thix_box), "manf"))) {
         fprintf(FCGI_stderr, "Error: manf box not present in thix box\n");
-        opj_free(thix_box);
-        return OPJ_FALSE;
+        ci_free(thix_box);
+        return CI_FALSE;
     }
 
     manf = gene_manfbox(manf_box);
     ptr = manf->first;
-    mhixseqoff = manf_box->offset + (OPJ_OFF_T)manf_box->length;
+    mhixseqoff = manf_box->offset + (CI_OFF_T)manf_box->length;
     pos = 0;
     tile_no = 0;
-    jp2idx->tileheader = (mhixbox_param_t **)opj_malloc(jp2idx->SIZ.XTnum *
+    jp2idx->tileheader = (mhixbox_param_t **)ci_malloc(jp2idx->SIZ.XTnum *
                          jp2idx->SIZ.YTnum * sizeof(mhixbox_param_t *));
 
     while (ptr) {
-        if (!(mhix_box = gene_boxbyType(thix_box->fd, mhixseqoff + (OPJ_OFF_T)pos,
+        if (!(mhix_box = gene_boxbyType(thix_box->fd, mhixseqoff + (CI_OFF_T)pos,
                                         get_DBoxlen(thix_box) - manf_box->length - pos, "mhix"))) {
             fprintf(FCGI_stderr, "Error: mhix box not present in thix box\n");
             delete_manfbox(&manf);
-            opj_free(manf_box);
-            opj_free(thix_box);
-            return OPJ_FALSE;
+            ci_free(manf_box);
+            ci_free(thix_box);
+            return CI_FALSE;
         }
         mhix = gene_mhixbox(mhix_box);
 
         pos += mhix_box->length;
         ptr = ptr->next;
 
-        opj_free(mhix_box);
+        ci_free(mhix_box);
         jp2idx->tileheader[tile_no++] = mhix;
     }
 
     delete_manfbox(&manf);
-    opj_free(manf_box);
-    opj_free(thix_box);
+    ci_free(manf_box);
+    ci_free(thix_box);
 
-    return OPJ_TRUE;
+    return CI_TRUE;
 }
 
-OPJ_BOOL set_ppixdata(box_param_t *cidx_box, index_param_t *jp2idx)
+CI_BOOL set_ppixdata(box_param_t *cidx_box, index_param_t *jp2idx)
 {
     box_param_t *ppix_box, *faix_box, *manf_box;
     manfbox_param_t *manf;     /**< manf*/
     boxheader_param_t *bh;     /**< box headers*/
     faixbox_param_t *faix;     /**< faix*/
-    OPJ_OFF_T inbox_offset;
+    CI_OFF_T inbox_offset;
     int comp_idx;
 
     if (!(ppix_box = gene_boxbyType(cidx_box->fd, get_DBoxoff(cidx_box),
                                     get_DBoxlen(cidx_box), "ppix"))) {
         fprintf(FCGI_stderr, "Error: ppix box not present in cidx box\n");
-        return OPJ_FALSE;
+        return CI_FALSE;
     }
 
     inbox_offset = get_DBoxoff(ppix_box);
     if (!(manf_box = gene_boxbyType(ppix_box->fd, inbox_offset,
                                     get_DBoxlen(ppix_box), "manf"))) {
         fprintf(FCGI_stderr, "Error: manf box not present in ppix box\n");
-        opj_free(ppix_box);
-        return OPJ_FALSE;
+        ci_free(ppix_box);
+        return CI_FALSE;
     }
 
-    opj_free(ppix_box);
+    ci_free(ppix_box);
 
     manf = gene_manfbox(manf_box);
     bh = search_boxheader("faix", manf);
-    inbox_offset = manf_box->offset + (OPJ_OFF_T)manf_box->length;
+    inbox_offset = manf_box->offset + (CI_OFF_T)manf_box->length;
 
-    opj_free(manf_box);
+    ci_free(manf_box);
 
-    jp2idx->precpacket = (faixbox_param_t **)opj_malloc(jp2idx->SIZ.Csiz * sizeof(
+    jp2idx->precpacket = (faixbox_param_t **)ci_malloc(jp2idx->SIZ.Csiz * sizeof(
                              faixbox_param_t *));
 
     for (comp_idx = 0; bh != NULL; bh = bh->next, comp_idx++) {
@@ -609,28 +609,28 @@ OPJ_BOOL set_ppixdata(box_param_t *cidx_box, index_param_t *jp2idx)
             fprintf(FCGI_stderr,
                     "Error: num of faix boxes is not identical to num of components in ppix box\n");
             delete_manfbox(&manf);
-            return OPJ_FALSE;
+            return CI_FALSE;
         }
 
         if (!(faix_box = gene_boxbyOffset(cidx_box->fd, inbox_offset))) {
             fprintf(FCGI_stderr, "Error: faix box not present in ppix box\n");
             delete_manfbox(&manf);
-            return OPJ_FALSE;
+            return CI_FALSE;
         }
 
         faix = gene_faixbox(faix_box);
         jp2idx->precpacket[comp_idx] = faix;
 
-        inbox_offset = faix_box->offset + (OPJ_OFF_T)faix_box->length;
-        opj_free(faix_box);
+        inbox_offset = faix_box->offset + (CI_OFF_T)faix_box->length;
+        ci_free(faix_box);
     }
 
     delete_manfbox(&manf);
 
-    return OPJ_TRUE;
+    return CI_TRUE;
 }
 
-OPJ_BOOL set_SIZmkrdata(markeridx_param_t *sizmkidx,
+CI_BOOL set_SIZmkrdata(markeridx_param_t *sizmkidx,
                         codestream_param_t codestream, SIZmarker_param_t *SIZ)
 {
     marker_param_t sizmkr;
@@ -644,7 +644,7 @@ OPJ_BOOL set_SIZmkrdata(markeridx_param_t *sizmkidx,
     if (sizmkidx->length != SIZ->Lsiz) {
         fprintf(FCGI_stderr, "Error: marker %#x index is not correct\n",
                 sizmkidx->code);
-        return OPJ_FALSE;
+        return CI_FALSE;
     }
 
     SIZ->Rsiz   = fetch_marker2bytebigendian(sizmkr, 2);
@@ -666,10 +666,10 @@ OPJ_BOOL set_SIZmkrdata(markeridx_param_t *sizmkidx,
         SIZ->XRsiz[i] = fetch_marker1byte(sizmkr, 39 + i * 3);
         SIZ->YRsiz[i] = fetch_marker1byte(sizmkr, 40 + i * 3);
     }
-    return OPJ_TRUE;
+    return CI_TRUE;
 }
 
-OPJ_BOOL set_CODmkrdata(markeridx_param_t *codmkidx,
+CI_BOOL set_CODmkrdata(markeridx_param_t *codmkidx,
                         codestream_param_t codestream, CODmarker_param_t *COD)
 {
     marker_param_t codmkr;
@@ -683,7 +683,7 @@ OPJ_BOOL set_CODmkrdata(markeridx_param_t *codmkidx,
     if (codmkidx->length != COD->Lcod) {
         fprintf(FCGI_stderr, "Error: marker %#x index is not correct\n",
                 codmkidx->code);
-        return OPJ_FALSE;
+        return CI_FALSE;
     }
 
     COD->Scod   = fetch_marker1byte(codmkr, 2);
@@ -692,9 +692,9 @@ OPJ_BOOL set_CODmkrdata(markeridx_param_t *codmkidx,
     COD->numOfdecomp = fetch_marker1byte(codmkr, 7);
 
     if (COD->Scod & 0x01) {
-        COD->XPsiz = (Byte4_t *)opj_malloc((OPJ_SIZE_T)(COD->numOfdecomp + 1) * sizeof(
+        COD->XPsiz = (Byte4_t *)ci_malloc((CI_SIZE_T)(COD->numOfdecomp + 1) * sizeof(
                                                Byte4_t));
-        COD->YPsiz = (Byte4_t *)opj_malloc((OPJ_SIZE_T)(COD->numOfdecomp + 1) * sizeof(
+        COD->YPsiz = (Byte4_t *)ci_malloc((CI_SIZE_T)(COD->numOfdecomp + 1) * sizeof(
                                                Byte4_t));
 
         for (i = 0; i <= COD->numOfdecomp; i++) {
@@ -704,12 +704,12 @@ OPJ_BOOL set_CODmkrdata(markeridx_param_t *codmkidx,
                                              12 + i) & 0xF0) >> 4);
         }
     } else {
-        COD->XPsiz = (Byte4_t *)opj_malloc(sizeof(Byte4_t));
-        COD->YPsiz = (Byte4_t *)opj_malloc(sizeof(Byte4_t));
+        COD->XPsiz = (Byte4_t *)ci_malloc(sizeof(Byte4_t));
+        COD->YPsiz = (Byte4_t *)ci_malloc(sizeof(Byte4_t));
 
         COD->XPsiz[0] = COD->YPsiz[0] = 1 << 15; /* pow(2,15); */
     }
-    return OPJ_TRUE;
+    return CI_TRUE;
 }
 
 
@@ -789,11 +789,11 @@ Byte4_t min(Byte4_t n1, Byte4_t n2)
     }
 }
 
-OPJ_BOOL isJPTfeasible(index_param_t index)
+CI_BOOL isJPTfeasible(index_param_t index)
 {
     if (1 < get_nmax(index.tilepart)) {
-        return OPJ_TRUE;
+        return CI_TRUE;
     } else {
-        return OPJ_FALSE;
+        return CI_FALSE;
     }
 }

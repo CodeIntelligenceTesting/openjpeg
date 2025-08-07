@@ -3,9 +3,9 @@
 file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/Temporary)
 
 set(TEMP ${CMAKE_CURRENT_BINARY_DIR}/Temporary)
-set(BASELINE_CONF ${OPJ_DATA_ROOT}/baseline/conformance)
-set(BASELINE_NR ${OPJ_DATA_ROOT}/baseline/nonregression)
-set(INPUT_CONF ${OPJ_DATA_ROOT}/input/conformance)
+set(BASELINE_CONF ${CI_DATA_ROOT}/baseline/conformance)
+set(BASELINE_NR ${CI_DATA_ROOT}/baseline/nonregression)
+set(INPUT_CONF ${CI_DATA_ROOT}/input/conformance)
 
 
 # List of components by file (normally p0_13.j2k have 257 components but for this
@@ -52,7 +52,7 @@ set(COMMENTCODEVAR FALSE)
 #    #r = 0
 
 #    add_test(ETS-C0P0-${filenameInput}-r0-decode
-#        ${EXECUTABLE_OUTPUT_PATH}/opj_decompress
+#        ${EXECUTABLE_OUTPUT_PATH}/ci_decompress
 #        -i ${INPUT_CONF}/${filenameInput}
 #        -o ${TEMP}/c0${filenameInput}-r0.pgx
 #        -r 0
@@ -74,7 +74,7 @@ set(COMMENTCODEVAR FALSE)
 
 #    add_test(NR-C0P0-${filenameInput}-r0-compare2base
 #        ${EXECUTABLE_OUTPUT_PATH}/compare_images
-#        -b ${BASELINE_NR}/opj_${filenameRefSub}-r0.pgx
+#        -b ${BASELINE_NR}/ci_${filenameRefSub}-r0.pgx
 #        -t ${TEMP}/c0${filenameInput}-r0.pgx
 #        -n ${nbComponents}
 #        -d
@@ -87,7 +87,7 @@ set(COMMENTCODEVAR FALSE)
 
 #    #r = 1
 #    add_test(ETS-C0P0-${filenameInput}-r1-decode
-#        ${EXECUTABLE_OUTPUT_PATH}/opj_decompress
+#        ${EXECUTABLE_OUTPUT_PATH}/ci_decompress
 #        -i ${INPUT_CONF}/${filenameInput}
 #        -o ${TEMP}/c0${filenameInput}-r1.pgx
 #        -r 1
@@ -109,7 +109,7 @@ set(COMMENTCODEVAR FALSE)
 
 #    add_test(NR-C0P0-${filenameInput}-r1-compare2base
 #        ${EXECUTABLE_OUTPUT_PATH}/compare_images
-#        -b ${BASELINE_NR}/opj_${filenameRefSub}-r1.pgx
+#        -b ${BASELINE_NR}/ci_${filenameRefSub}-r1.pgx
 #        -t ${TEMP}/c0${filenameInput}-r1.pgx
 #        -n ${nbComponents}
 #        -d
@@ -123,7 +123,7 @@ set(COMMENTCODEVAR FALSE)
 #  else()
 
 #    add_test(ETS-C0P0-${filenameInput}-decode
-#        ${EXECUTABLE_OUTPUT_PATH}/opj_decompress
+#        ${EXECUTABLE_OUTPUT_PATH}/ci_decompress
 #        -i ${INPUT_CONF}/${filenameInput}
 #        -o ${TEMP}/c0${filenameInput}.pgx
 #        -r ${ResFactor}
@@ -145,7 +145,7 @@ set(COMMENTCODEVAR FALSE)
 
 #    add_test(NR-C0P0-${filenameInput}-compare2base
 #        ${EXECUTABLE_OUTPUT_PATH}/compare_images
-#        -b ${BASELINE_NR}/opj_${filenameRef}
+#        -b ${BASELINE_NR}/ci_${filenameRef}
 #        -t ${TEMP}/c0${filenameInput}.pgx
 #        -n ${nbComponents}
 #        -d
@@ -191,7 +191,7 @@ set(COMMENTCODEVAR FALSE)
 
 #    #r = 0
 #    add_test(ETS-C0P1-${filenameInput}-r0-decode
-#        ${EXECUTABLE_OUTPUT_PATH}/opj_decompress
+#        ${EXECUTABLE_OUTPUT_PATH}/ci_decompress
 #        -i ${INPUT_CONF}/${filenameInput}
 #        -o ${TEMP}/c0${filenameInput}-r0.pgx
 #        -r 0
@@ -213,7 +213,7 @@ set(COMMENTCODEVAR FALSE)
 
 #    add_test(NR-C0P1-${filenameInput}-r0-compare2base
 #        ${EXECUTABLE_OUTPUT_PATH}/compare_images
-#        -b ${BASELINE_NR}/opj_${filenameRefSub}-r0.pgx
+#        -b ${BASELINE_NR}/ci_${filenameRefSub}-r0.pgx
 #        -t ${TEMP}/c0${filenameInput}-r0.pgx
 #        -n ${nbComponents}
 #        -d
@@ -226,7 +226,7 @@ set(COMMENTCODEVAR FALSE)
 
 #    #r = 3
 #    add_test(ETS-C0P1-${filenameInput}-r3-decode
-#        ${EXECUTABLE_OUTPUT_PATH}/opj_decompress
+#        ${EXECUTABLE_OUTPUT_PATH}/ci_decompress
 #        -i ${INPUT_CONF}/${filenameInput}
 #        -o ${TEMP}/c0${filenameInput}-r3.pgx
 #        -r 3
@@ -248,7 +248,7 @@ set(COMMENTCODEVAR FALSE)
 
 #    add_test(NR-C0P1-${filenameInput}-r3-compare2base
 #        ${EXECUTABLE_OUTPUT_PATH}/compare_images
-#        -b ${BASELINE_NR}/opj_${filenameRefSub}-r3.pgx
+#        -b ${BASELINE_NR}/ci_${filenameRefSub}-r3.pgx
 #        -t ${TEMP}/c0${filenameInput}-r3.pgx
 #        -n ${nbComponents}
 #        -d
@@ -262,7 +262,7 @@ set(COMMENTCODEVAR FALSE)
 #  else()
 
 #    add_test(ETS-C0P1-${filenameInput}-decode
-#        ${EXECUTABLE_OUTPUT_PATH}/opj_decompress
+#        ${EXECUTABLE_OUTPUT_PATH}/ci_decompress
 #        -i ${INPUT_CONF}/${filenameInput}
 #        -o ${TEMP}/c0${filenameInput}.pgx
 #        -r ${ResFactor}
@@ -284,7 +284,7 @@ set(COMMENTCODEVAR FALSE)
 
 #    add_test(NR-C0P1-${filenameInput}-compare2base
 #        ${EXECUTABLE_OUTPUT_PATH}/compare_images
-#        -b ${BASELINE_NR}/opj_${filenameRef}
+#        -b ${BASELINE_NR}/ci_${filenameRef}
 #        -t ${TEMP}/c0${filenameInput}.pgx
 #        -n ${nbComponents}
 #        -d
@@ -328,7 +328,7 @@ foreach(numFileC1P0 RANGE 1 16)
   list(GET C1P0_MSE_list ${numFileC1P0}  MSE_limit)
 
   add_test(NAME ETS-C1P0-${filenameInput}-decode
-      COMMAND opj_decompress
+      COMMAND ci_decompress
       -i ${INPUT_CONF}/${filenameInput}
       -o ${TEMP}/c1${filenameInput}.pgx
       -r ${ResFactor}
@@ -350,7 +350,7 @@ foreach(numFileC1P0 RANGE 1 16)
 
   add_test(NAME NR-C1P0-${filenameInput}-compare2base
       COMMAND compare_images
-     -b ${BASELINE_NR}/opj_${filenameRef}
+     -b ${BASELINE_NR}/ci_${filenameRef}
      -t ${TEMP}/c1${filenameInput}.pgx
      -n ${nbComponents}
      -d
@@ -385,7 +385,7 @@ foreach(numFileC1P1 RANGE 1 7)
   list(GET C1P1_MSE_list ${numFileC1P1}  MSE_limit)
 
   add_test(NAME ETS-C1P1-${filenameInput}-decode
-      COMMAND opj_decompress
+      COMMAND ci_decompress
       -i ${INPUT_CONF}/${filenameInput}
       -o ${TEMP}/c1${filenameInput}.pgx
       -r 0
@@ -407,7 +407,7 @@ foreach(numFileC1P1 RANGE 1 7)
 
   add_test(NAME NR-C1P1-${filenameInput}-compare2base
       COMMAND compare_images
-     -b ${BASELINE_NR}/opj_${filenameRef}
+     -b ${BASELINE_NR}/ci_${filenameRef}
      -t ${TEMP}/c1${filenameInput}.pgx
      -n ${nbComponents}
      -d
@@ -436,7 +436,7 @@ foreach(numFileJP2 RANGE 1 9)
   set( filenameRef   jp2_${numFileJP2}.tif )
 
   add_test(NAME ETS-JP2-${filenameInput}-decode
-    COMMAND opj_decompress
+    COMMAND ci_decompress
     -i ${INPUT_CONF}/${filenameInput}
     -o ${TEMP}/${filenameInput}.tif
     -p 8S
@@ -459,7 +459,7 @@ foreach(numFileJP2 RANGE 1 9)
 
   add_test(NAME NR-JP2-${filenameInput}-compare2base
     COMMAND compare_images
-    -b ${BASELINE_NR}/opj_${filenameRef}
+    -b ${BASELINE_NR}/ci_${filenameRef}
     -t ${TEMP}/${filenameInput}.tif
     -n 3
     -d
@@ -517,7 +517,7 @@ foreach(kdu_file ${kdu_j2k_conf_files})
   endif()
 
   add_test(NAME ETS-KDU-${filenameInput}-decode
-    COMMAND opj_decompress
+    COMMAND ci_decompress
     -i ${INPUT_CONF}/${filenameInput}
     -o ${TEMP}/${filenameInput}.ppm
     ${kdu_test_args}
@@ -545,7 +545,7 @@ foreach(kdu_file ${kdu_j2k_conf_files})
 
   add_test(NAME NR-KDU-${filenameInput}-compare2base
     COMMAND compare_images
-    -b ${BASELINE_NR}/opj_${filenameRef}
+    -b ${BASELINE_NR}/ci_${filenameRef}
     -t ${TEMP}/${filenameInput}.ppm
     ${kdu_test_args}
     -d
@@ -578,7 +578,7 @@ foreach(r_file ${richter_jp2_conf_files})
   set( filenameRef   "${r_file}.ppm" )
 
   add_test(NAME ETS-RIC-${filenameInput}-decode
-    COMMAND opj_decompress
+    COMMAND ci_decompress
     -i ${INPUT_CONF}/${filenameInput}
     -o ${TEMP}/${filenameInput}.ppm
   )
@@ -600,7 +600,7 @@ foreach(r_file ${richter_jp2_conf_files})
 
   add_test(NAME NR-RIC-${filenameInput}-compare2base
     COMMAND compare_images
-    -b ${BASELINE_NR}/opj_${filenameRef}
+    -b ${BASELINE_NR}/ci_${filenameRef}
     -t ${TEMP}/${filenameInput}.ppm
     ${ric_test_args}
     -d
@@ -632,7 +632,7 @@ foreach(numFileP0 RANGE 1 16)
 
 
   add_test(NAME NR-${filenameInput}-dump
-      COMMAND opj_dump
+      COMMAND ci_dump
      -i ${INPUT_CONF}/${filenameInput}
      -o ${TEMP}/${filenameInput}.txt
      )
@@ -642,7 +642,7 @@ foreach(numFileP0 RANGE 1 16)
 
   add_test(NAME NR-${filenameInput}-compare_dump2base
       COMMAND compare_dump_files
-     -b ${BASELINE_NR}/opj_v2_${filenameRefSub}.txt
+     -b ${BASELINE_NR}/ci_v2_${filenameRefSub}.txt
      -t ${TEMP}/${filenameInput}.txt
      )
 
@@ -664,7 +664,7 @@ foreach(numFileP1 RANGE 1 7)
   get_filename_component(filenameInputSub ${filenameInput} NAME_WE)
 
   add_test(NAME NR-${filenameInput}-dump
-      COMMAND opj_dump
+      COMMAND ci_dump
      -i ${INPUT_CONF}/${filenameInput}
      -o ${TEMP}/${filenameInput}.txt
      )
@@ -674,7 +674,7 @@ foreach(numFileP1 RANGE 1 7)
 
   add_test(NAME NR-${filenameInput}-compare_dump2base
       COMMAND compare_dump_files
-     -b ${BASELINE_NR}/opj_v2_${filenameInputSub}.txt
+     -b ${BASELINE_NR}/ci_v2_${filenameInputSub}.txt
      -t ${TEMP}/${filenameInput}.txt
      )
 
@@ -696,7 +696,7 @@ foreach(numFileJP2 RANGE 1 9)
   get_filename_component(filenameInputSub ${filenameInput} NAME_WE)
 
   add_test(NAME NR-${filenameInput}-dump
-      COMMAND opj_dump
+      COMMAND ci_dump
      -i ${INPUT_CONF}/${filenameInput}
      -o ${TEMP}/${filenameInput}.txt
      )
@@ -706,7 +706,7 @@ foreach(numFileJP2 RANGE 1 9)
 
   add_test(NAME NR-${filenameInput}-compare_dump2base
       COMMAND compare_dump_files
-     -b ${BASELINE_NR}/opj_v2_${filenameInputSub}.txt
+     -b ${BASELINE_NR}/ci_v2_${filenameInputSub}.txt
      -t ${TEMP}/${filenameInput}.txt
      )
 

@@ -1,17 +1,17 @@
-# NON-REGRESSION TESTS ON THIS DATASET LOCATED ${OPJ_DATA_ROOT}/input/nonregression
+# NON-REGRESSION TESTS ON THIS DATASET LOCATED ${CI_DATA_ROOT}/input/nonregression
 
 cmake_minimum_required(VERSION 3.5)
 
 file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/Temporary)
 
 set(TEMP ${CMAKE_CURRENT_BINARY_DIR}/Temporary)
-set(BASELINE_NR ${OPJ_DATA_ROOT}/baseline/nonregression)
-set(INPUT_NR ${OPJ_DATA_ROOT}/input/nonregression)
+set(BASELINE_NR ${CI_DATA_ROOT}/baseline/nonregression)
+set(INPUT_NR ${CI_DATA_ROOT}/input/nonregression)
 
 
 set(INPUT_NR_PATH ${INPUT_NR})
 set(TEMP_PATH ${TEMP})
-set(INPUT_CONF_PATH ${OPJ_DATA_ROOT}/input/conformance)
+set(INPUT_CONF_PATH ${CI_DATA_ROOT}/input/conformance)
 
 # need kdu_expand if possible
 find_package(KAKADU)
@@ -22,7 +22,7 @@ find_package(JPYLYZER)
 # GENERATION OF THE TEST SUITE (DUMP)
 # Dump all files with the selected extension inside the input directory
 
-# technically opj_dump should simply parse these one, since syntax is ok.
+# technically ci_dump should simply parse these one, since syntax is ok.
 set(BLACKLIST_JPEG2000_TMP
     2539.pdf.SIGFPE.706.1712.jp2
     0290cb77c5df21828fa74cf2ab2c84d8.SIGFPE.d25.31.jp2
@@ -61,7 +61,7 @@ set(BLACKLIST_JPEG2000
     broken3.jp2
     broken4.jp2
     edf_c2_20.jp2 #may look ok as per kdu_jp2info, but inspection it reveals that the transformation value is out of range
-    gdal_fuzzer_assert_in_opj_j2k_read_SQcd_SQcc.patch.jp2	
+    gdal_fuzzer_assert_in_ci_j2k_read_SQcd_SQcc.patch.jp2	
     gdal_fuzzer_check_comp_dx_dy.jp2
     gdal_fuzzer_check_number_of_tiles.jp2
     gdal_fuzzer_unchecked_numresolutions.jp2
@@ -87,7 +87,7 @@ set(BLACKLIST_JPEG2000
     issue1438.j2k
    )
 
-file(GLOB_RECURSE OPJ_DATA_NR_LIST
+file(GLOB_RECURSE CI_DATA_NR_LIST
      "${INPUT_NR}/*.j2k"
      "${INPUT_NR}/*.j2c"
      "${INPUT_NR}/*.jp2"
@@ -97,7 +97,7 @@ file(GLOB_RECURSE OPJ_DATA_NR_LIST
      #"${INPUT_NR}/*.jpx"
      )
 
-foreach(INPUT_FILENAME ${OPJ_DATA_NR_LIST})
+foreach(INPUT_FILENAME ${CI_DATA_NR_LIST})
   get_filename_component(INPUT_FILENAME_NAME ${INPUT_FILENAME} NAME)
   #get_filename_component(INPUT_FILENAME_NAME_WE ${INPUT_FILENAME_NAME} NAME_WE)
   # cannot use longest extension function, since some name contains multiples
@@ -108,7 +108,7 @@ foreach(INPUT_FILENAME ${OPJ_DATA_NR_LIST})
 
   # Dump the input image
   add_test(NAME NR-${INPUT_FILENAME_NAME}-dump
-           COMMAND opj_dump
+           COMMAND ci_dump
   	       -i ${INPUT_FILENAME}
   	       -o ${TEMP}/${INPUT_FILENAME_NAME}.txt
   	       -v
@@ -126,7 +126,7 @@ foreach(INPUT_FILENAME ${OPJ_DATA_NR_LIST})
     # Compare the dump output with the baseline
     add_test(NAME NR-${INPUT_FILENAME_NAME}-compare_dump2base
   	        COMMAND compare_dump_files
-            -b ${BASELINE_NR}/opj_v2_${INPUT_FILENAME_NAME_WE}.txt
+            -b ${BASELINE_NR}/ci_v2_${INPUT_FILENAME_NAME_WE}.txt
             -t ${TEMP}/${INPUT_FILENAME_NAME}.txt
             )
 
@@ -140,7 +140,7 @@ endforeach()
 
 #########################################################################
 # GENERATION OF THE TEST SUITE (DECODE AND ENCODE)
-# Read one and more input file(s) (located in ${OPJ_DATA_ROOT}/input/nonregression)
+# Read one and more input file(s) (located in ${CI_DATA_ROOT}/input/nonregression)
 # to know which files processed and with which options.
 
 # Configure the test suite file:
@@ -149,7 +149,7 @@ configure_file("test_suite.ctest.in"
                @ONLY)
 
 # Read the file into a list
-file(STRINGS ${CMAKE_CURRENT_BINARY_DIR}/test_suite.ctest OPJ_TEST_CMD_LINE_LIST)
+file(STRINGS ${CMAKE_CURRENT_BINARY_DIR}/test_suite.ctest CI_TEST_CMD_LINE_LIST)
 
 # Try to find and configure and read another test suite file
 file(GLOB TEST_SUITE_FILES *.ctest.in)
@@ -168,9 +168,9 @@ if (TEST_SUITE_FILES)
                      "${CMAKE_CURRENT_BINARY_DIR}/${TEST_SUITE_FILE_SUB}.ctest"
                      @ONLY)
       # Read the additional file into a list
-      file(STRINGS ${CMAKE_CURRENT_BINARY_DIR}/${TEST_SUITE_FILE_SUB}.ctest OPJ_TEST_CMD_LINE_LIST_TEMP)
+      file(STRINGS ${CMAKE_CURRENT_BINARY_DIR}/${TEST_SUITE_FILE_SUB}.ctest CI_TEST_CMD_LINE_LIST_TEMP)
       # Append the list of command
-      set(OPJ_TEST_CMD_LINE_LIST ${OPJ_TEST_CMD_LINE_LIST} ${OPJ_TEST_CMD_LINE_LIST_TEMP})
+      set(CI_TEST_CMD_LINE_LIST ${CI_TEST_CMD_LINE_LIST} ${CI_TEST_CMD_LINE_LIST_TEMP})
 
     endif()
 
@@ -187,12 +187,12 @@ set(nonregression_filenames_used)
 # Parse the command line found in the file(s)
 set(IT_TEST_ENC 0)
 set(IT_TEST_DEC 0)
-foreach(OPJ_TEST_CMD_LINE ${OPJ_TEST_CMD_LINE_LIST})
+foreach(CI_TEST_CMD_LINE ${CI_TEST_CMD_LINE_LIST})
 
   set(IGNORE_LINE_FOUND 0)
 
   # Replace space by ; to generate a list
-  string(REPLACE " " ";" CMD_ARG_LIST ${OPJ_TEST_CMD_LINE})
+  string(REPLACE " " ";" CMD_ARG_LIST ${CI_TEST_CMD_LINE})
 
   # Check if the first argument begin by the comment sign
   list(GET CMD_ARG_LIST 0 EXE_NAME)
@@ -203,7 +203,7 @@ foreach(OPJ_TEST_CMD_LINE ${OPJ_TEST_CMD_LINE_LIST})
 
   if(IGNORE_LINE_FOUND OR NOT EXE_NAME)
 
-    #message( STATUS "Current line is ignored: ${OPJ_TEST_CMD_LINE}")
+    #message( STATUS "Current line is ignored: ${CI_TEST_CMD_LINE}")
 
   else()
 
@@ -212,9 +212,9 @@ foreach(OPJ_TEST_CMD_LINE ${OPJ_TEST_CMD_LINE_LIST})
     string(REGEX MATCH "^!" FAILED_TEST_FOUND ${EXE_NAME})
 
     if (FAILED_TEST_FOUND)
-      # Manage the different cases with the failed sign to remove the first argument which must be opj_compress
+      # Manage the different cases with the failed sign to remove the first argument which must be ci_compress
       set(FAILED_TEST_FOUND_1 0)
-      string(REGEX MATCH "^!opj_compress$|^!opj_decompress$" FAILED_TEST_FOUND_1 ${EXE_NAME})
+      string(REGEX MATCH "^!ci_compress$|^!ci_decompress$" FAILED_TEST_FOUND_1 ${EXE_NAME})
 
       if (FAILED_TEST_FOUND_1)
 
@@ -224,7 +224,7 @@ foreach(OPJ_TEST_CMD_LINE ${OPJ_TEST_CMD_LINE_LIST})
 
         set(FAILED_TEST_FOUND_2 0)
         list(GET CMD_ARG_LIST 1 EXE_NAME)
-        string(REGEX MATCH "^opj_compress$|^opj_decompress$" FAILED_TEST_FOUND_2 ${EXE_NAME})
+        string(REGEX MATCH "^ci_compress$|^ci_decompress$" FAILED_TEST_FOUND_2 ${EXE_NAME})
 
         if (FAILED_TEST_FOUND_2)
 
@@ -233,24 +233,24 @@ foreach(OPJ_TEST_CMD_LINE ${OPJ_TEST_CMD_LINE_LIST})
 
         else ()
 
-          message( FATAL_ERROR "${EXE_NAME} is not the right executable name to encode file (try to use opj_compress or opj_decompress)")
+          message( FATAL_ERROR "${EXE_NAME} is not the right executable name to encode file (try to use ci_compress or ci_decompress)")
 
         endif ()
       endif ()
 
     else ()
-      # Check if the first argument is equal to opj_compress
-      string(REGEX MATCH "^opj_compress$|^opj_compress_no_raw$|^opj_compress_no_raw_lossless$|^opj_decompress$" EXE_NAME_FOUND ${EXE_NAME})
+      # Check if the first argument is equal to ci_compress
+      string(REGEX MATCH "^ci_compress$|^ci_compress_no_raw$|^ci_compress_no_raw_lossless$|^ci_decompress$" EXE_NAME_FOUND ${EXE_NAME})
 
       if(EXE_NAME_FOUND)
 
-        string(REGEX MATCH "^opj_compress$|^opj_compress_no_raw$|^opj_compress_no_raw_lossless$" ENC_TEST_FOUND ${EXE_NAME})
-        string(REGEX MATCH "^opj_compress_no_raw$|^opj_compress_no_raw_lossless$" NO_RAW ${EXE_NAME})
-        string(REGEX MATCH "opj_compress_no_raw_lossless" LOSSLESS ${EXE_NAME})
+        string(REGEX MATCH "^ci_compress$|^ci_compress_no_raw$|^ci_compress_no_raw_lossless$" ENC_TEST_FOUND ${EXE_NAME})
+        string(REGEX MATCH "^ci_compress_no_raw$|^ci_compress_no_raw_lossless$" NO_RAW ${EXE_NAME})
+        string(REGEX MATCH "ci_compress_no_raw_lossless" LOSSLESS ${EXE_NAME})
 
       else()
 
-        message( FATAL_ERROR "${EXE_NAME} is not the right executable name to encode file (try to use opj_compress)")
+        message( FATAL_ERROR "${EXE_NAME} is not the right executable name to encode file (try to use ci_compress)")
 
       endif()
 
@@ -258,7 +258,7 @@ foreach(OPJ_TEST_CMD_LINE ${OPJ_TEST_CMD_LINE_LIST})
 
       if(ENC_TEST_FOUND)
 
-        # Parse lines like opj_compress lossy-check { -n 3 -m 0:0:0 -p 0:0:0 } ...
+        # Parse lines like ci_compress lossy-check { -n 3 -m 0:0:0 -p 0:0:0 } ...
         set(LOSSY_CHECK_ARG_LIST "")
         list(GET CMD_ARG_LIST 0 NEXT_ARG)
         string(REGEX MATCH "^lossy-check$" LOSSY_CHECK ${NEXT_ARG})
@@ -325,7 +325,7 @@ foreach(OPJ_TEST_CMD_LINE ${OPJ_TEST_CMD_LINE_LIST})
 
         # Encode an image into the jpeg2000 format
         add_test(NAME NR-ENC-${INPUT_FILENAME_NAME}-${IT_TEST_ENC}-encode
-          COMMAND opj_compress
+          COMMAND ci_compress
           ${CMD_ARG_LIST_2}
         )
 
@@ -335,7 +335,7 @@ foreach(OPJ_TEST_CMD_LINE ${OPJ_TEST_CMD_LINE_LIST})
 
           # Dump the encoding file
           add_test(NAME NR-ENC-${INPUT_FILENAME_NAME}-${IT_TEST_ENC}-dump
-            COMMAND opj_dump
+            COMMAND ci_dump
             -i ${OUTPUT_FILENAME}
             -o ${OUTPUT_FILENAME}-ENC-${IT_TEST_ENC}.txt
           )
@@ -350,7 +350,7 @@ foreach(OPJ_TEST_CMD_LINE ${OPJ_TEST_CMD_LINE_LIST})
           # Compare the dump file with the baseline
           add_test(NAME NR-ENC-${INPUT_FILENAME_NAME}-${IT_TEST_ENC}-compare_dump2base
             COMMAND compare_dump_files
-            -b ${BASELINE_NR}/opj_v2_${OUTPUT_FILENAME_NAME_WE}-ENC-${IT_TEST_ENC}.txt
+            -b ${BASELINE_NR}/ci_v2_${OUTPUT_FILENAME_NAME_WE}-ENC-${IT_TEST_ENC}.txt
             -t ${OUTPUT_FILENAME}-ENC-${IT_TEST_ENC}.txt
           )
 
@@ -360,7 +360,7 @@ foreach(OPJ_TEST_CMD_LINE ${OPJ_TEST_CMD_LINE_LIST})
 
           if(LOSSY_CHECK)
             add_test(NAME NR-ENC-${INPUT_FILENAME_NAME}-${IT_TEST_ENC}-decode-ref
-            COMMAND opj_decompress
+            COMMAND ci_decompress
             -i ${OUTPUT_FILENAME}
             -o ${OUTPUT_FILENAME}.tif
             )
@@ -398,7 +398,7 @@ foreach(OPJ_TEST_CMD_LINE ${OPJ_TEST_CMD_LINE_LIST})
                 # Compare the decoding file with baseline generated from the kdu_expand and baseline.j2k
                 add_test(NAME NR-ENC-${INPUT_FILENAME_NAME}-${IT_TEST_ENC}-compare_dec-ref-out2base
                 COMMAND compare_raw_files
-                -b ${BASELINE_NR}/opj_${OUTPUT_FILENAME_NAME_WE}-ENC-${IT_TEST_ENC}.raw
+                -b ${BASELINE_NR}/ci_${OUTPUT_FILENAME_NAME_WE}-ENC-${IT_TEST_ENC}.raw
                 -t ${OUTPUT_FILENAME}.raw
                 )
 
@@ -428,7 +428,7 @@ foreach(OPJ_TEST_CMD_LINE ${OPJ_TEST_CMD_LINE_LIST})
             # can we compare with the input image ?
             if (${INPUT_FILENAME_NAME} MATCHES "\\.tif$")
               add_test(NAME NR-ENC-${INPUT_FILENAME_NAME}-${IT_TEST_ENC}-lossless-decode
-                COMMAND opj_decompress -i ${OUTPUT_FILENAME} -o ${OUTPUT_FILENAME}.lossless.tif
+                COMMAND ci_decompress -i ${OUTPUT_FILENAME} -o ${OUTPUT_FILENAME}.lossless.tif
                 )
               set_tests_properties(NR-ENC-${INPUT_FILENAME_NAME}-${IT_TEST_ENC}-lossless-decode PROPERTIES
                 DEPENDS NR-ENC-${INPUT_FILENAME_NAME}-${IT_TEST_ENC}-encode
@@ -453,7 +453,7 @@ foreach(OPJ_TEST_CMD_LINE ${OPJ_TEST_CMD_LINE_LIST})
 
       # Decode the input image
       add_test(NAME NR-DEC-${INPUT_FILENAME_NAME}-${IT_TEST_DEC}-decode
-        COMMAND opj_decompress
+        COMMAND ci_decompress
         ${CMD_ARG_LIST_2}
       )
 
@@ -476,7 +476,7 @@ foreach(OPJ_TEST_CMD_LINE ${OPJ_TEST_CMD_LINE_LIST})
 # can output png diff files if necessary
 #  add_test(NR-${filename}-compare2base
 #      ${EXECUTABLE_OUTPUT_PATH}/compare_images
-#     -b ${BASELINE_NR}/opj_${filenameRef}
+#     -b ${BASELINE_NR}/ci_${filenameRef}
 #     -t ${TEMP}/${filename}.pgx
 #     -n ${nbComponents}
 #     -d
@@ -496,7 +496,7 @@ foreach(OPJ_TEST_CMD_LINE ${OPJ_TEST_CMD_LINE_LIST})
 endforeach()
 
 set(existing_filenames)
-foreach(f ${OPJ_DATA_NR_LIST})
+foreach(f ${CI_DATA_NR_LIST})
   get_filename_component(ff ${f} NAME)
   list(APPEND existing_filenames ${ff})
 endforeach()

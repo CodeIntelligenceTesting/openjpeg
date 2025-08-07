@@ -23,9 +23,9 @@
  * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
  * POSSIBILITY OF SUCH DAMAGE.
  */
-#define USE_OPJ_DEPRECATED
+#define USE_CI_DEPRECATED
 /* set this macro to enable profiling for the given test */
-/* warning : in order to be effective, openjpeg must have been built with profiling enabled !! */
+/* warning : in order to be effective, openci must have been built with profiling enabled !! */
 /*#define _PROFILE*/
 
 #include <stdio.h>
@@ -39,7 +39,7 @@
 #include <stdlib.h>
 #endif
 
-#include "opj_config.h"
+#include "ci_config.h"
 #include <stdlib.h>
 
 #ifdef _WIN32
@@ -50,7 +50,7 @@
 #include <strings.h>
 #endif /* _WIN32 */
 
-#include "openjpeg.h"
+#include "openci.h"
 #include "format_defs.h"
 
 
@@ -162,17 +162,17 @@ static void info_callback(const char *msg, void *client_data) {
 
 int main (int argc, char *argv[])
 {
-        opj_dparameters_t l_param;
-        opj_codec_t * l_codec;
-        opj_image_t * l_image;
-        opj_stream_t * l_stream;
-        OPJ_UINT32 l_data_size;
-        OPJ_UINT32 l_max_data_size = 1000;
-        OPJ_UINT32 l_tile_index;
-        OPJ_BYTE * l_data = (OPJ_BYTE *) malloc(1000);
-        OPJ_BOOL l_go_on = OPJ_TRUE;
-        OPJ_UINT32 l_nb_comps=0 ;
-        OPJ_INT32 l_current_tile_x0,l_current_tile_y0,l_current_tile_x1,l_current_tile_y1;
+        ci_dparameters_t l_param;
+        ci_codec_t * l_codec;
+        ci_image_t * l_image;
+        ci_stream_t * l_stream;
+        CI_UINT32 l_data_size;
+        CI_UINT32 l_max_data_size = 1000;
+        CI_UINT32 l_tile_index;
+        CI_BYTE * l_data = (CI_BYTE *) malloc(1000);
+        CI_BOOL l_go_on = CI_TRUE;
+        CI_UINT32 l_nb_comps=0 ;
+        CI_INT32 l_current_tile_x0,l_current_tile_y0,l_current_tile_x1,l_current_tile_y1;
 
         int da_x0=0;
         int da_y0=0;
@@ -203,7 +203,7 @@ int main (int argc, char *argv[])
                 return EXIT_FAILURE;
         }
 
-        l_stream = opj_stream_create_default_file_stream(input_file,OPJ_TRUE);
+        l_stream = ci_stream_create_default_file_stream(input_file,CI_TRUE);
         if (!l_stream){
                 free(l_data);
                 fprintf(stderr, "ERROR -> failed to create the stream from the file\n");
@@ -211,7 +211,7 @@ int main (int argc, char *argv[])
         }
 
         /* Set the default decoding parameters */
-        opj_set_default_decoder_parameters(&l_param);
+        ci_set_default_decoder_parameters(&l_param);
 
         /* */
         l_param.decod_format = infile_format(input_file);
@@ -224,69 +224,69 @@ int main (int argc, char *argv[])
         l_param.cp_reduce = 0;
 
         /* to decode only a part of the image data */
-        /*opj_restrict_decoding(&l_param,0,0,1000,1000);*/
+        /*ci_restrict_decoding(&l_param,0,0,1000,1000);*/
 
 
         switch(l_param.decod_format) {
                 case J2K_CFMT:	/* JPEG-2000 codestream */
                         {
                                 /* Get a decoder handle */
-                                l_codec = opj_create_decompress(OPJ_CODEC_J2K);
+                                l_codec = ci_create_decompress(CI_CODEC_J2K);
                                 break;
                         }
                 case JP2_CFMT:	/* JPEG 2000 compressed image data */
                         {
                                 /* Get a decoder handle */
-                                l_codec = opj_create_decompress(OPJ_CODEC_JP2);
+                                l_codec = ci_create_decompress(CI_CODEC_JP2);
                                 break;
                         }
                 default:
                         {    
                                 fprintf(stderr, "ERROR -> Not a valid JPEG2000 file!\n");
                                 free(l_data);
-                                opj_stream_destroy(l_stream);
+                                ci_stream_destroy(l_stream);
                                 return EXIT_FAILURE;
                         }
         }
 
         /* catch events using our callbacks and give a local context */		
-        opj_set_info_handler(l_codec, info_callback,00);
-        opj_set_warning_handler(l_codec, warning_callback,00);
-        opj_set_error_handler(l_codec, error_callback,00);
+        ci_set_info_handler(l_codec, info_callback,00);
+        ci_set_warning_handler(l_codec, warning_callback,00);
+        ci_set_error_handler(l_codec, error_callback,00);
 
         /* Setup the decoder decoding parameters using user parameters */
-        if (! opj_setup_decoder(l_codec, &l_param))
+        if (! ci_setup_decoder(l_codec, &l_param))
         {
                 fprintf(stderr, "ERROR -> j2k_dump: failed to setup the decoder\n");
                 free(l_data);
-                opj_stream_destroy(l_stream);
-                opj_destroy_codec(l_codec);
+                ci_stream_destroy(l_stream);
+                ci_destroy_codec(l_codec);
                 return EXIT_FAILURE;
         }
 
         /* Read the main header of the codestream and if necessary the JP2 boxes*/
-        if (! opj_read_header(l_stream, l_codec, &l_image))
+        if (! ci_read_header(l_stream, l_codec, &l_image))
         {
                 fprintf(stderr, "ERROR -> j2k_to_image: failed to read the header\n");
                 free(l_data);
-                opj_stream_destroy(l_stream);
-                opj_destroy_codec(l_codec);
+                ci_stream_destroy(l_stream);
+                ci_destroy_codec(l_codec);
                 return EXIT_FAILURE;
         }
 
-        if (!opj_set_decode_area(l_codec, l_image, da_x0, da_y0,da_x1, da_y1)){
+        if (!ci_set_decode_area(l_codec, l_image, da_x0, da_y0,da_x1, da_y1)){
                 fprintf(stderr,	"ERROR -> j2k_to_image: failed to set the decoded area\n");
                 free(l_data);
-                opj_stream_destroy(l_stream);
-                opj_destroy_codec(l_codec);
-                opj_image_destroy(l_image);
+                ci_stream_destroy(l_stream);
+                ci_destroy_codec(l_codec);
+                ci_image_destroy(l_image);
                 return EXIT_FAILURE;
         }
 
 
         while (l_go_on)
         {
-                if (! opj_read_tile_header( l_codec,
+                if (! ci_read_tile_header( l_codec,
                                         l_stream,
                                         &l_tile_index,
                                         &l_data_size,
@@ -298,9 +298,9 @@ int main (int argc, char *argv[])
                                         &l_go_on))
                 {
                         free(l_data);
-                        opj_stream_destroy(l_stream);
-                        opj_destroy_codec(l_codec);
-                        opj_image_destroy(l_image);
+                        ci_stream_destroy(l_stream);
+                        ci_destroy_codec(l_codec);
+                        ci_image_destroy(l_image);
                         return EXIT_FAILURE;
                 }
 
@@ -308,45 +308,45 @@ int main (int argc, char *argv[])
                 {
                         if (l_data_size > l_max_data_size)
                         {
-                                OPJ_BYTE *l_new_data = (OPJ_BYTE *) realloc(l_data, l_data_size);
+                                CI_BYTE *l_new_data = (CI_BYTE *) realloc(l_data, l_data_size);
                                 if (! l_new_data)
                                 {
                                         free(l_new_data);
-                                        opj_stream_destroy(l_stream);
-                                        opj_destroy_codec(l_codec);
-                                        opj_image_destroy(l_image);
+                                        ci_stream_destroy(l_stream);
+                                        ci_destroy_codec(l_codec);
+                                        ci_image_destroy(l_image);
                                         return EXIT_FAILURE;
                                 }
                                 l_data = l_new_data;
                                 l_max_data_size = l_data_size;
                         }
 
-                        if (! opj_decode_tile_data(l_codec,l_tile_index,l_data,l_data_size,l_stream))
+                        if (! ci_decode_tile_data(l_codec,l_tile_index,l_data,l_data_size,l_stream))
                         {
                                 free(l_data);
-                                opj_stream_destroy(l_stream);
-                                opj_destroy_codec(l_codec);
-                                opj_image_destroy(l_image);
+                                ci_stream_destroy(l_stream);
+                                ci_destroy_codec(l_codec);
+                                ci_image_destroy(l_image);
                                 return EXIT_FAILURE;
                         }
                         /** now should inspect image to know the reduction factor and then how to behave with data */
                 }
         }
 
-        if (! opj_end_decompress(l_codec,l_stream))
+        if (! ci_end_decompress(l_codec,l_stream))
         {
                 free(l_data);
-                opj_stream_destroy(l_stream);
-                opj_destroy_codec(l_codec);
-                opj_image_destroy(l_image);
+                ci_stream_destroy(l_stream);
+                ci_destroy_codec(l_codec);
+                ci_image_destroy(l_image);
                 return EXIT_FAILURE;
         }
 
         /* Free memory */
         free(l_data);
-        opj_stream_destroy(l_stream);
-        opj_destroy_codec(l_codec);
-        opj_image_destroy(l_image);
+        ci_stream_destroy(l_stream);
+        ci_destroy_codec(l_codec);
+        ci_image_destroy(l_image);
 
         /* Print profiling*/
         /*PROFPRINT();*/

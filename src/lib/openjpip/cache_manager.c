@@ -197,7 +197,7 @@ void add_cachecid(const char *cid, cache_param_t *cache)
     }
 
     if ((cache->cid = realloc(cache->cid,
-                              (OPJ_SIZE_T)(cache->numOfcid + 1) * sizeof(char *))) == NULL) {
+                              (CI_SIZE_T)(cache->numOfcid + 1) * sizeof(char *))) == NULL) {
         fprintf(stderr, "failed to add new cid to cache table in add_cachecid()\n");
         return;
     }
@@ -249,7 +249,7 @@ void remove_cidInCache(const char *cid, cache_param_t *cache)
 
     tmp = cache->cid;
 
-    cache->cid = (char **)malloc((OPJ_SIZE_T)(cache->numOfcid - 1) * sizeof(
+    cache->cid = (char **)malloc((CI_SIZE_T)(cache->numOfcid - 1) * sizeof(
                                      char *));
 
     for (i = 0, j = 0; i < cache->numOfcid; i++) {

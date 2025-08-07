@@ -48,19 +48,19 @@ mhixbox_param_t * gene_mhixbox(box_param_t *box)
 {
     mhixbox_param_t *mhix;
     markeridx_param_t  *mkridx, *lastmkidx;
-    OPJ_OFF_T pos = 0;
+    CI_OFF_T pos = 0;
 
     mhix = (mhixbox_param_t *)malloc(sizeof(mhixbox_param_t));
 
     mhix->tlen = fetch_DBox8bytebigendian(box, (pos += 8) - 8);
 
     mhix->first = lastmkidx = NULL;
-    while ((OPJ_SIZE_T)pos < get_DBoxlen(box)) {
+    while ((CI_SIZE_T)pos < get_DBoxlen(box)) {
 
         mkridx = (markeridx_param_t *)malloc(sizeof(markeridx_param_t));
         mkridx->code       = fetch_DBox2bytebigendian(box, (pos += 2) - 2);
         mkridx->num_remain = fetch_DBox2bytebigendian(box, (pos += 2) - 2);
-        mkridx->offset     = (OPJ_OFF_T)fetch_DBox8bytebigendian(box, (pos += 8) - 8);
+        mkridx->offset     = (CI_OFF_T)fetch_DBox8bytebigendian(box, (pos += 8) - 8);
         mkridx->length     = fetch_DBox2bytebigendian(box, (pos += 2) - 2);
         mkridx->next = NULL;
 

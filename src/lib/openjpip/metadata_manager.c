@@ -191,7 +191,7 @@ void print_allmetadata(metadatalist_param_t *list)
     }
 }
 
-boxcontents_param_t * gene_boxcontents(OPJ_OFF_T offset, OPJ_SIZE_T length)
+boxcontents_param_t * gene_boxcontents(CI_OFF_T offset, CI_SIZE_T length)
 {
     boxcontents_param_t *contents;
 

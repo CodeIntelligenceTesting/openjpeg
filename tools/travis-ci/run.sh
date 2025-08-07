@@ -4,7 +4,7 @@
 
 #if cygwin, check path
 case ${MACHTYPE} in
-	*cygwin*) OPJ_CI_IS_CYGWIN=1;;
+	*cygwin*) CI_CI_IS_CYGWIN=1;;
 	*) ;;
 esac
 
@@ -16,9 +16,9 @@ set -o nounset   ## set -u : exit the script if you try to use an uninitialised 
 set -o errexit   ## set -e : exit the script if any statement returns a non-true return value
 set -o pipefail  ## Fail on error in pipe
 
-function opjpath ()
+function cipath ()
 {
-	if [ "${OPJ_CI_IS_CYGWIN:-}" == "1" ]; then
+	if [ "${CI_CI_IS_CYGWIN:-}" == "1" ]; then
 		cygpath $1 "$2"
 	else
 		echo "$2"
@@ -26,86 +26,86 @@ function opjpath ()
 }
 
 # ABI check is done by abi-check.sh
-if [ "${OPJ_CI_ABI_CHECK:-}" == "1" ]; then
+if [ "${CI_CI_ABI_CHECK:-}" == "1" ]; then
 	exit 0
 fi
 
-if [ "${OPJ_CI_CC:-}" != "" ]; then
-    export CC=${OPJ_CI_CC}
+if [ "${CI_CI_CC:-}" != "" ]; then
+    export CC=${CI_CI_CC}
     echo "Using ${CC}"
 fi
 
-if [ "${OPJ_CI_CXX:-}" != "" ]; then
-    export CXX=${OPJ_CI_CXX}
+if [ "${CI_CI_CXX:-}" != "" ]; then
+    export CXX=${CI_CI_CXX}
     echo "Using ${CXX}"
 fi
 
 # Set-up some variables
-if [ "${OPJ_CI_BUILD_CONFIGURATION:-}" == "" ]; then
-	export OPJ_CI_BUILD_CONFIGURATION=Release #default
+if [ "${CI_CI_BUILD_CONFIGURATION:-}" == "" ]; then
+	export CI_CI_BUILD_CONFIGURATION=Release #default
 fi
-OPJ_SOURCE_DIR=$(cd $(dirname $0)/../.. && pwd)
+CI_SOURCE_DIR=$(cd $(dirname $0)/../.. && pwd)
 
-if [ "${OPJ_DO_SUBMIT:-}" == "" ]; then
-	OPJ_DO_SUBMIT=0 # Do not flood cdash by default
+if [ "${CI_DO_SUBMIT:-}" == "" ]; then
+	CI_DO_SUBMIT=0 # Do not flood cdash by default
 fi
 
 if [ "${GITHUB_REPOSITORY:-}" != "" ]; then
-	OPJ_OWNER=$(echo "${GITHUB_REPOSITORY}" | sed 's/\(^.*\)\/.*/\1/')
-	OPJ_SITE="${OPJ_OWNER}.gha"
+	CI_OWNER=$(echo "${GITHUB_REPOSITORY}" | sed 's/\(^.*\)\/.*/\1/')
+	CI_SITE="${CI_OWNER}.gha"
 elif [ "${TRAVIS_REPO_SLUG:-}" != "" ]; then
-	OPJ_OWNER=$(echo "${TRAVIS_REPO_SLUG}" | sed 's/\(^.*\)\/.*/\1/')
-	OPJ_SITE="${OPJ_OWNER}.travis-ci.org"
+	CI_OWNER=$(echo "${TRAVIS_REPO_SLUG}" | sed 's/\(^.*\)\/.*/\1/')
+	CI_SITE="${CI_OWNER}.travis-ci.org"
 elif [ "${APPVEYOR_REPO_NAME:-}" != "" ]; then
-	OPJ_OWNER=$(echo "${APPVEYOR_REPO_NAME}" | sed 's/\(^.*\)\/.*/\1/')
-	OPJ_SITE="${OPJ_OWNER}.appveyor.com"
+	CI_OWNER=$(echo "${APPVEYOR_REPO_NAME}" | sed 's/\(^.*\)\/.*/\1/')
+	CI_SITE="${CI_OWNER}.appveyor.com"
 else
-	OPJ_SITE="$(hostname)"
+	CI_SITE="$(hostname)"
 fi
 
-if [ "${OPJ_OWNER:-}" == "uclouvain" ]; then
-    OPJ_DO_SUBMIT=1
+if [ "${CI_OWNER:-}" == "uclouvain" ]; then
+    CI_DO_SUBMIT=1
 fi
 
 if [ "${RUNNER_OS:-}" != "" ]; then
     if [ "${RUNNER_OS:-}" == "Linux" ]; then
-        OPJ_SHORT_OS_NAME=linux
+        CI_SHORT_OS_NAME=linux
     elif [ "${RUNNER_OS:-}" == "Windows" ]; then
-        OPJ_SHORT_OS_NAME=windows
+        CI_SHORT_OS_NAME=windows
     elif [ "${RUNNER_OS:-}" == "macOS" ]; then
-        OPJ_SHORT_OS_NAME=osx
+        CI_SHORT_OS_NAME=osx
     else
         echo "Unhandled RUNNER_OS = ${RUNNER_OS:-}"; exit 1
     fi
 elif [ "${TRAVIS_OS_NAME:-}" != "" ]; then
-  OPJ_SHORT_OS_NAME="${${TRAVIS_OS_NAME:-}}"
+  CI_SHORT_OS_NAME="${${TRAVIS_OS_NAME:-}}"
 else
   # Let's guess OS for testing purposes
 	echo "Guessing OS"
 	if uname -s | grep -i Darwin &> /dev/null; then
-		OPJ_SHORT_OS_NAME=osx
+		CI_SHORT_OS_NAME=osx
 	elif uname -s | grep -i Linux &> /dev/null; then
-		OPJ_SHORT_OS_NAME=linux
+		CI_SHORT_OS_NAME=linux
 	elif uname -s | grep -i CYGWIN &> /dev/null; then
-		OPJ_SHORT_OS_NAME=windows
+		CI_SHORT_OS_NAME=windows
 	elif uname -s | grep -i MINGW &> /dev/null; then
-		OPJ_SHORT_OS_NAME=windows
+		CI_SHORT_OS_NAME=windows
 	elif [ "${APPVEYOR:-}" == "True" ]; then
-		OPJ_SHORT_OS_NAME=windows
+		CI_SHORT_OS_NAME=windows
 	else
 		echo "Failed to guess OS"; exit 1
 	fi
-	echo "${OPJ_SHORT_OS_NAME}"
+	echo "${CI_SHORT_OS_NAME}"
 fi
 
-if [ "${OPJ_SHORT_OS_NAME}" == "osx" ]; then
-	OPJ_OS_NAME=$(sw_vers -productName | tr -d ' ')$(sw_vers -productVersion | sed 's/\([^0-9]*\.[0-9]*\).*/\1/')
-	OPJ_CC_VERSION=$(xcodebuild -version | grep -i xcode)
-	OPJ_CC_VERSION=xcode${OPJ_CC_VERSION:6}
-elif [ "${OPJ_SHORT_OS_NAME}" == "linux" ]; then
-	OPJ_OS_NAME=linux
+if [ "${CI_SHORT_OS_NAME}" == "osx" ]; then
+	CI_OS_NAME=$(sw_vers -productName | tr -d ' ')$(sw_vers -productVersion | sed 's/\([^0-9]*\.[0-9]*\).*/\1/')
+	CI_CC_VERSION=$(xcodebuild -version | grep -i xcode)
+	CI_CC_VERSION=xcode${CI_CC_VERSION:6}
+elif [ "${CI_SHORT_OS_NAME}" == "linux" ]; then
+	CI_OS_NAME=linux
 	if which lsb_release > /dev/null; then
-		OPJ_OS_NAME=$(lsb_release -si)$(lsb_release -sr | sed 's/\([^0-9]*\.[0-9]*\).*/\1/')
+		CI_OS_NAME=$(lsb_release -si)$(lsb_release -sr | sed 's/\([^0-9]*\.[0-9]*\).*/\1/')
 	fi
 	if [ "${CC:-}" == "" ]; then
 		# default to gcc
@@ -113,20 +113,20 @@ elif [ "${OPJ_SHORT_OS_NAME}" == "linux" ]; then
 		echo "Defaulting to CC=gcc"
 	fi
 	if [ -z "${CC##*gcc*}" ]; then
-		OPJ_CC_VERSION=$(${CC} --version | head -1 | sed 's/.*\ \([0-9.]*[0-9]\)/\1/')
+		CI_CC_VERSION=$(${CC} --version | head -1 | sed 's/.*\ \([0-9.]*[0-9]\)/\1/')
 		if [ -z "${CC##*mingw*}" ]; then
-			OPJ_CC_VERSION=mingw${OPJ_CC_VERSION}
+			CI_CC_VERSION=mingw${CI_CC_VERSION}
 			# disable testing for now
-			export OPJ_CI_SKIP_TESTS=1
+			export CI_CI_SKIP_TESTS=1
 		else
-			OPJ_CC_VERSION=gcc${OPJ_CC_VERSION}
+			CI_CC_VERSION=gcc${CI_CC_VERSION}
 		fi
 	elif [ -z "${CC##*clang*}" ]; then
-		OPJ_CC_VERSION=clang$(${CC} --version | grep version | sed 's/.*version \([^0-9.]*[0-9.]*\).*/\1/')
+		CI_CC_VERSION=clang$(${CC} --version | grep version | sed 's/.*version \([^0-9.]*[0-9.]*\).*/\1/')
 	else
 		echo "Compiler not supported: ${CC}"; exit 1
 	fi
-	if [ "${OPJ_CI_INSTRUCTION_SETS-:}" == "-mavx2" ]; then
+	if [ "${CI_CI_INSTRUCTION_SETS-:}" == "-mavx2" ]; then
 		AVX2_AVAIL=1
 		cat /proc/cpuinfo | grep avx2 >/dev/null || AVX2_AVAIL=0
 		if [[ "${AVX2_AVAIL}" == "1" ]]; then
@@ -134,84 +134,84 @@ elif [ "${OPJ_SHORT_OS_NAME}" == "linux" ]; then
 		else
 			echo "AVX2 not available on CPU. Disabling tests"
 			cat /proc/cpuinfo  | grep flags | head -n 1
-			export OPJ_CI_SKIP_TESTS=1
+			export CI_CI_SKIP_TESTS=1
 		fi
         fi
-elif [ "${OPJ_SHORT_OS_NAME}" == "windows" ]; then
-	OPJ_OS_NAME=windows
+elif [ "${CI_SHORT_OS_NAME}" == "windows" ]; then
+	CI_OS_NAME=windows
 	if which cl > /dev/null; then
-		OPJ_CL_VERSION=$(cl 2>&1 | grep Version | sed 's/.*Version \([0-9]*\).*/\1/')
-		if [ ${OPJ_CL_VERSION} -eq 19 ]; then
-			OPJ_CC_VERSION=vs2015
-		elif [ ${OPJ_CL_VERSION} -eq 18 ]; then
-			OPJ_CC_VERSION=vs2013
-		elif [ ${OPJ_CL_VERSION} -eq 17 ]; then
-			OPJ_CC_VERSION=vs2012
-		elif [ ${OPJ_CL_VERSION} -eq 16 ]; then
-			OPJ_CC_VERSION=vs2010
-		elif [ ${OPJ_CL_VERSION} -eq 15 ]; then
-			OPJ_CC_VERSION=vs2008
-		elif [ ${OPJ_CL_VERSION} -eq 14 ]; then
-			OPJ_CC_VERSION=vs2005
+		CI_CL_VERSION=$(cl 2>&1 | grep Version | sed 's/.*Version \([0-9]*\).*/\1/')
+		if [ ${CI_CL_VERSION} -eq 19 ]; then
+			CI_CC_VERSION=vs2015
+		elif [ ${CI_CL_VERSION} -eq 18 ]; then
+			CI_CC_VERSION=vs2013
+		elif [ ${CI_CL_VERSION} -eq 17 ]; then
+			CI_CC_VERSION=vs2012
+		elif [ ${CI_CL_VERSION} -eq 16 ]; then
+			CI_CC_VERSION=vs2010
+		elif [ ${CI_CL_VERSION} -eq 15 ]; then
+			CI_CC_VERSION=vs2008
+		elif [ ${CI_CL_VERSION} -eq 14 ]; then
+			CI_CC_VERSION=vs2005
 		else
-			OPJ_CC_VERSION=vs????
+			CI_CC_VERSION=vs????
 		fi
 	fi
-	if [ "${OPJ_CI_INSTRUCTION_SETS-:}" == "/arch:AVX2" ]; then
+	if [ "${CI_CI_INSTRUCTION_SETS-:}" == "/arch:AVX2" ]; then
 		cl $PWD/tools/travis-ci/detect-avx2.c
 		if ./detect-avx2.exe; then
 			echo "AVX2 available on CPU"
 		else
 			echo "AVX2 not available on CPU. Disabling tests"
-			export OPJ_CI_SKIP_TESTS=1
+			export CI_CI_SKIP_TESTS=1
 		fi
 	fi
 else
-	echo "OS not supported: ${OPJ_SHORT_OS_NAME}"; exit 1
+	echo "OS not supported: ${CI_SHORT_OS_NAME}"; exit 1
 fi
 
-if [ "${OPJ_CI_ARCH:-}" == "" ]; then
+if [ "${CI_CI_ARCH:-}" == "" ]; then
 	echo "Guessing build architecture"
 	MACHINE_ARCH=$(uname -m)
 	if [ "${MACHINE_ARCH}" == "x86_64" ]; then
-		export OPJ_CI_ARCH=x86_64
+		export CI_CI_ARCH=x86_64
 	fi
-	echo "${OPJ_CI_ARCH}"
+	echo "${CI_CI_ARCH}"
 fi
 
 if [ "${GITHUB_HEAD_REF:-}" != "" ]; then
-    OPJ_BRANCH=${GITHUB_HEAD_REF}
+    CI_BRANCH=${GITHUB_HEAD_REF}
 elif [ "${TRAVIS_BRANCH:-}" != "" ]; then
-    OPJ_BRANCH=${TRAVIS_BRANCH}
+    CI_BRANCH=${TRAVIS_BRANCH}
 elif [ "${APPVEYOR_REPO_BRANCH:-}" != "" ]; then
-    OPJ_BRANCH=${APPVEYOR_REPO_BRANCH}
+    CI_BRANCH=${APPVEYOR_REPO_BRANCH}
 else
     echo "Guessing branch"
-    OPJ_BRANCH=$(git -C ${OPJ_SOURCE_DIR} branch | grep '*' | tr -d '*[[:blank:]]')
+    CI_BRANCH=$(git -C ${CI_SOURCE_DIR} branch | grep '*' | tr -d '*[[:blank:]]')
 fi
 
-OPJ_BUILDNAME=${OPJ_OS_NAME}-${OPJ_CC_VERSION}-${OPJ_CI_ARCH}-${OPJ_BRANCH}
-OPJ_BUILDNAME_TEST=${OPJ_OS_NAME}-${OPJ_CC_VERSION}-${OPJ_CI_ARCH}
-if [ "${OPJ_CI_INSTRUCTION_SETS-:}" == "/arch:AVX2" ]; then
-	OPJ_BUILDNAME=${OPJ_BUILDNAME}-avx2
-	OPJ_BUILDNAME_TEST=${OPJ_BUILDNAME_TEST}-avx2
+CI_BUILDNAME=${CI_OS_NAME}-${CI_CC_VERSION}-${CI_CI_ARCH}-${CI_BRANCH}
+CI_BUILDNAME_TEST=${CI_OS_NAME}-${CI_CC_VERSION}-${CI_CI_ARCH}
+if [ "${CI_CI_INSTRUCTION_SETS-:}" == "/arch:AVX2" ]; then
+	CI_BUILDNAME=${CI_BUILDNAME}-avx2
+	CI_BUILDNAME_TEST=${CI_BUILDNAME_TEST}-avx2
 fi
 if [ "${GITHUB_EVENT_NAME:-}" = "pull_request" ]; then
     PULL_REQUEST_NUMBER=$(echo $GITHUB_REF | awk 'BEGIN { FS = "/" } ; { print $3 }')
-	OPJ_BUILDNAME=${OPJ_BUILDNAME}-${PULL_REQUEST_NUMBER}
+	CI_BUILDNAME=${CI_BUILDNAME}-${PULL_REQUEST_NUMBER}
 elif [ "${TRAVIS_PULL_REQUEST:-}" != "false" ] && [ "${TRAVIS_PULL_REQUEST:-}" != "" ]; then
-	OPJ_BUILDNAME=${OPJ_BUILDNAME}-pr${TRAVIS_PULL_REQUEST}
+	CI_BUILDNAME=${CI_BUILDNAME}-pr${TRAVIS_PULL_REQUEST}
 elif [ "${APPVEYOR_PULL_REQUEST_NUMBER:-}" != "" ]; then
-	OPJ_BUILDNAME=${OPJ_BUILDNAME}-pr${APPVEYOR_PULL_REQUEST_NUMBER}
+	CI_BUILDNAME=${CI_BUILDNAME}-pr${APPVEYOR_PULL_REQUEST_NUMBER}
 fi
-OPJ_BUILDNAME=${OPJ_BUILDNAME}-${OPJ_CI_BUILD_CONFIGURATION}-3rdP
-OPJ_BUILDNAME_TEST=${OPJ_BUILDNAME_TEST}-${OPJ_CI_BUILD_CONFIGURATION}-3rdP
-if [ "${OPJ_CI_ASAN:-}" == "1" ]; then
-	OPJ_BUILDNAME=${OPJ_BUILDNAME}-ASan
-	OPJ_BUILDNAME_TEST=${OPJ_BUILDNAME_TEST}-ASan
+CI_BUILDNAME=${CI_BUILDNAME}-${CI_CI_BUILD_CONFIGURATION}-3rdP
+CI_BUILDNAME_TEST=${CI_BUILDNAME_TEST}-${CI_CI_BUILD_CONFIGURATION}-3rdP
+if [ "${CI_CI_ASAN:-}" == "1" ]; then
+	CI_BUILDNAME=${CI_BUILDNAME}-ASan
+	CI_BUILDNAME_TEST=${CI_BUILDNAME_TEST}-ASan
 fi
 
-if [ "${OPJ_NONCOMMERCIAL:-}" == "1" ] && [ "${OPJ_CI_SKIP_TESTS:-}" != "1" ] && [ -d kdu ]; then
+if [ "${CI_NONCOMMERCIAL:-}" == "1" ] && [ "${CI_CI_SKIP_TESTS:-}" != "1" ] && [ -d kdu ]; then
 	echo "
 Testing will use Kakadu trial binaries. Here's the copyright notice from kakadu:
 Copyright is owned by NewSouth Innovations Pty Limited, commercial arm of the UNSW Australia in Sydney.
@@ -226,16 +226,16 @@ set -x
 # travis-ci doesn't dump cmake version in system info, let's print it 
 cmake --version
 
-export OPJ_SHORT_OS_NAME=${OPJ_SHORT_OS_NAME}
-export OPJ_SITE=${OPJ_SITE}
-export OPJ_BUILDNAME=${OPJ_BUILDNAME}
-export OPJ_SOURCE_DIR=$(opjpath -m ${OPJ_SOURCE_DIR})
-export OPJ_BINARY_DIR=$(opjpath -m ${PWD}/build)
-export OPJ_BUILD_CONFIGURATION=${OPJ_CI_BUILD_CONFIGURATION}
-export OPJ_DO_SUBMIT=${OPJ_DO_SUBMIT}
+export CI_SHORT_OS_NAME=${CI_SHORT_OS_NAME}
+export CI_SITE=${CI_SITE}
+export CI_BUILDNAME=${CI_BUILDNAME}
+export CI_SOURCE_DIR=$(cipath -m ${CI_SOURCE_DIR})
+export CI_BINARY_DIR=$(cipath -m ${PWD}/build)
+export CI_BUILD_CONFIGURATION=${CI_CI_BUILD_CONFIGURATION}
+export CI_DO_SUBMIT=${CI_DO_SUBMIT}
 
-if [ "${OPJ_SKIP_REBUILD:-}" != "1" ]; then
-    ctest -S ${OPJ_SOURCE_DIR}/tools/ctest_scripts/travis-ci.cmake -V || true
+if [ "${CI_SKIP_REBUILD:-}" != "1" ]; then
+    ctest -S ${CI_SOURCE_DIR}/tools/ctest_scripts/travis-ci.cmake -V || true
 fi
 # ctest will exit with various error codes depending on version.
 # ignore ctest exit code & parse this ourselves
@@ -243,8 +243,8 @@ set +x
 
 
 
-if [ "${OPJ_CI_CHECK_STYLE:-}" == "1" ]; then
-    export OPJSTYLE=${PWD}/scripts/opjstyle
+if [ "${CI_CI_CHECK_STYLE:-}" == "1" ]; then
+    export CISTYLE=${PWD}/scripts/cistyle
     export PATH=${HOME}/.local/bin:${PATH}
     scripts/verify-indentation.sh
 fi
@@ -253,34 +253,34 @@ fi
 # Deployment if needed
 #---------------------
 if [ "${TRAVIS_TAG:-}" != "" ]; then
-    OPJ_TAG_NAME=${TRAVIS_TAG}
+    CI_TAG_NAME=${TRAVIS_TAG}
 elif [ "${APPVEYOR_REPO_TAG:-}" == "true" ]; then
-    OPJ_TAG_NAME=${APPVEYOR_REPO_TAG_NAME}
+    CI_TAG_NAME=${APPVEYOR_REPO_TAG_NAME}
 elif test $(git describe --exact-match --tags 2>/dev/null); then
-    OPJ_TAG_NAME="$(git describe --exact-match --tags)"
+    CI_TAG_NAME="$(git describe --exact-match --tags)"
 else
-    OPJ_TAG_NAME=""
+    CI_TAG_NAME=""
 fi
-if [ "${OPJ_CI_INCLUDE_IF_DEPLOY:-}" == "1" ] && [ "${OPJ_TAG_NAME:-}" != "" ]; then
-#if [ "${OPJ_CI_INCLUDE_IF_DEPLOY:-}" == "1" ]; then
-	OPJ_CI_DEPLOY=1		# unused for now
-	OPJ_CUR_DIR=${PWD}
-	if [ "${OPJ_SHORT_OS_NAME:-}" == "linux" ]; then
-		OPJ_PACK_GENERATOR="TGZ" # ZIP generator currently segfaults on linux
+if [ "${CI_CI_INCLUDE_IF_DEPLOY:-}" == "1" ] && [ "${CI_TAG_NAME:-}" != "" ]; then
+#if [ "${CI_CI_INCLUDE_IF_DEPLOY:-}" == "1" ]; then
+	CI_CI_DEPLOY=1		# unused for now
+	CI_CUR_DIR=${PWD}
+	if [ "${CI_SHORT_OS_NAME:-}" == "linux" ]; then
+		CI_PACK_GENERATOR="TGZ" # ZIP generator currently segfaults on linux
 	else
-		OPJ_PACK_GENERATOR="ZIP"
+		CI_PACK_GENERATOR="ZIP"
 	fi
-	OPJ_PACK_NAME="openjpeg-${OPJ_TAG_NAME}-${OPJ_SHORT_OS_NAME}-${OPJ_CI_ARCH}"
-	cd ${OPJ_BINARY_DIR}
-	cmake -D CPACK_GENERATOR:STRING=${OPJ_PACK_GENERATOR} -D CPACK_PACKAGE_FILE_NAME:STRING=${OPJ_PACK_NAME} ${OPJ_SOURCE_DIR}
-	cd ${OPJ_CUR_DIR}
-	cmake --build ${OPJ_BINARY_DIR} --target package
-	echo "ready to deploy $(ls ${OPJ_BINARY_DIR}/${OPJ_PACK_NAME}*) to GitHub releases"
+	CI_PACK_NAME="openci-${CI_TAG_NAME}-${CI_SHORT_OS_NAME}-${CI_CI_ARCH}"
+	cd ${CI_BINARY_DIR}
+	cmake -D CPACK_GENERATOR:STRING=${CI_PACK_GENERATOR} -D CPACK_PACKAGE_FILE_NAME:STRING=${CI_PACK_NAME} ${CI_SOURCE_DIR}
+	cd ${CI_CUR_DIR}
+	cmake --build ${CI_BINARY_DIR} --target package
+	echo "ready to deploy $(ls ${CI_BINARY_DIR}/${CI_PACK_NAME}*) to GitHub releases"
 	if [ "${APPVEYOR_REPO_TAG:-}" == "true" ]; then
-		appveyor PushArtifact "${OPJ_BINARY_DIR}/${OPJ_PACK_NAME}.zip"
+		appveyor PushArtifact "${CI_BINARY_DIR}/${CI_PACK_NAME}.zip"
 	fi
 else
-	OPJ_CI_DEPLOY=0
+	CI_CI_DEPLOY=0
 fi
 
 # let's parse configure/build/tests for failure
@@ -288,97 +288,97 @@ fi
 echo "
 Parsing logs for failures
 "
-OPJ_CI_RESULT=0
+CI_CI_RESULT=0
 
 # 1st configure step
-OPJ_CONFIGURE_XML=$(find build -path 'build/Testing/*' -name 'Configure.xml')
-if [ ! -f "${OPJ_CONFIGURE_XML}" ]; then
+CI_CONFIGURE_XML=$(find build -path 'build/Testing/*' -name 'Configure.xml')
+if [ ! -f "${CI_CONFIGURE_XML}" ]; then
 	echo "No configure log found"
-	OPJ_CI_RESULT=1
+	CI_CI_RESULT=1
 else
-	if ! grep '<ConfigureStatus>0</ConfigureStatus>' ${OPJ_CONFIGURE_XML} &> /dev/null; then
+	if ! grep '<ConfigureStatus>0</ConfigureStatus>' ${CI_CONFIGURE_XML} &> /dev/null; then
 		echo "Errors were found in configure log"
-		OPJ_CI_RESULT=1
+		CI_CI_RESULT=1
 	fi
 fi
 
 # 2nd build step
 # We must have one Build.xml file
-OPJ_BUILD_XML=$(find build -path 'build/Testing/*' -name 'Build.xml')
-if [ ! -f "${OPJ_BUILD_XML}" ]; then
+CI_BUILD_XML=$(find build -path 'build/Testing/*' -name 'Build.xml')
+if [ ! -f "${CI_BUILD_XML}" ]; then
 	echo "No build log found"
-	OPJ_CI_RESULT=1
+	CI_CI_RESULT=1
 else
-	if grep '<Error>' ${OPJ_BUILD_XML} &> /dev/null; then
+	if grep '<Error>' ${CI_BUILD_XML} &> /dev/null; then
 		echo "Errors were found in build log"
-		OPJ_CI_RESULT=1
+		CI_CI_RESULT=1
 	fi
 fi
 
-if [ ${OPJ_CI_RESULT} -ne 0 ]; then
+if [ ${CI_CI_RESULT} -ne 0 ]; then
 	# Don't trash output with failing tests when there are configure/build errors
-	exit ${OPJ_CI_RESULT}
+	exit ${CI_CI_RESULT}
 fi
 
-if [ "${OPJ_CI_SKIP_TESTS:-}" != "1" ]; then
-	OPJ_TEST_XML=$(find build -path 'build/Testing/*' -name 'Test.xml')
-	if [ ! -f "${OPJ_TEST_XML}" ]; then
+if [ "${CI_CI_SKIP_TESTS:-}" != "1" ]; then
+	CI_TEST_XML=$(find build -path 'build/Testing/*' -name 'Test.xml')
+	if [ ! -f "${CI_TEST_XML}" ]; then
 		echo "No test log found"
-		OPJ_CI_RESULT=1
+		CI_CI_RESULT=1
 	else
 		echo "Parsing tests for new/unknown failures"
 		# 3rd test step
-		OPJ_FAILEDTEST_LOG=$(find build -path 'build/Testing/Temporary/*' -name 'LastTestsFailed_*.log')
-		if [ -f "${OPJ_FAILEDTEST_LOG}" ]; then
-			awk -F: '{ print $2 }' ${OPJ_FAILEDTEST_LOG} > failures.txt
+		CI_FAILEDTEST_LOG=$(find build -path 'build/Testing/Temporary/*' -name 'LastTestsFailed_*.log')
+		if [ -f "${CI_FAILEDTEST_LOG}" ]; then
+			awk -F: '{ print $2 }' ${CI_FAILEDTEST_LOG} > failures.txt
 			while read FAILEDTEST; do
 				# Start with common errors
-				if grep -x "${FAILEDTEST}" $(opjpath -u ${OPJ_SOURCE_DIR})/tools/travis-ci/knownfailures-all.txt > /dev/null; then
+				if grep -x "${FAILEDTEST}" $(cipath -u ${CI_SOURCE_DIR})/tools/travis-ci/knownfailures-all.txt > /dev/null; then
 					continue
 				fi
-				if [ -f $(opjpath -u ${OPJ_SOURCE_DIR})/tools/travis-ci/knownfailures-${OPJ_BUILDNAME_TEST}.txt ]; then
-					if grep -x "${FAILEDTEST}" $(opjpath -u ${OPJ_SOURCE_DIR})/tools/travis-ci/knownfailures-${OPJ_BUILDNAME_TEST}.txt > /dev/null; then
+				if [ -f $(cipath -u ${CI_SOURCE_DIR})/tools/travis-ci/knownfailures-${CI_BUILDNAME_TEST}.txt ]; then
+					if grep -x "${FAILEDTEST}" $(cipath -u ${CI_SOURCE_DIR})/tools/travis-ci/knownfailures-${CI_BUILDNAME_TEST}.txt > /dev/null; then
 						continue
 					fi
 				fi
 				echo "${FAILEDTEST}"
-				OPJ_CI_RESULT=1
+				CI_CI_RESULT=1
 			done < failures.txt
 		fi
 	fi
 	
-	if [ ${OPJ_CI_RESULT} -eq 0 ]; then
+	if [ ${CI_CI_RESULT} -eq 0 ]; then
 		echo "No new/unknown test failure found
 		"
 	else
 		echo "
-New/unknown test failure found!!! You may need to update/create tools/travis-ci/knownfailures-${OPJ_BUILDNAME_TEST}.txt
+New/unknown test failure found!!! You may need to update/create tools/travis-ci/knownfailures-${CI_BUILDNAME_TEST}.txt
 	"
 	fi
 	
 	# 4th memcheck step
-	OPJ_MEMCHECK_XML=$(find build -path 'build/Testing/*' -name 'DynamicAnalysis.xml')
-	if [ -f "${OPJ_MEMCHECK_XML}" ]; then
-		if grep '<Defect Type' ${OPJ_MEMCHECK_XML} 2> /dev/null; then
+	CI_MEMCHECK_XML=$(find build -path 'build/Testing/*' -name 'DynamicAnalysis.xml')
+	if [ -f "${CI_MEMCHECK_XML}" ]; then
+		if grep '<Defect Type' ${CI_MEMCHECK_XML} 2> /dev/null; then
 			echo "Errors were found in dynamic analysis log"
-			OPJ_CI_RESULT=1
+			CI_CI_RESULT=1
 		fi
 	fi
 fi
 
-if [ "${OPJ_CI_BUILD_FUZZERS:-}" == "1" ]; then
+if [ "${CI_CI_BUILD_FUZZERS:-}" == "1" ]; then
     cd tests/fuzzers
     make
     cd ../..
 fi
 
-if [ "${OPJ_CI_PERF_TESTS:-}" == "1" ]; then
+if [ "${CI_CI_PERF_TESTS:-}" == "1" ]; then
     cd tests/performance
     echo "Running performance tests on current version (dry-run)"
     PATH=../../build/bin:$PATH python ./perf_test.py
     echo "Running performance tests on current version"
     PATH=../../build/bin:$PATH python ./perf_test.py -o /tmp/new.csv
-    if [ "${OPJ_NONCOMMERCIAL:-}" == "1" ] && [ -d ../../kdu ]; then
+    if [ "${CI_NONCOMMERCIAL:-}" == "1" ] && [ -d ../../kdu ]; then
         echo "Running performances tests with Kakadu"
         LD_LIBRARY_PATH=../../kdu PATH=../../kdu::$PATH python ./perf_test.py -kakadu -o /tmp/kakadu.csv
         echo "Comparing current version with Kakadu"
@@ -390,30 +390,30 @@ if [ "${OPJ_CI_PERF_TESTS:-}" == "1" ]; then
     if [ "${TRAVIS_PULL_REQUEST:-false}" == "false" -a "${GITHUB_EVENT_NAME:-}" != "pull_request" ]; then
         REF_VERSION=v2.1.2
     fi
-    if [ ! -d ref_opj ]; then
-        git clone https://github.com/uclouvain/openjpeg ref_opj
+    if [ ! -d ref_ci ]; then
+        git clone https://github.com/uclouvain/openci ref_ci
     fi
     echo "Building reference version (${REF_VERSION})"
-    cd ref_opj
+    cd ref_ci
     git checkout ${REF_VERSION}
     mkdir -p build
     cd build
-    cmake .. -DCMAKE_BUILD_TYPE=${OPJ_BUILD_CONFIGURATION}
+    cmake .. -DCMAKE_BUILD_TYPE=${CI_BUILD_CONFIGURATION}
     make -j3
     cd ../..
     cd tests/performance
     echo "Running performance tests on ${REF_VERSION} version (dry-run)"
-    PATH=../../ref_opj/build/bin:$PATH python ./perf_test.py
+    PATH=../../ref_ci/build/bin:$PATH python ./perf_test.py
     echo "Running performance tests on ${REF_VERSION} version"
-    PATH=../../ref_opj/build/bin:$PATH python ./perf_test.py -o /tmp/ref.csv
+    PATH=../../ref_ci/build/bin:$PATH python ./perf_test.py -o /tmp/ref.csv
     echo "Comparing current version with ${REF_VERSION} version"
-    # we should normally set OPJ_CI_RESULT=1 in case of failure, but
+    # we should normally set CI_CI_RESULT=1 in case of failure, but
     # this is too unreliable
     python compare_perfs.py /tmp/ref.csv /tmp/new.csv || true
     cd ../..
 fi
 
-if [ "${OPJ_CI_PROFILE:-}" == "1" ]; then
+if [ "${CI_CI_PROFILE:-}" == "1" ]; then
     rm -rf build_gprof
     mkdir build_gprof
     cd build_gprof
@@ -421,15 +421,15 @@ if [ "${OPJ_CI_PROFILE:-}" == "1" ]; then
     cmake "-DCMAKE_C_FLAGS=-pg -O3" -DCMAKE_EXE_LINKER_FLAGS=-pg -DCMAKE_SHARED_LINKER_FLAGS=-pg -DBUILD_SHARED_LIBS=OFF ..
     make -j3
     cd ..
-    build_gprof/bin/opj_decompress -i data/input/nonregression/kodak_2layers_lrcp.j2c -o out.tif > /dev/null
+    build_gprof/bin/ci_decompress -i data/input/nonregression/kodak_2layers_lrcp.j2c -o out.tif > /dev/null
     echo "Most CPU consuming functions:"
-    gprof build_gprof/bin/opj_decompress gmon.out | head || true
+    gprof build_gprof/bin/ci_decompress gmon.out | head || true
 
     rm -f massif.out.*
-    valgrind --tool=massif build/bin/opj_decompress -i data/input/nonregression/kodak_2layers_lrcp.j2c -o out.tif >/dev/null 2>/dev/null
+    valgrind --tool=massif build/bin/ci_decompress -i data/input/nonregression/kodak_2layers_lrcp.j2c -o out.tif >/dev/null 2>/dev/null
     echo ""
     echo "Memory consumption profile:"
     python tests/profiling/filter_massif_output.py massif.out.*
 fi
 
-exit ${OPJ_CI_RESULT}
+exit ${CI_CI_RESULT}

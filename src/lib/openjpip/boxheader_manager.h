@@ -31,7 +31,7 @@
 #ifndef     BOXHEADER_MANAGER_H_
 # define    BOXHEADER_MANAGER_H_
 
-#include "openjpeg.h"
+#include "openci.h"
 #include "byte_manager.h"
 #include "box_manager.h"
 
@@ -51,7 +51,7 @@ typedef struct boxheader_param {
  * @param[in] offset Box offset
  * @return           pointer to the structure of generate box header parameters
  */
-boxheader_param_t * gene_boxheader(int fd, OPJ_OFF_T offset);
+boxheader_param_t * gene_boxheader(int fd, CI_OFF_T offset);
 
 /**
  * generate a child box header at the given offset
@@ -61,7 +61,7 @@ boxheader_param_t * gene_boxheader(int fd, OPJ_OFF_T offset);
  * @return             pointer to the structure of generate box header parameters
  */
 boxheader_param_t * gene_childboxheader(box_param_t *superbox,
-                                        OPJ_OFF_T offset);
+                                        CI_OFF_T offset);
 
 /**
  * print box header parameters

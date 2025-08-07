@@ -2,16 +2,16 @@
 ; SEE THE DOCUMENTATION FOR DETAILS ON CREATING INNO SETUP SCRIPT FILES!
 
 [Setup]
-AppName=OPJViewer
-AppVerName=OPJViewer 0.4 beta
+AppName=CIViewer
+AppVerName=CIViewer 0.4 beta
 AppPublisher=OpenJPEG
-AppPublisherURL=http://www.openjpeg.org
-AppSupportURL=http://www.openjpeg.org
-AppUpdatesURL=http://www.openjpeg.org
-DefaultDirName={pf}\OPJViewer
-DefaultGroupName=OPJViewer
+AppPublisherURL=http://www.openci.org
+AppSupportURL=http://www.openci.org
+AppUpdatesURL=http://www.openci.org
+DefaultDirName={pf}\CIViewer
+DefaultGroupName=CIViewer
 OutputDir=setup
-OutputBaseFilename=OPJViewer04beta_setup
+OutputBaseFilename=CIViewer04beta_setup
 Compression=lzma
 SolidCompression=true
 InfoBeforeFile=source\readmebefore.txt
@@ -21,7 +21,7 @@ VersionInfoVersion=0.4.0.0
 VersionInfoCompany=OpenJPEG
 VersionInfoDescription=JPEG 2000 viewer
 ShowLanguageDialog=yes
-SetupIconFile=source\OPJViewer.ico
+SetupIconFile=source\CIViewer.ico
 
 [Languages]
 Name: english; MessagesFile: compiler:Default.isl
@@ -30,19 +30,19 @@ Name: english; MessagesFile: compiler:Default.isl
 Name: desktopicon; Description: {cm:CreateDesktopIcon}; GroupDescription: {cm:AdditionalIcons}; Flags: unchecked
 
 [Files]
-Source: Release\OPJViewer.exe; DestDir: {app}; Flags: ignoreversion
+Source: Release\CIViewer.exe; DestDir: {app}; Flags: ignoreversion
 ;Source: about\about.htm; DestDir: {app}/about; Flags: ignoreversion
-;Source: about\opj_logo.png; DestDir: {app}/about; Flags: ignoreversion
+;Source: about\ci_logo.png; DestDir: {app}/about; Flags: ignoreversion
 ; NOTE: Don't use "Flags: ignoreversion" on any shared system files
 
 [Icons]
-Name: {group}\OPJViewer; Filename: {app}\OPJViewer.exe; WorkingDir: {app}; IconIndex: 0
-Name: {group}\{cm:UninstallProgram,OPJViewer}; Filename: {uninstallexe}
-Name: {userdesktop}\OPJViewer; Filename: {app}\OPJViewer.exe; Tasks: desktopicon; WorkingDir: {app}; IconIndex: 0
+Name: {group}\CIViewer; Filename: {app}\CIViewer.exe; WorkingDir: {app}; IconIndex: 0
+Name: {group}\{cm:UninstallProgram,CIViewer}; Filename: {uninstallexe}
+Name: {userdesktop}\CIViewer; Filename: {app}\CIViewer.exe; Tasks: desktopicon; WorkingDir: {app}; IconIndex: 0
 
 [Run]
-Filename: {app}\OPJViewer.exe; Description: {cm:LaunchProgram,OPJViewer}; Flags: nowait postinstall skipifsilent; WorkingDir: {app}
+Filename: {app}\CIViewer.exe; Description: {cm:LaunchProgram,CIViewer}; Flags: nowait postinstall skipifsilent; WorkingDir: {app}
 
 [Registry]
 Root: HKCU; Subkey: Software\OpenJPEG; ValueType: none; ValueData: 1; Flags: uninsdeletekey; Tasks: ; Languages: 
-Root: HKCU; Subkey: Software\OpenJPEG\OPJViewer; ValueType: none; ValueData: 1; Flags: uninsdeletekey; Tasks: ; Languages: 
+Root: HKCU; Subkey: Software\OpenJPEG\CIViewer; ValueType: none; ValueData: 1; Flags: uninsdeletekey; Tasks: ; Languages: 

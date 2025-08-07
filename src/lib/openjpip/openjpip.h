@@ -112,7 +112,7 @@ QR_t * parse_querystring(const char *query_string);
  * @param[in]  qr  query/response data pointer
  * @return     true if succeed, otherwise false
  */
-OPJ_BOOL process_JPIPrequest(server_record_t *rec, QR_t *qr);
+CI_BOOL process_JPIPrequest(server_record_t *rec, QR_t *qr);
 
 /**
  * 3rd process; send response data JPT/JPP-stream
@@ -140,8 +140,8 @@ void end_QRprocess(server_record_t *rec, QR_t **qr);
  * @param[in]  qr       query/response data pointer
  * @param[in]  rec      server static record pinter
  */
-void local_log(OPJ_BOOL query, OPJ_BOOL messages, OPJ_BOOL sessions,
-               OPJ_BOOL targets, QR_t *qr, server_record_t *rec);
+void local_log(CI_BOOL query, CI_BOOL messages, CI_BOOL sessions,
+               CI_BOOL targets, QR_t *qr, server_record_t *rec);
 
 #endif /*SERVER*/
 
@@ -157,7 +157,7 @@ void local_log(OPJ_BOOL query, OPJ_BOOL messages, OPJ_BOOL sessions,
 typedef struct dec_server_record {
     cachelist_param_t *cachelist; /**< cache list*/
     Byte_t *jpipstream;           /**< JPT/JPP stream*/
-    OPJ_SIZE_T jpipstreamlen;            /**< length of jpipstream*/
+    CI_SIZE_T jpipstreamlen;            /**< length of jpipstream*/
     msgqueue_param_t *msgqueue;   /**< parsed message queue of jpipstream*/
     SOCKET listening_socket;      /**< listening socket*/
 } dec_server_record_t;
@@ -172,14 +172,14 @@ typedef SOCKET client_t;
  * @param[in] port opening tcp port (valid No. 49152-65535)
  * @return         initialized decoding server record pointer
  */
-OPJ_API dec_server_record_t * OPJ_CALLCONV init_dec_server(int port);
+CI_API dec_server_record_t * CI_CALLCONV init_dec_server(int port);
 
 /**
  * Terminate the  image decoding server
  *
  * @param[in] rec address of deleting decoding server static record pointer
  */
-OPJ_API void OPJ_CALLCONV terminate_dec_server(dec_server_record_t **rec);
+CI_API void CI_CALLCONV terminate_dec_server(dec_server_record_t **rec);
 
 /**
  * Accept client connection
@@ -187,7 +187,7 @@ OPJ_API void OPJ_CALLCONV terminate_dec_server(dec_server_record_t **rec);
  * @param[in] rec decoding server static record pointer
  * @return        client socket ID, -1 if failed
  */
-OPJ_API client_t OPJ_CALLCONV accept_connection(dec_server_record_t *rec);
+CI_API client_t CI_CALLCONV accept_connection(dec_server_record_t *rec);
 
 /**
  * Handle client request
@@ -196,7 +196,7 @@ OPJ_API client_t OPJ_CALLCONV accept_connection(dec_server_record_t *rec);
  * @param[in] rec    decoding server static record pointer
  * @return           true if succeed
  */
-OPJ_API OPJ_BOOL OPJ_CALLCONV handle_clientreq(client_t client,
+CI_API CI_BOOL CI_CALLCONV handle_clientreq(client_t client,
         dec_server_record_t *rec);
 
 #endif /*SERVER*/
@@ -230,14 +230,14 @@ typedef struct jpip_dec_param {
  * @param[in] jp2 true in case of jp2 file encoding, else j2k file encoding
  * @return        JPIP decoding parameters pointer
  */
-OPJ_API jpip_dec_param_t * OPJ_CALLCONV init_jpipdecoder(OPJ_BOOL jp2);
+CI_API jpip_dec_param_t * CI_CALLCONV init_jpipdecoder(CI_BOOL jp2);
 
 /**
  * Destroy jpip decoding parameters
  *
  * @param[in]  dec  address of JPIP decoding parameters pointer
  */
-OPJ_API void OPJ_CALLCONV destroy_jpipdecoder(jpip_dec_param_t **dec);
+CI_API void CI_CALLCONV destroy_jpipdecoder(jpip_dec_param_t **dec);
 
 /**
  * Read jpip codestream from a file
@@ -246,7 +246,7 @@ OPJ_API void OPJ_CALLCONV destroy_jpipdecoder(jpip_dec_param_t **dec);
  * @param[in]  dec   JPIP decoding parameters pointer
  * @return           true if succeed
  */
-OPJ_API OPJ_BOOL OPJ_CALLCONV fread_jpip(const char fname[],
+CI_API CI_BOOL CI_CALLCONV fread_jpip(const char fname[],
         jpip_dec_param_t *dec);
 
 /**
@@ -254,7 +254,7 @@ OPJ_API OPJ_BOOL OPJ_CALLCONV fread_jpip(const char fname[],
  *
  * @param[in]  dec   JPIP decoding parameters pointer
  */
-OPJ_API void OPJ_CALLCONV decode_jpip(jpip_dec_param_t *dec);
+CI_API void CI_CALLCONV decode_jpip(jpip_dec_param_t *dec);
 
 /**
  * Write J2K/JP2 codestream to a file
@@ -263,7 +263,7 @@ OPJ_API void OPJ_CALLCONV decode_jpip(jpip_dec_param_t *dec);
  * @param[in]  dec   JPIP decoding parameters pointer
  * @return           true if succeed
  */
-OPJ_API OPJ_BOOL OPJ_CALLCONV fwrite_jp2k(const char fname[],
+CI_API CI_BOOL CI_CALLCONV fwrite_jp2k(const char fname[],
         jpip_dec_param_t *dec);
 
 /**
@@ -274,8 +274,8 @@ OPJ_API OPJ_BOOL OPJ_CALLCONV fwrite_jp2k(const char fname[],
  * @param[in]  ihdrbox  true if image header data is to be printed out
  * @param[in]  dec   JPIP decoding parameters pointer
  */
-OPJ_API void OPJ_CALLCONV output_log(OPJ_BOOL messages, OPJ_BOOL metadata,
-                                     OPJ_BOOL ihdrbox, jpip_dec_param_t *dec);
+CI_API void CI_CALLCONV output_log(CI_BOOL messages, CI_BOOL metadata,
+                                     CI_BOOL ihdrbox, jpip_dec_param_t *dec);
 
 /*
  *  test the format of index (cidx) box in JP2 file
@@ -290,14 +290,14 @@ typedef index_param_t index_t;
  * @param[in] fd file descriptor of the JP2 file
  * @return       pointer to the generated structure of index parameters
  */
-OPJ_API index_t * OPJ_CALLCONV get_index_from_JP2file(int fd);
+CI_API index_t * CI_CALLCONV get_index_from_JP2file(int fd);
 
 /**
  * Destroy index parameters
  *
  * @param[in,out] idx addressof the index pointer
  */
-OPJ_API void OPJ_CALLCONV destroy_index(index_t **idx);
+CI_API void CI_CALLCONV destroy_index(index_t **idx);
 
 
 /**
@@ -305,7 +305,7 @@ OPJ_API void OPJ_CALLCONV destroy_index(index_t **idx);
  *
  * @param[in] index index parameters
  */
-OPJ_API void OPJ_CALLCONV output_index(index_t *index);
+CI_API void CI_CALLCONV output_index(index_t *index);
 
 #endif /*SERVER*/
 

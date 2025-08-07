@@ -1,2 +1,2 @@
 #
-add_subdirectory(openjp2)
+add_subdirectory(oci2)

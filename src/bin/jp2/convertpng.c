@@ -36,7 +36,7 @@
  * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
  * POSSIBILITY OF SUCH DAMAGE.
  */
-#include "opj_apps_config.h"
+#include "ci_apps_config.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -46,7 +46,7 @@
 #include <zlib.h>
 #include <png.h>
 
-#include "openjpeg.h"
+#include "openci.h"
 #include "convert.h"
 
 #define PNG_MAGIC "\x89PNG\x0d\x0a\x1a\x0a"
@@ -54,24 +54,24 @@
 /* PNG allows bits per sample: 1, 2, 4, 8, 16 */
 
 
-static void convert_16u32s_C1R(const OPJ_BYTE* pSrc, OPJ_INT32* pDst,
-                               OPJ_SIZE_T length)
+static void convert_16u32s_C1R(const CI_BYTE* pSrc, CI_INT32* pDst,
+                               CI_SIZE_T length)
 {
-    OPJ_SIZE_T i;
+    CI_SIZE_T i;
     for (i = 0; i < length; i++) {
-        OPJ_INT32 val0 = *pSrc++;
-        OPJ_INT32 val1 = *pSrc++;
+        CI_INT32 val0 = *pSrc++;
+        CI_INT32 val1 = *pSrc++;
         pDst[i] = val0 << 8 | val1;
     }
 }
 
-static opj_image_t * pngtoimage_internal(opj_cparameters_t * params,
+static ci_image_t * pngtoimage_internal(ci_cparameters_t * params,
         FILE *reader,
         png_structp  png,
         png_infop    info,
         png_uint_32* pheight,
-        OPJ_BYTE*** prows,
-        OPJ_INT32** prow32s)
+        CI_BYTE*** prows,
+        CI_INT32** prow32s)
 {
     *pheight = 0;
     *prows = NULL;
@@ -82,19 +82,19 @@ static opj_image_t * pngtoimage_internal(opj_cparameters_t * params,
     }
 
     {
-        opj_image_t *image = NULL;
-        opj_image_cmptparm_t cmptparm[4];
-        OPJ_UINT32 nr_comp;
+        ci_image_t *image = NULL;
+        ci_image_cmptparm_t cmptparm[4];
+        CI_UINT32 nr_comp;
         convert_XXx32s_C1R cvtXXTo32s = NULL;
         convert_32s_CXPX cvtCxToPx = NULL;
-        OPJ_INT32* planes[4];
+        CI_INT32* planes[4];
         double gamma;
         int bit_depth, interlace_type, compression_type, filter_type;
-        OPJ_UINT32 i;
+        CI_UINT32 i;
         png_uint_32  width, height = 0U;
         int color_type;
-        OPJ_BYTE** rows = NULL;
-        OPJ_INT32* row32s = NULL;
+        CI_BYTE** rows = NULL;
+        CI_INT32* row32s = NULL;
 
         png_init_io(png, reader);
         png_set_sig_bytes(png, MAGIC_SIZE);
@@ -175,14 +175,14 @@ static opj_image_t * pngtoimage_internal(opj_cparameters_t * params,
             return image;
         }
 
-        rows = (OPJ_BYTE**)calloc(height + 1, sizeof(OPJ_BYTE*));
+        rows = (CI_BYTE**)calloc(height + 1, sizeof(CI_BYTE*));
         if (rows == NULL) {
             fprintf(stderr, "pngtoimage: memory out\n");
             return image;
         }
         *prows = rows;
         for (i = 0; i < height; ++i) {
-            rows[i] = (OPJ_BYTE*)malloc(png_get_rowbytes(png, info));
+            rows[i] = (CI_BYTE*)malloc(png_get_rowbytes(png, info));
             if (rows[i] == NULL) {
                 fprintf(stderr, "pngtoimage: memory out\n");
                 return image;
@@ -194,27 +194,27 @@ static opj_image_t * pngtoimage_internal(opj_cparameters_t * params,
         memset(cmptparm, 0, sizeof(cmptparm));
         for (i = 0; i < nr_comp; ++i) {
             /* bits_per_pixel: 8 or 16 */
-            cmptparm[i].prec = (OPJ_UINT32)bit_depth;
+            cmptparm[i].prec = (CI_UINT32)bit_depth;
             cmptparm[i].sgnd = 0;
-            cmptparm[i].dx = (OPJ_UINT32)params->subsampling_dx;
-            cmptparm[i].dy = (OPJ_UINT32)params->subsampling_dy;
-            cmptparm[i].w = (OPJ_UINT32)width;
-            cmptparm[i].h = (OPJ_UINT32)height;
+            cmptparm[i].dx = (CI_UINT32)params->subsampling_dx;
+            cmptparm[i].dy = (CI_UINT32)params->subsampling_dy;
+            cmptparm[i].w = (CI_UINT32)width;
+            cmptparm[i].h = (CI_UINT32)height;
         }
 
-        image = opj_image_create(nr_comp, &cmptparm[0],
-                                 (nr_comp > 2U) ? OPJ_CLRSPC_SRGB : OPJ_CLRSPC_GRAY);
+        image = ci_image_create(nr_comp, &cmptparm[0],
+                                 (nr_comp > 2U) ? CI_CLRSPC_SRGB : CI_CLRSPC_GRAY);
         if (image == NULL) {
             return image;
         }
-        image->x0 = (OPJ_UINT32)params->image_offset_x0;
-        image->y0 = (OPJ_UINT32)params->image_offset_y0;
-        image->x1 = (OPJ_UINT32)(image->x0 + (width  - 1) * (OPJ_UINT32)
+        image->x0 = (CI_UINT32)params->image_offset_x0;
+        image->y0 = (CI_UINT32)params->image_offset_y0;
+        image->x1 = (CI_UINT32)(image->x0 + (width  - 1) * (CI_UINT32)
                                  params->subsampling_dx + 1);
-        image->y1 = (OPJ_UINT32)(image->y0 + (height - 1) * (OPJ_UINT32)
+        image->y1 = (CI_UINT32)(image->y0 + (height - 1) * (CI_UINT32)
                                  params->subsampling_dy + 1);
 
-        row32s = (OPJ_INT32 *)malloc((size_t)width * nr_comp * sizeof(OPJ_INT32));
+        row32s = (CI_INT32 *)malloc((size_t)width * nr_comp * sizeof(CI_INT32));
         if (row32s == NULL) {
             return image;
         }
@@ -228,7 +228,7 @@ static opj_image_t * pngtoimage_internal(opj_cparameters_t * params,
         }
 
         for (i = 0; i < height; ++i) {
-            cvtXXTo32s(rows[i], row32s, (OPJ_SIZE_T)width * nr_comp);
+            cvtXXTo32s(rows[i], row32s, (CI_SIZE_T)width * nr_comp);
             cvtCxToPx(row32s, planes, width);
             planes[0] += width;
             planes[1] += width;
@@ -240,17 +240,17 @@ static opj_image_t * pngtoimage_internal(opj_cparameters_t * params,
     }
 }
 
-opj_image_t *pngtoimage(const char *read_idf, opj_cparameters_t * params)
+ci_image_t *pngtoimage(const char *read_idf, ci_cparameters_t * params)
 {
     png_structp  png = NULL;
     png_infop    info = NULL;
-    OPJ_UINT32 i;
+    CI_UINT32 i;
     png_uint_32  height = 0U;
     FILE *reader = NULL;
-    OPJ_BYTE** rows = NULL;
-    OPJ_INT32* row32s = NULL;
-    OPJ_BYTE sigbuf[8];
-    opj_image_t *image = NULL;
+    CI_BYTE** rows = NULL;
+    CI_INT32* row32s = NULL;
+    CI_BYTE sigbuf[8];
+    ci_image_t *image = NULL;
 
     if ((reader = fopen(read_idf, "rb")) == NULL) {
         fprintf(stderr, "pngtoimage: can not open %s\n", read_idf);
@@ -294,17 +294,17 @@ fin:
 }/* pngtoimage() */
 
 
-static void convert_32s16u_C1R(const OPJ_INT32* pSrc, OPJ_BYTE* pDst,
-                               OPJ_SIZE_T length)
+static void convert_32s16u_C1R(const CI_INT32* pSrc, CI_BYTE* pDst,
+                               CI_SIZE_T length)
 {
-    OPJ_SIZE_T i;
+    CI_SIZE_T i;
     for (i = 0; i < length; i++) {
-        OPJ_UINT32 val = (OPJ_UINT32)pSrc[i];
-        *pDst++ = (OPJ_BYTE)(val >> 8);
-        *pDst++ = (OPJ_BYTE)val;
+        CI_UINT32 val = (CI_UINT32)pSrc[i];
+        *pDst++ = (CI_BYTE)(val >> 8);
+        *pDst++ = (CI_BYTE)val;
     }
 }
-int imagetopng(opj_image_t * image, const char *write_idf)
+int imagetopng(ci_image_t * image, const char *write_idf)
 {
     FILE * volatile writer = NULL;
     png_structp png = NULL;
@@ -313,9 +313,9 @@ int imagetopng(opj_image_t * image, const char *write_idf)
     int nr_comp, color_type;
     volatile int prec;
     png_color_8 sig_bit;
-    OPJ_INT32 const* planes[4];
+    CI_INT32 const* planes[4];
     int i;
-    OPJ_INT32* volatile buffer32s = NULL;
+    CI_INT32* volatile buffer32s = NULL;
 
     volatile int fails = 1;
 
@@ -381,7 +381,7 @@ int imagetopng(opj_image_t * image, const char *write_idf)
             prec++;
         }
         for (i = 0; i < nr_comp; ++i) {
-            scale_component(&(image->comps[i]), (OPJ_UINT32)prec);
+            scale_component(&(image->comps[i]), (CI_UINT32)prec);
         }
     }
 
@@ -471,13 +471,13 @@ int imagetopng(opj_image_t * image, const char *write_idf)
 
     /* setup conversion */
     {
-        OPJ_SIZE_T rowStride;
+        CI_SIZE_T rowStride;
         png_size_t png_row_size;
 
         png_row_size = png_get_rowbytes(png, info);
-        rowStride = ((OPJ_SIZE_T)image->comps[0].w * (OPJ_SIZE_T)nr_comp *
-                     (OPJ_SIZE_T)prec + 7U) / 8U;
-        if (rowStride != (OPJ_SIZE_T)png_row_size) {
+        rowStride = ((CI_SIZE_T)image->comps[0].w * (CI_SIZE_T)nr_comp *
+                     (CI_SIZE_T)prec + 7U) / 8U;
+        if (rowStride != (CI_SIZE_T)png_row_size) {
             fprintf(stderr, "Invalid PNG row size\n");
             goto fin;
         }
@@ -486,8 +486,8 @@ int imagetopng(opj_image_t * image, const char *write_idf)
             fprintf(stderr, "Can't allocate memory for PNG row\n");
             goto fin;
         }
-        buffer32s = (OPJ_INT32*)malloc((OPJ_SIZE_T)image->comps[0].w *
-                                       (OPJ_SIZE_T)nr_comp * sizeof(OPJ_INT32));
+        buffer32s = (CI_INT32*)malloc((CI_SIZE_T)image->comps[0].w *
+                                       (CI_SIZE_T)nr_comp * sizeof(CI_INT32));
         if (buffer32s == NULL) {
             fprintf(stderr, "Can't allocate memory for interleaved 32s row\n");
             goto fin;
@@ -496,13 +496,13 @@ int imagetopng(opj_image_t * image, const char *write_idf)
 
     /* convert */
     {
-        OPJ_SIZE_T width = image->comps[0].w;
-        OPJ_UINT32 y;
+        CI_SIZE_T width = image->comps[0].w;
+        CI_UINT32 y;
         convert_32s_PXCX cvtPxToCx = convert_32s_PXCX_LUT[nr_comp];
         convert_32sXXx_C1R cvt32sToPack = NULL;
-        OPJ_INT32 adjust = image->comps[0].sgnd ? 1 << (prec - 1) : 0;
+        CI_INT32 adjust = image->comps[0].sgnd ? 1 << (prec - 1) : 0;
         png_bytep row_buf_cpy = row_buf;
-        OPJ_INT32* buffer32s_cpy = buffer32s;
+        CI_INT32* buffer32s_cpy = buffer32s;
 
         switch (prec) {
         case 1:
@@ -521,7 +521,7 @@ int imagetopng(opj_image_t * image, const char *write_idf)
 
         for (y = 0; y < image->comps[0].h; ++y) {
             cvtPxToCx(planes, buffer32s_cpy, width, adjust);
-            cvt32sToPack(buffer32s_cpy, row_buf_cpy, width * (OPJ_SIZE_T)nr_comp);
+            cvt32sToPack(buffer32s_cpy, row_buf_cpy, width * (CI_SIZE_T)nr_comp);
             png_write_row(png, row_buf_cpy);
             planes[0] += width;
             planes[1] += width;

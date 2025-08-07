@@ -49,18 +49,18 @@
 SIZmarker_param_t get_SIZmkrdata_from_j2kstream(Byte_t *SIZstream);
 CODmarker_param_t get_CODmkrdata_from_j2kstream(Byte_t *CODstream);
 
-OPJ_BOOL get_mainheader_from_j2kstream(Byte_t *j2kstream,
+CI_BOOL get_mainheader_from_j2kstream(Byte_t *j2kstream,
                                        SIZmarker_param_t *SIZ, CODmarker_param_t *COD)
 {
     if (*j2kstream++ != 0xff || *j2kstream++ != 0x4f) {
         fprintf(FCGI_stderr, "Error, j2kstream is not starting with SOC marker\n");
-        return OPJ_FALSE;
+        return CI_FALSE;
     }
 
     if (SIZ) {
         *SIZ = get_SIZmkrdata_from_j2kstream(j2kstream);
         if (SIZ->Lsiz == 0) {
-            return OPJ_FALSE;
+            return CI_FALSE;
         }
 
         j2kstream += (SIZ->Lsiz + 2);
@@ -73,10 +73,10 @@ OPJ_BOOL get_mainheader_from_j2kstream(Byte_t *j2kstream,
 
         *COD = get_CODmkrdata_from_j2kstream(j2kstream);
         if (COD->Lcod == 0) {
-            return OPJ_FALSE;
+            return CI_FALSE;
         }
     }
-    return OPJ_TRUE;
+    return CI_TRUE;
 }
 
 SIZmarker_param_t get_SIZmkrdata_from_j2kstream(Byte_t *SIZstream)
@@ -134,9 +134,9 @@ CODmarker_param_t get_CODmkrdata_from_j2kstream(Byte_t *CODstream)
     COD.numOfdecomp = *(CODstream + 7);
 
     if (COD.Scod & 0x01) {
-        COD.XPsiz = (Byte4_t *)opj_malloc((OPJ_SIZE_T)(COD.numOfdecomp + 1) * sizeof(
+        COD.XPsiz = (Byte4_t *)ci_malloc((CI_SIZE_T)(COD.numOfdecomp + 1) * sizeof(
                                               Byte4_t));
-        COD.YPsiz = (Byte4_t *)opj_malloc((OPJ_SIZE_T)(COD.numOfdecomp + 1) * sizeof(
+        COD.YPsiz = (Byte4_t *)ci_malloc((CI_SIZE_T)(COD.numOfdecomp + 1) * sizeof(
                                               Byte4_t));
 
         for (i = 0; i <= COD.numOfdecomp; i++) {
@@ -145,46 +145,46 @@ CODmarker_param_t get_CODmkrdata_from_j2kstream(Byte_t *CODstream)
             COD.YPsiz[i] = (Byte4_t)pow(2, (*(CODstream + 12 + i) & 0xF0) >> 4);
         }
     } else {
-        COD.XPsiz = (Byte4_t *)opj_malloc(sizeof(Byte4_t));
-        COD.YPsiz = (Byte4_t *)opj_malloc(sizeof(Byte4_t));
+        COD.XPsiz = (Byte4_t *)ci_malloc(sizeof(Byte4_t));
+        COD.YPsiz = (Byte4_t *)ci_malloc(sizeof(Byte4_t));
         COD.XPsiz[0] = COD.YPsiz[0] = 1 << 15; /*pow(2,15)*/
     }
     return COD;
 }
 
 
-OPJ_BOOL modify_SIZmkrstream(SIZmarker_param_t SIZ, int difOfdecomplev,
+CI_BOOL modify_SIZmkrstream(SIZmarker_param_t SIZ, int difOfdecomplev,
                              Byte_t *SIZstream);
 Byte2_t modify_CODmkrstream(CODmarker_param_t COD, int numOfdecomp,
                             Byte_t *CODstream);
 
-OPJ_BOOL modify_mainheader(Byte_t *j2kstream, int numOfdecomp,
+CI_BOOL modify_mainheader(Byte_t *j2kstream, int numOfdecomp,
                            SIZmarker_param_t SIZ, CODmarker_param_t COD, Byte8_t *j2klen)
 {
     Byte2_t newLcod;
 
     if (*j2kstream++ != 0xff || *j2kstream++ != 0x4f) {
         fprintf(FCGI_stderr, "Error, j2kstream is not starting with SOC marker\n");
-        return OPJ_FALSE;
+        return CI_FALSE;
     }
 
     if (!modify_SIZmkrstream(SIZ, COD.numOfdecomp - numOfdecomp, j2kstream)) {
-        return OPJ_FALSE;
+        return CI_FALSE;
     }
 
     j2kstream += SIZ.Lsiz + 2;
     if (!(newLcod = modify_CODmkrstream(COD, numOfdecomp, j2kstream))) {
-        return OPJ_FALSE;
+        return CI_FALSE;
     }
 
     memmove(j2kstream + 2 + newLcod, j2kstream + 2 + COD.Lcod,
             *j2klen - (Byte8_t)(SIZ.Lsiz + COD.Lcod + 6));
     *j2klen -= (Byte8_t)(COD.Lcod - newLcod);
 
-    return OPJ_TRUE;
+    return CI_TRUE;
 }
 
-OPJ_BOOL modify_SIZmkrstream(SIZmarker_param_t SIZ, int difOfdecomplev,
+CI_BOOL modify_SIZmkrstream(SIZmarker_param_t SIZ, int difOfdecomplev,
                              Byte_t *SIZstream)
 {
     int i;
@@ -192,7 +192,7 @@ OPJ_BOOL modify_SIZmkrstream(SIZmarker_param_t SIZ, int difOfdecomplev,
     if (*SIZstream++ != 0xff || *SIZstream++ != 0x51) {
         fprintf(FCGI_stderr,
                 "Error, SIZ marker not found in the reconstructed j2kstream\n");
-        return OPJ_FALSE;
+        return CI_FALSE;
     }
 
     for (i = 0; i < difOfdecomplev; i++) {
@@ -217,7 +217,7 @@ OPJ_BOOL modify_SIZmkrstream(SIZmarker_param_t SIZ, int difOfdecomplev,
     modify_4Bytecode(SIZ.XTOsiz, SIZstream + 24);
     modify_4Bytecode(SIZ.YTOsiz, SIZstream + 28);
 
-    return OPJ_TRUE;
+    return CI_TRUE;
 }
 
 Byte2_t modify_CODmkrstream(CODmarker_param_t COD, int numOfdecomp,
@@ -250,10 +250,10 @@ Byte2_t modify_CODmkrstream(CODmarker_param_t COD, int numOfdecomp,
     return newLcod;
 }
 
-OPJ_BOOL modify_COCmkrstream(int numOfdecomp, Byte_t *COCstream, Byte2_t Csiz,
+CI_BOOL modify_COCmkrstream(int numOfdecomp, Byte_t *COCstream, Byte2_t Csiz,
                              Byte2_t *oldLcoc, Byte2_t *newLcoc);
 
-OPJ_BOOL modify_tileheader(Byte_t *j2kstream, Byte8_t SOToffset,
+CI_BOOL modify_tileheader(Byte_t *j2kstream, Byte8_t SOToffset,
                            int numOfdecomp, Byte2_t Csiz, Byte8_t *j2klen)
 {
     Byte4_t Psot; /* tile part length ref A.4.2 Start of tile-part SOT */
@@ -264,7 +264,7 @@ OPJ_BOOL modify_tileheader(Byte_t *j2kstream, Byte8_t SOToffset,
 
     if (*SOTstream++ != 0xff || *SOTstream++ != 0x90) {
         fprintf(FCGI_stderr, "Error, thstream is not starting with SOT marker\n");
-        return OPJ_FALSE;
+        return CI_FALSE;
     }
 
     SOTstream += 4; /* skip Lsot & Isot */
@@ -278,7 +278,7 @@ OPJ_BOOL modify_tileheader(Byte_t *j2kstream, Byte8_t SOToffset,
         if (numOfdecomp != -1 && *thstream == 0xff &&
                 *(thstream + 1) == 0x53) { /* COC */
             if (!modify_COCmkrstream(numOfdecomp, thstream, Csiz, &oldLcoc, &newLcoc)) {
-                return OPJ_FALSE;
+                return CI_FALSE;
             }
 
             memmove(thstream + newLcoc + 2, thstream + oldLcoc + 2,
@@ -293,19 +293,19 @@ OPJ_BOOL modify_tileheader(Byte_t *j2kstream, Byte8_t SOToffset,
         Psot = (Byte4_t)((*j2klen) - SOToffset);
         modify_4Bytecode(Psot, Psot_stream);
     }
-    return OPJ_TRUE;
+    return CI_TRUE;
 }
 
-OPJ_BOOL modify_COCmkrstream(int numOfdecomp, Byte_t *COCstream, Byte2_t Csiz,
+CI_BOOL modify_COCmkrstream(int numOfdecomp, Byte_t *COCstream, Byte2_t Csiz,
                              Byte2_t *oldLcoc, Byte2_t *newLcoc)
 {
     if (numOfdecomp < 0 || numOfdecomp > 255) {
-        return OPJ_FALSE;
+        return CI_FALSE;
     }
     if (*COCstream++ != 0xff || *COCstream++ != 0x53) {
         fprintf(FCGI_stderr,
                 "Error, COC marker not found in the reconstructed j2kstream\n");
-        return OPJ_FALSE;
+        return CI_FALSE;
     }
 
     *oldLcoc = big2(COCstream);
@@ -321,5 +321,5 @@ OPJ_BOOL modify_COCmkrstream(int numOfdecomp, Byte_t *COCstream, Byte2_t Csiz,
 
     *COCstream = (Byte_t)numOfdecomp;
 
-    return OPJ_TRUE;
+    return CI_TRUE;
 }

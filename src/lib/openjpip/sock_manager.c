@@ -101,10 +101,10 @@ SOCKET accept_socket(SOCKET listening_socket)
     return accept(listening_socket, (struct sockaddr *)&peer_sin, &addrlen);
 }
 
-void send_stream(SOCKET connected_socket, const void *stream, OPJ_SIZE_T length)
+void send_stream(SOCKET connected_socket, const void *stream, CI_SIZE_T length)
 {
     char *ptr = (char*)stream;
-    OPJ_SIZE_T remlen = length;
+    CI_SIZE_T remlen = length;
 
     while (remlen > 0) {
         ssize_t sentlen = send(connected_socket, ptr, remlen, 0);
@@ -112,15 +112,15 @@ void send_stream(SOCKET connected_socket, const void *stream, OPJ_SIZE_T length)
             fprintf(FCGI_stderr, "sending stream error\n");
             break;
         }
-        remlen = remlen - (OPJ_SIZE_T)sentlen;
+        remlen = remlen - (CI_SIZE_T)sentlen;
         ptr = ptr + sentlen;
     }
 }
 
-void * receive_stream(SOCKET connected_socket, OPJ_SIZE_T length)
+void * receive_stream(SOCKET connected_socket, CI_SIZE_T length)
 {
     char *stream, *ptr;
-    OPJ_SIZE_T remlen;
+    CI_SIZE_T remlen;
 
     ptr = stream = malloc(length);
     remlen = length;
@@ -133,15 +133,15 @@ void * receive_stream(SOCKET connected_socket, OPJ_SIZE_T length)
             stream = NULL;
             break;
         }
-        remlen -= (OPJ_SIZE_T)redlen;
+        remlen -= (CI_SIZE_T)redlen;
         ptr = ptr + redlen;
     }
     return stream;
 }
 
-OPJ_SIZE_T receive_line(SOCKET connected_socket, char *p)
+CI_SIZE_T receive_line(SOCKET connected_socket, char *p)
 {
-    OPJ_SIZE_T len = 0;
+    CI_SIZE_T len = 0;
     while (1) {
         ssize_t ret;
         ret = recv(connected_socket, p, 1, 0);

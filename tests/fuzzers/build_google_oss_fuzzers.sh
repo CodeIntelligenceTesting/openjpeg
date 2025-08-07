@@ -26,9 +26,9 @@ build_fuzzer()
     shift
     shift
     echo "Building fuzzer $fuzzerName"
-    $CXX $CXXFLAGS -std=c++11 -I$SRC_DIR/src/lib/openjp2 -I$SRC_DIR/build/src/lib/openjp2 \
+    $CXX $CXXFLAGS -std=c++11 -I$SRC_DIR/src/lib/oci2 -I$SRC_DIR/build/src/lib/oci2 \
         $sourceFilename $* -o $OUT/$fuzzerName \
-        $LIB_FUZZING_ENGINE $SRC_DIR/build/bin/libopenjp2.a -lm -lpthread
+        $LIB_FUZZING_ENGINE $SRC_DIR/build/bin/liboci2.a -lm -lpthread
 }
 
 fuzzerFiles=$(dirname $0)/*.cpp

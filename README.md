@@ -8,10 +8,10 @@ OpenJPEG is an open-source JPEG 2000 codec written in C language. It has been de
 ## Who can use the code ?
 [![badge-license]][link-license]
 
-Anyone. As the OpenJPEG code is released under the [BSD 2-clause "Simplified" License][link-license], anyone can use or modify the code, even for commercial applications. The only restriction is to retain the copyright in the sources or in the binaries documentation. Of course, if you modified the code in a way that might be of interest for other users, you are encouraged to share it (through a [github pull request](https://github.com/uclouvain/openjpeg/pulls) or by filling an [issue](https://github.com/uclouvain/openjpeg/issues)) but this is not a requirement.
+Anyone. As the OpenJPEG code is released under the [BSD 2-clause "Simplified" License][link-license], anyone can use or modify the code, even for commercial applications. The only restriction is to retain the copyright in the sources or in the binaries documentation. Of course, if you modified the code in a way that might be of interest for other users, you are encouraged to share it (through a [github pull request](https://github.com/uclouvain/openci/pulls) or by filling an [issue](https://github.com/uclouvain/openci/issues)) but this is not a requirement.
 
 ## How to install and use OpenJPEG ?
-API Documentation needs a major refactoring. Meanwhile, you can check [installation](https://github.com/uclouvain/openjpeg/wiki/Installation) instructions and [codec documentation](https://github.com/uclouvain/openjpeg/wiki/DocJ2KCodec).
+API Documentation needs a major refactoring. Meanwhile, you can check [installation](https://github.com/uclouvain/openci/wiki/Installation) instructions and [codec documentation](https://github.com/uclouvain/openci/wiki/DocJ2KCodec).
     
 ## Current Status
 [![badge-build]][link-build]
@@ -28,28 +28,28 @@ The library is developed and maintained by the Image and Signal Processing Group
 
 * src
   * lib
-    * openjp2: contains the sources of the openjp2 library (Part 1 & 2)
+    * oci2: contains the sources of the oci2 library (Part 1 & 2)
     * openjpip: complete client-server architecture for remote browsing of jpeg 2000 images.
-  * bin: contains all applications that use the openjpeg library
+  * bin: contains all applications that use the openci library
     * common: common files to all applications
     * jp2: a basic codec
     * jpip: OpenJPIP applications (server and dec server)
       * java: a Java client viewer for JPIP
     * wx
-      * OPJViewer: gui for displaying j2k files (based on wxWidget)
+      * CIViewer: gui for displaying j2k files (based on wxWidget)
 * wrapping
-  * java: java jni to use openjpeg in a java program
-* thirdparty: thirdparty libraries used by some applications. These libraries will be built only if there are not found on the system. Note that libopenjpeg itself does not have any dependency.
+  * java: java jni to use openci in a java program
+* thirdparty: thirdparty libraries used by some applications. These libraries will be built only if there are not found on the system. Note that libopenci itself does not have any dependency.
 * doc: doxygen documentation setup file and man pages
-* tests: configuration files and utilities for the openjpeg test suite. All test images are located in [openjpeg-data](https://github.com/uclouvain/openjpeg-data) repository.
+* tests: configuration files and utilities for the openci test suite. All test images are located in [openci-data](https://github.com/uclouvain/openci-data) repository.
 * cmake: cmake related files
 * scripts: scripts for developers
 
 See [LICENSE][link-license] for license and copyright information.
 
-See [INSTALL](https://github.com/uclouvain/openjpeg/blob/master/INSTALL.md) for installation procedures.
+See [INSTALL](https://github.com/uclouvain/openci/blob/master/INSTALL.md) for installation procedures.
 
-See [NEWS](https://github.com/uclouvain/openjpeg/blob/master/NEWS.md) for user visible changes in successive releases.
+See [NEWS](https://github.com/uclouvain/openci/blob/master/NEWS.md) for user visible changes in successive releases.
 
 ## Deprecated components
 
@@ -71,13 +71,13 @@ See also: http://gcc.gnu.org/wiki/Visibility
 On windows, MSVC directly supports export/hiding function and as such the only
 API available is the one supported by OpenJPEG.
 
-[comment-license]: https://img.shields.io/github/license/uclouvain/openjpeg.svg "https://img.shields.io/badge/license-BSD--2--Clause-blue.svg"
+[comment-license]: https://img.shields.io/github/license/uclouvain/openci.svg "https://img.shields.io/badge/license-BSD--2--Clause-blue.svg"
 [badge-license]: https://img.shields.io/badge/license-BSD--2--Clause-blue.svg "BSD 2-clause \"Simplified\" License"
-[link-license]: https://github.com/uclouvain/openjpeg/blob/master/LICENSE "BSD 2-clause \"Simplified\" License"
-[badge-build]: https://github.com/uclouvain/openjpeg/actions/workflows/build.yml/badge.svg "Build Status"
-[link-build]: https://github.com/uclouvain/openjpeg/actions/workflows/build.yml "Build Status"
-[badge-msvc-build]: https://ci.appveyor.com/api/projects/status/github/uclouvain/openjpeg?branch=master&svg=true "Windows Build Status"
-[link-msvc-build]: https://ci.appveyor.com/project/detonin/openjpeg/branch/master "Windows Build Status"
+[link-license]: https://github.com/uclouvain/openci/blob/master/LICENSE "BSD 2-clause \"Simplified\" License"
+[badge-build]: https://github.com/uclouvain/openci/actions/workflows/build.yml/badge.svg "Build Status"
+[link-build]: https://github.com/uclouvain/openci/actions/workflows/build.yml "Build Status"
+[badge-msvc-build]: https://ci.appveyor.com/api/projects/status/github/uclouvain/openci?branch=master&svg=true "Windows Build Status"
+[link-msvc-build]: https://ci.appveyor.com/project/detonin/openci/branch/master "Windows Build Status"
 [badge-coverity]: https://scan.coverity.com/projects/6383/badge.svg "Coverity Scan Build Status"
-[link-coverity]: https://scan.coverity.com/projects/uclouvain-openjpeg "Coverity Scan Build Status"
-[link-api-timeline]: http://www.openjpeg.org/abi-check/timeline/openjpeg "OpenJPEG API/ABI timeline"
+[link-coverity]: https://scan.coverity.com/projects/uclouvain-openci "Coverity Scan Build Status"
+[link-api-timeline]: http://www.openci.org/abi-check/timeline/openci "OpenJPEG API/ABI timeline"

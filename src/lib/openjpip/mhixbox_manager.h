@@ -38,7 +38,7 @@
 typedef struct markeridx_param {
     Byte2_t code;                 /**< marker code*/
     Byte2_t num_remain;           /**< remaining number of the same marker index segments listed immediately*/
-    OPJ_OFF_T offset;               /**< offset relative to the start of the*/
+    CI_OFF_T offset;               /**< offset relative to the start of the*/
     /**codestream ( including the length*/
     /**parameter but not the marker itself)*/
     Byte2_t length;               /**< marker segment length*/

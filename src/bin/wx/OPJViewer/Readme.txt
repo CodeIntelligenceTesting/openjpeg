@@ -1,5 +1,5 @@
 ===============================================================================
-	JPEG2000 Visualization Software - OPJViewer
+	JPEG2000 Visualization Software - CIViewer
 
 		Version 0.4 beta
 ===============================================================================
@@ -8,7 +8,7 @@
 1. Scope
 =============
 
-This document describes the installation and use of the OPJViewer in the framework of OpenJPEG library.
+This document describes the installation and use of the CIViewer in the framework of OpenJPEG library.
 
 This implementation has been developed using the OpenJPEG library as decoding engine and wxWidgets 2.8 as GUI engine.
 
@@ -29,14 +29,14 @@ In order to use option a), it is mandatory to have compiled and built the LibOpe
 
 The steps required to compile the viewer under windows are:
 
-a) Download at least the libopenjpeg, jpwl, and opjviewer folders from the SVN trunk.
-b) Open the OPJViewer.dsw workspace with Visual C++ 6 and activate the "OPJViewer - Win32 Release" configuration.
+a) Download at least the libopenci, jpwl, and civiewer folders from the SVN trunk.
+b) Open the CIViewer.dsw workspace with Visual C++ 6 and activate the "CIViewer - Win32 Release" configuration.
 c) In the configuration settings, go to the C++ tab and modify the wxWidgets paths in order to reflect your wx* install configuration (Preprocessor -> Additional include directories): simply update each instance of the two wx paths, do not remove or add them.
 d) In the configuration settings, go to the Link tab and modify the wxWidgets path in order to reflect your wx* install configuration (Input -> Additional library path): simply update the wx path.
 e) In the configuration settings, go to the Resources tab and modify the wxWidgets path in order to reflect your wx* install configuration (Additional resource include directories): simply update the wx path.
 f) Build!
 g) Run!
-h) (OPTIONAL) Prepare an installer by compiling the InnoSetup script OPJViewer.iss (you need to download InnoSetup from http://www.jrsoftware.org/isinfo.php).
+h) (OPTIONAL) Prepare an installer by compiling the InnoSetup script CIViewer.iss (you need to download InnoSetup from http://www.jrsoftware.org/isinfo.php).
 
 2.1.1 Additional libraries
 ----------------------------
@@ -82,7 +82,7 @@ It should display correctly images as large as 4000x2000, provided that a couple
 
 The log/peek pane is shared among two different subpanels:
 
-- the log panel will report a lot of debugging info coming out from the wx GUI as well as from the openjpeg library
+- the log panel will report a lot of debugging info coming out from the wx GUI as well as from the openci library
 - the peek pane tries to give a peek on the codestream/file portion which is currently selected in the browsing pane. It shows both hex and ascii values corresponding to the marker/box section. 
 
 

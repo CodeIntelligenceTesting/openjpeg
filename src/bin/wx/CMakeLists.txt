@@ -1,4 +1,4 @@
 #
 if(BUILD_VIEWER)
-  add_subdirectory(OPJViewer)
+  add_subdirectory(CIViewer)
 endif()

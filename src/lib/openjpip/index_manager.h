@@ -31,8 +31,8 @@
 #ifndef     INDEX_MANAGER_H_
 # define    INDEX_MANAGER_H_
 
-#include "opj_config.h"
-#include "opj_includes.h"
+#include "ci_config.h"
+#include "ci_includes.h"
 
 #include "byte_manager.h"
 #include "faixbox_manager.h"
@@ -75,7 +75,7 @@ typedef struct SIZmarker_param {
 typedef struct CODmarker_param {
     Byte2_t  Lcod;             /**< length of marker segment excluding the marker*/
     Byte_t   Scod;             /**< Coding style for all components*/
-    OPJ_PROG_ORDER prog_order;       /**< progression order*/
+    CI_PROG_ORDER prog_order;       /**< progression order*/
     Byte2_t  numOflayers;      /**< number of layers*/
     Byte_t   numOfdecomp;      /**< number of decompositions levels*/
     Byte4_t  *XPsiz;           /**< dynamic array of precinct width  at successive resolution level in order*/
@@ -85,7 +85,7 @@ typedef struct CODmarker_param {
 /** index parameters*/
 typedef struct index_param {
     metadatalist_param_t *metadatalist; /**< metadata-bin list*/
-    OPJ_OFF_T offset;                     /**< codestream offset*/
+    CI_OFF_T offset;                     /**< codestream offset*/
     Byte8_t length;                     /**< codestream length */
     Byte8_t mhead_length;               /**< main header length  */
     SIZmarker_param_t SIZ;              /**< SIZ marker information*/
@@ -190,6 +190,6 @@ Byte4_t get_tile_YSiz(SIZmarker_param_t SIZ, Byte4_t tile_id, int level);
  * @param[in] index index parameters
  * @return    true if JPT-stream is feasible
  */
-OPJ_BOOL isJPTfeasible(index_param_t index);
+CI_BOOL isJPTfeasible(index_param_t index);
 
 #endif      /* !INDEX_MANAGER_H_ */

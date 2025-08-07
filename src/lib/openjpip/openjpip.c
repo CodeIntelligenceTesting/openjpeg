@@ -57,7 +57,7 @@
 
 server_record_t * init_JPIPserver(int tcp_auxport, int udp_auxport)
 {
-    server_record_t *record = (server_record_t *)opj_malloc(sizeof(
+    server_record_t *record = (server_record_t *)ci_malloc(sizeof(
                                   server_record_t));
 
     record->sessionlist = gene_sessionlist();
@@ -73,14 +73,14 @@ void terminate_JPIPserver(server_record_t **rec)
     delete_targetlist(&(*rec)->targetlist);
     close_aux_transport((*rec)->auxtrans);
 
-    opj_free(*rec);
+    ci_free(*rec);
 }
 
 QR_t * parse_querystring(const char *query_string)
 {
     QR_t *qr;
 
-    qr = (QR_t *)opj_malloc(sizeof(QR_t));
+    qr = (QR_t *)ci_malloc(sizeof(QR_t));
 
     qr->query = parse_query(query_string);
     qr->msgqueue = NULL;
@@ -89,7 +89,7 @@ QR_t * parse_querystring(const char *query_string)
     return qr;
 }
 
-OPJ_BOOL process_JPIPrequest(server_record_t *rec, QR_t *qr)
+CI_BOOL process_JPIPrequest(server_record_t *rec, QR_t *qr)
 {
     target_param_t *target = NULL;
     session_param_t *cursession = NULL;
@@ -97,14 +97,14 @@ OPJ_BOOL process_JPIPrequest(server_record_t *rec, QR_t *qr)
 
     if (qr->query->target || qr->query->tid) {
         if (!identify_target(*(qr->query), rec->targetlist, &target)) {
-            return OPJ_FALSE;
+            return CI_FALSE;
         }
     }
 
     if (qr->query->cid) {
         if (!associate_channel(*(qr->query), rec->sessionlist, &cursession,
                                &curchannel)) {
-            return OPJ_FALSE;
+            return CI_FALSE;
         }
         qr->channel = curchannel;
     }
@@ -112,24 +112,24 @@ OPJ_BOOL process_JPIPrequest(server_record_t *rec, QR_t *qr)
     if (qr->query->cnew != non) {
         if (!open_channel(*(qr->query), rec->sessionlist, rec->auxtrans, target,
                           &cursession, &curchannel)) {
-            return OPJ_FALSE;
+            return CI_FALSE;
         }
         qr->channel = curchannel;
     }
 
     if (qr->query->cclose)
         if (!close_channel(*(qr->query), rec->sessionlist, &cursession, &curchannel)) {
-            return OPJ_FALSE;
+            return CI_FALSE;
         }
 
     if ((qr->query->fx > 0 && qr->query->fy > 0) ||
             qr->query->box_type[0][0] != 0 || qr->query->len > 0)
         if (!gene_JPIPstream(*(qr->query), target, cursession, curchannel,
                              &qr->msgqueue)) {
-            return OPJ_FALSE;
+            return CI_FALSE;
         }
 
-    return OPJ_TRUE;
+    return CI_TRUE;
 }
 
 void add_EORmsg(int fd, QR_t *qr);
@@ -174,7 +174,7 @@ void send_responsedata(server_record_t *rec, QR_t *qr)
         }
     }
 
-    opj_free(jpipstream);
+    ci_free(jpipstream);
 
     return;
 }
@@ -199,12 +199,12 @@ void end_QRprocess(server_record_t *rec, QR_t **qr)
     (void)rec; /* unused */
     delete_query(&((*qr)->query));
     delete_msgqueue(&((*qr)->msgqueue));
-    opj_free(*qr);
+    ci_free(*qr);
 }
 
 
-void local_log(OPJ_BOOL query, OPJ_BOOL messages, OPJ_BOOL sessions,
-               OPJ_BOOL targets, QR_t *qr, server_record_t *rec)
+void local_log(CI_BOOL query, CI_BOOL messages, CI_BOOL sessions,
+               CI_BOOL targets, QR_t *qr, server_record_t *rec)
 {
     if (query) {
         print_queryparam(*qr->query);
@@ -227,24 +227,24 @@ void local_log(OPJ_BOOL query, OPJ_BOOL messages, OPJ_BOOL sessions,
 
 #ifndef SERVER
 
-dec_server_record_t * OPJ_CALLCONV init_dec_server(int port)
+dec_server_record_t * CI_CALLCONV init_dec_server(int port)
 {
-    dec_server_record_t *record = (dec_server_record_t *)opj_malloc(sizeof(
+    dec_server_record_t *record = (dec_server_record_t *)ci_malloc(sizeof(
                                       dec_server_record_t));
 
     record->cachelist = gene_cachelist();
     record->jpipstream = NULL;
     record->jpipstreamlen = 0;
-    record->msgqueue = gene_msgqueue(OPJ_TRUE, NULL);
+    record->msgqueue = gene_msgqueue(CI_TRUE, NULL);
     record->listening_socket = open_listeningsocket((uint16_t)port);
 
     return record;
 }
 
-void OPJ_CALLCONV terminate_dec_server(dec_server_record_t **rec)
+void CI_CALLCONV terminate_dec_server(dec_server_record_t **rec)
 {
     delete_cachelist(&(*rec)->cachelist);
-    opj_free((*rec)->jpipstream);
+    ci_free((*rec)->jpipstream);
 
     if ((*rec)->msgqueue) {
         delete_msgqueue(&((*rec)->msgqueue));
@@ -254,10 +254,10 @@ void OPJ_CALLCONV terminate_dec_server(dec_server_record_t **rec)
         perror("close");
     }
 
-    opj_free(*rec);
+    ci_free(*rec);
 }
 
-client_t OPJ_CALLCONV accept_connection(dec_server_record_t *rec)
+client_t CI_CALLCONV accept_connection(dec_server_record_t *rec)
 {
     client_t client;
 
@@ -269,10 +269,10 @@ client_t OPJ_CALLCONV accept_connection(dec_server_record_t *rec)
     return client;
 }
 
-OPJ_BOOL OPJ_CALLCONV handle_clientreq(client_t client,
+CI_BOOL CI_CALLCONV handle_clientreq(client_t client,
                                        dec_server_record_t *rec)
 {
-    OPJ_BOOL quit = OPJ_FALSE;
+    CI_BOOL quit = CI_FALSE;
     msgtype_t msgtype = identify_clientmsg(client);
 
     switch (msgtype) {
@@ -310,7 +310,7 @@ OPJ_BOOL OPJ_CALLCONV handle_clientreq(client_t client,
         break;
 
     case QUIT:
-        quit = OPJ_TRUE;
+        quit = CI_TRUE;
         save_codestream(rec->jpipstream, rec->jpipstreamlen, "jpt");
         break;
     case MSGERROR:
@@ -320,24 +320,24 @@ OPJ_BOOL OPJ_CALLCONV handle_clientreq(client_t client,
     fprintf(stderr, "\t end of the connection\n\n");
     if (close_socket(client) != 0) {
         perror("close");
-        return OPJ_FALSE;
+        return CI_FALSE;
     }
 
     if (quit) {
-        return OPJ_FALSE;
+        return CI_FALSE;
     }
 
-    return OPJ_TRUE;
+    return CI_TRUE;
 }
 
 
-jpip_dec_param_t * OPJ_CALLCONV init_jpipdecoder(OPJ_BOOL jp2)
+jpip_dec_param_t * CI_CALLCONV init_jpipdecoder(CI_BOOL jp2)
 {
     jpip_dec_param_t *dec;
 
-    dec = (jpip_dec_param_t *)opj_calloc(1, sizeof(jpip_dec_param_t));
+    dec = (jpip_dec_param_t *)ci_calloc(1, sizeof(jpip_dec_param_t));
 
-    dec->msgqueue = gene_msgqueue(OPJ_TRUE, NULL);
+    dec->msgqueue = gene_msgqueue(CI_TRUE, NULL);
 
     if (jp2) {
         dec->metadatalist = gene_metadatalist();
@@ -347,35 +347,35 @@ jpip_dec_param_t * OPJ_CALLCONV init_jpipdecoder(OPJ_BOOL jp2)
 }
 
 
-OPJ_BOOL OPJ_CALLCONV fread_jpip(const char fname[], jpip_dec_param_t *dec)
+CI_BOOL CI_CALLCONV fread_jpip(const char fname[], jpip_dec_param_t *dec)
 {
     int infd;
 
     if ((infd = open(fname, O_RDONLY)) == -1) {
         fprintf(stderr, "file %s not exist\n", fname);
-        return OPJ_FALSE;
+        return CI_FALSE;
     }
 
     if (!(dec->jpiplen = (Byte8_t)get_filesize(infd))) {
         close(infd);
-        return OPJ_FALSE;
+        return CI_FALSE;
     }
 
-    dec->jpipstream = (Byte_t *)opj_malloc(dec->jpiplen);
+    dec->jpipstream = (Byte_t *)ci_malloc(dec->jpiplen);
 
     if (read(infd, dec->jpipstream, dec->jpiplen) != (int)dec->jpiplen) {
         fprintf(stderr, "file reading error\n");
-        opj_free(dec->jpipstream);
+        ci_free(dec->jpipstream);
         close(infd);
-        return OPJ_FALSE;
+        return CI_FALSE;
     }
 
     close(infd);
 
-    return OPJ_TRUE;
+    return CI_TRUE;
 }
 
-void OPJ_CALLCONV decode_jpip(jpip_dec_param_t *dec)
+void CI_CALLCONV decode_jpip(jpip_dec_param_t *dec)
 {
     parse_JPIPstream(dec->jpipstream, dec->jpiplen, 0, dec->msgqueue);
 
@@ -393,7 +393,7 @@ void OPJ_CALLCONV decode_jpip(jpip_dec_param_t *dec)
     }
 }
 
-OPJ_BOOL OPJ_CALLCONV fwrite_jp2k(const char fname[], jpip_dec_param_t *dec)
+CI_BOOL CI_CALLCONV fwrite_jp2k(const char fname[], jpip_dec_param_t *dec)
 {
     int outfd;
 
@@ -403,7 +403,7 @@ OPJ_BOOL OPJ_CALLCONV fwrite_jp2k(const char fname[], jpip_dec_param_t *dec)
     if ((outfd = open(fname, O_WRONLY | O_CREAT, S_IRWXU | S_IRWXG)) == -1) {
 #endif
         fprintf(stderr, "file %s open error\n", fname);
-        return OPJ_FALSE;
+        return CI_FALSE;
     }
 
     if (write(outfd, dec->jp2kstream, dec->jp2klen) != (int)dec->jp2klen) {
@@ -412,11 +412,11 @@ OPJ_BOOL OPJ_CALLCONV fwrite_jp2k(const char fname[], jpip_dec_param_t *dec)
 
     close(outfd);
 
-    return OPJ_TRUE;
+    return CI_TRUE;
 }
 
-void OPJ_CALLCONV output_log(OPJ_BOOL messages, OPJ_BOOL metadata,
-                             OPJ_BOOL ihdrbox, jpip_dec_param_t *dec)
+void CI_CALLCONV output_log(CI_BOOL messages, CI_BOOL metadata,
+                             CI_BOOL ihdrbox, jpip_dec_param_t *dec)
 {
     if (messages) {
         print_msgqueue(dec->msgqueue);
@@ -432,20 +432,20 @@ void OPJ_CALLCONV output_log(OPJ_BOOL messages, OPJ_BOOL metadata,
     }
 }
 
-void OPJ_CALLCONV destroy_jpipdecoder(jpip_dec_param_t **dec)
+void CI_CALLCONV destroy_jpipdecoder(jpip_dec_param_t **dec)
 {
-    opj_free((*dec)->jpipstream);
+    ci_free((*dec)->jpipstream);
     delete_msgqueue(&(*dec)->msgqueue);
     if ((*dec)->metadatalist) {
         delete_metadatalist(&(*dec)->metadatalist);
-        opj_free((*dec)->ihdrbox);
+        ci_free((*dec)->ihdrbox);
     }
 
-    opj_free((*dec)->jp2kstream);
-    opj_free(*dec);
+    ci_free((*dec)->jp2kstream);
+    ci_free(*dec);
 }
 
-index_t * OPJ_CALLCONV get_index_from_JP2file(int fd)
+index_t * CI_CALLCONV get_index_from_JP2file(int fd)
 {
     char *data;
 
@@ -455,30 +455,30 @@ index_t * OPJ_CALLCONV get_index_from_JP2file(int fd)
         return NULL;
     }
 
-    data = (char *)opj_malloc(12);  /* size of header*/
+    data = (char *)ci_malloc(12);  /* size of header*/
     if (read(fd, data, 12) != 12) {
-        opj_free(data);
+        ci_free(data);
         fprintf(stderr, "Error: File broken (read error)\n");
         return NULL;
     }
 
     if (*data || *(data + 1) || *(data + 2) ||
             *(data + 3) != 12 || strncmp(data + 4, "jP  \r\n\x87\n", 8)) {
-        opj_free(data);
+        ci_free(data);
         fprintf(stderr, "Error: No JPEG 2000 Signature box in this file\n");
         return NULL;
     }
-    opj_free(data);
+    ci_free(data);
 
     return parse_jp2file(fd);
 }
 
-void OPJ_CALLCONV destroy_index(index_t **idx)
+void CI_CALLCONV destroy_index(index_t **idx)
 {
     delete_index(idx);
 }
 
-void OPJ_CALLCONV output_index(index_t *index)
+void CI_CALLCONV output_index(index_t *index)
 {
     print_index(*index);
 }

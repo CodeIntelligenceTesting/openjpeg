@@ -32,7 +32,7 @@
 #ifndef     QUERY_PARSER_H_
 # define    QUERY_PARSER_H_
 
-#include "opj_includes.h"
+#include "ci_includes.h"
 
 /** maximum number of meta request box */
 #define MAX_NUMOFBOX 10
@@ -51,7 +51,7 @@ typedef struct query_param {
     int rx, ry, rw, rh;                         /**< roi region */
     int layers;                                 /**< quality layers */
     int lastcomp;                               /**< last component number */
-    OPJ_BOOL *comps;                                /**< components (dynamic array) for jpp-stream, null means all components */
+    CI_BOOL *comps;                                /**< components (dynamic array) for jpp-stream, null means all components */
     char *cid;                                  /**< channel identifier */
     cnew_transport_t
     cnew;                      /**< transport name if there is new channel request, else non */
@@ -59,14 +59,14 @@ typedef struct query_param {
     int numOfcclose;                            /**< number of closing channels */
     char box_type[MAX_NUMOFBOX][4];             /**< interested box-types */
     int limit[MAX_NUMOFBOX];                    /**< limit value, -1: skeleton request "r", 0: entire contents */
-    OPJ_BOOL w[MAX_NUMOFBOX];                       /**< Metadata request qualifier flags */
-    OPJ_BOOL s[MAX_NUMOFBOX];
-    OPJ_BOOL g[MAX_NUMOFBOX];
-    OPJ_BOOL a[MAX_NUMOFBOX];
-    OPJ_BOOL priority[MAX_NUMOFBOX];                /**< priority flag */
+    CI_BOOL w[MAX_NUMOFBOX];                       /**< Metadata request qualifier flags */
+    CI_BOOL s[MAX_NUMOFBOX];
+    CI_BOOL g[MAX_NUMOFBOX];
+    CI_BOOL a[MAX_NUMOFBOX];
+    CI_BOOL priority[MAX_NUMOFBOX];                /**< priority flag */
     int root_bin;                               /**< root-bin */
     int max_depth;                              /**< max-depth */
-    OPJ_BOOL metadata_only;                         /**< metadata-only request */
+    CI_BOOL metadata_only;                         /**< metadata-only request */
     image_return_t return_type;                 /**< image return type */
     int len;                                    /**< maximum response length */
 } query_param_t;

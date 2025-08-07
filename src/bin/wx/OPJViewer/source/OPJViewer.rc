@@ -1,3 +1,3 @@
-OPJChild16 ICON OPJChild.ico
-OPJViewer16 ICON OPJViewer.ico
+CIChild16 ICON CIChild.ico
+CIViewer16 ICON CIViewer.ico
 #include "wx/msw/wx.rc"

@@ -1,0 +1,14 @@
+#ifndef CI_CONFIG_H_INCLUDED
+#define CI_CONFIG_H_INCLUDED
+
+/* create ci_config.h for CMake */
+
+/*--------------------------------------------------------------------------*/
+/* OpenJPEG Versioning                                                      */
+
+/* Version number. */
+#define CI_VERSION_MAJOR @OPENJPEG_VERSION_MAJOR@
+#define CI_VERSION_MINOR @OPENJPEG_VERSION_MINOR@
+#define CI_VERSION_BUILD @OPENJPEG_VERSION_BUILD@
+
+#endif

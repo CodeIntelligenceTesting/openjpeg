@@ -26,114 +26,114 @@
 
 #include <stdlib.h>
 
-#include "openjpeg.h"
+#include "openci.h"
 
 static void test_colorspace(const char* pszDirectory)
 {
     char szFile[2048];
-    opj_image_t* image = NULL;
-    opj_stream_t *l_stream = NULL;              /* Stream */
-    opj_codec_t* l_codec = NULL;                /* Handle to a decompressor */
-    opj_dparameters_t parameters;               /* decompression parameters */
+    ci_image_t* image = NULL;
+    ci_stream_t *l_stream = NULL;              /* Stream */
+    ci_codec_t* l_codec = NULL;                /* Handle to a decompressor */
+    ci_dparameters_t parameters;               /* decompression parameters */
 
     snprintf(szFile, sizeof(szFile), "%s/input/conformance/file1.jp2",
              pszDirectory);
-    l_stream = opj_stream_create_default_file_stream(szFile, 1);
+    l_stream = ci_stream_create_default_file_stream(szFile, 1);
     if (!l_stream) {
         fprintf(stderr, "ERROR -> failed to create the stream from the file %s\n",
                 szFile);
         exit(1);
     }
-    l_codec = opj_create_decompress(OPJ_CODEC_JP2);
+    l_codec = ci_create_decompress(CI_CODEC_JP2);
 
     /* Setup the decoder */
-    opj_set_default_decoder_parameters(&parameters);
-    if (!opj_setup_decoder(l_codec, &parameters)) {
-        fprintf(stderr, "ERROR -> opj_decompress: failed to setup the decoder\n");
-        opj_stream_destroy(l_stream);
-        opj_destroy_codec(l_codec);
+    ci_set_default_decoder_parameters(&parameters);
+    if (!ci_setup_decoder(l_codec, &parameters)) {
+        fprintf(stderr, "ERROR -> ci_decompress: failed to setup the decoder\n");
+        ci_stream_destroy(l_stream);
+        ci_destroy_codec(l_codec);
         exit(1);
     }
 
     /* Read the main header of the codestream and if necessary the JP2 boxes*/
-    if (! opj_read_header(l_stream, l_codec, &image)) {
-        fprintf(stderr, "ERROR -> opj_decompress: failed to read the header\n");
-        opj_stream_destroy(l_stream);
-        opj_destroy_codec(l_codec);
-        opj_image_destroy(image);
+    if (! ci_read_header(l_stream, l_codec, &image)) {
+        fprintf(stderr, "ERROR -> ci_decompress: failed to read the header\n");
+        ci_stream_destroy(l_stream);
+        ci_destroy_codec(l_codec);
+        ci_image_destroy(image);
         exit(1);
     }
 
-    /* Check that color_space is set after opj_read_header() */
-    if (image->color_space != OPJ_CLRSPC_SRGB) {
-        fprintf(stderr, "ERROR -> image->color_space (=%d) != OPJ_CLRSPC_SRGB\n",
+    /* Check that color_space is set after ci_read_header() */
+    if (image->color_space != CI_CLRSPC_SRGB) {
+        fprintf(stderr, "ERROR -> image->color_space (=%d) != CI_CLRSPC_SRGB\n",
                 image->color_space);
-        opj_stream_destroy(l_stream);
-        opj_destroy_codec(l_codec);
-        opj_image_destroy(image);
+        ci_stream_destroy(l_stream);
+        ci_destroy_codec(l_codec);
+        ci_image_destroy(image);
         exit(1);
     }
 
-    opj_destroy_codec(l_codec);
-    opj_stream_destroy(l_stream);
-    opj_image_destroy(image);
+    ci_destroy_codec(l_codec);
+    ci_stream_destroy(l_stream);
+    ci_image_destroy(image);
 }
 
 static void test_iccprofile(const char* pszDirectory)
 {
     char szFile[2048];
-    opj_image_t* image = NULL;
-    opj_stream_t *l_stream = NULL;              /* Stream */
-    opj_codec_t* l_codec = NULL;                /* Handle to a decompressor */
-    opj_dparameters_t parameters;               /* decompression parameters */
+    ci_image_t* image = NULL;
+    ci_stream_t *l_stream = NULL;              /* Stream */
+    ci_codec_t* l_codec = NULL;                /* Handle to a decompressor */
+    ci_dparameters_t parameters;               /* decompression parameters */
 
     snprintf(szFile, sizeof(szFile), "%s/input/nonregression/relax.jp2",
              pszDirectory);
-    l_stream = opj_stream_create_default_file_stream(szFile, 1);
+    l_stream = ci_stream_create_default_file_stream(szFile, 1);
     if (!l_stream) {
         fprintf(stderr, "ERROR -> failed to create the stream from the file %s\n",
                 szFile);
         exit(1);
     }
-    l_codec = opj_create_decompress(OPJ_CODEC_JP2);
+    l_codec = ci_create_decompress(CI_CODEC_JP2);
 
     /* Setup the decoder */
-    opj_set_default_decoder_parameters(&parameters);
-    if (!opj_setup_decoder(l_codec, &parameters)) {
-        fprintf(stderr, "ERROR -> opj_decompress: failed to setup the decoder\n");
-        opj_stream_destroy(l_stream);
-        opj_destroy_codec(l_codec);
+    ci_set_default_decoder_parameters(&parameters);
+    if (!ci_setup_decoder(l_codec, &parameters)) {
+        fprintf(stderr, "ERROR -> ci_decompress: failed to setup the decoder\n");
+        ci_stream_destroy(l_stream);
+        ci_destroy_codec(l_codec);
         exit(1);
     }
 
     /* Read the main header of the codestream and if necessary the JP2 boxes*/
-    if (! opj_read_header(l_stream, l_codec, &image)) {
-        fprintf(stderr, "ERROR -> opj_decompress: failed to read the header\n");
-        opj_stream_destroy(l_stream);
-        opj_destroy_codec(l_codec);
-        opj_image_destroy(image);
+    if (! ci_read_header(l_stream, l_codec, &image)) {
+        fprintf(stderr, "ERROR -> ci_decompress: failed to read the header\n");
+        ci_stream_destroy(l_stream);
+        ci_destroy_codec(l_codec);
+        ci_image_destroy(image);
         exit(1);
     }
 
-    /* Check that icc_profile_len is set after opj_read_header() */
+    /* Check that icc_profile_len is set after ci_read_header() */
     if (image->icc_profile_len != 278) {
         fprintf(stderr, "ERROR -> image->icc_profile_len (=%d) != 278\n",
                 image->icc_profile_len);
-        opj_stream_destroy(l_stream);
-        opj_destroy_codec(l_codec);
-        opj_image_destroy(image);
+        ci_stream_destroy(l_stream);
+        ci_destroy_codec(l_codec);
+        ci_image_destroy(image);
         exit(1);
     }
 
-    opj_destroy_codec(l_codec);
-    opj_stream_destroy(l_stream);
-    opj_image_destroy(image);
+    ci_destroy_codec(l_codec);
+    ci_stream_destroy(l_stream);
+    ci_image_destroy(image);
 }
 
 int main(int argc, char* argv[])
 {
     if (argc != 2) {
-        fprintf(stderr, "usage: testjp2 /path/to/opj_data_root\n");
+        fprintf(stderr, "usage: testjp2 /path/to/ci_data_root\n");
         exit(1);
     }
 

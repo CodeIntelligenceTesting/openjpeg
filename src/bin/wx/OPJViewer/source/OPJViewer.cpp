@@ -124,9 +124,9 @@
 /////////////////////////////////////////////////////////////////////////////
 
 
-#include "OPJViewer.h"
+#include "CIViewer.h"
 
-IMPLEMENT_APP(OPJViewerApp)
+IMPLEMENT_APP(CIViewerApp)
 
 // For drawing lines in a canvas
 long xpos = -1;
@@ -135,7 +135,7 @@ long ypos = -1;
 int winNumber = 1;
 
 // Initialise this in OnInit, not statically
-bool OPJViewerApp::OnInit(void)
+bool CIViewerApp::OnInit(void)
 {
     int n;
 #if wxUSE_UNICODE
@@ -199,7 +199,7 @@ bool OPJViewerApp::OnInit(void)
 #if USE_MXF
     wxImage::AddHandler(new wxMXFHandler);
 #endif // USE_MXF
-#if OPJ_MANYFORMATS
+#if CI_MANYFORMATS
     wxImage::AddHandler(new wxBMPHandler);
     wxImage::AddHandler(new wxPNGHandler);
     wxImage::AddHandler(new wxGIFHandler);
@@ -212,83 +212,83 @@ bool OPJViewerApp::OnInit(void)
     // memory file system
     wxFileSystem::AddHandler(new wxMemoryFSHandler);
 
-#ifdef OPJ_INICONFIG
+#ifdef CI_INICONFIG
     //load decoding engine parameters
-    OPJconfig = new wxConfig(OPJ_APPLICATION, OPJ_APPLICATION_VENDOR);
+    CIconfig = new wxConfig(CI_APPLICATION, CI_APPLICATION_VENDOR);
 
-    OPJconfig->Read(wxT("decode/enabledeco"), &m_enabledeco, (bool) true);
-    OPJconfig->Read(wxT("decode/enableparse"), &m_enableparse, (bool) true);
-    OPJconfig->Read(wxT("decode/resizemethod"), &m_resizemethod, (long) 0);
-    OPJconfig->Read(wxT("decode/xxxreducefactor"), &m_reducefactor, (long) 0);
-    OPJconfig->Read(wxT("decode/xxxqualitylayers"), &m_qualitylayers, (long) 0);
-    OPJconfig->Read(wxT("decode/xxxcomponents"), &m_components, (long) 0);
-    OPJconfig->Read(wxT("decode/xxxframenum"), &m_framenum, (long) 0);
+    CIconfig->Read(wxT("decode/enabledeco"), &m_enabledeco, (bool) true);
+    CIconfig->Read(wxT("decode/enableparse"), &m_enableparse, (bool) true);
+    CIconfig->Read(wxT("decode/resizemethod"), &m_resizemethod, (long) 0);
+    CIconfig->Read(wxT("decode/xxxreducefactor"), &m_reducefactor, (long) 0);
+    CIconfig->Read(wxT("decode/xxxqualitylayers"), &m_qualitylayers, (long) 0);
+    CIconfig->Read(wxT("decode/xxxcomponents"), &m_components, (long) 0);
+    CIconfig->Read(wxT("decode/xxxframenum"), &m_framenum, (long) 0);
 #ifdef USE_JPWL
-    OPJconfig->Read(wxT("decode/enablejpwl"), &m_enablejpwl, (bool) true);
-    OPJconfig->Read(wxT("decode/expcomps"), &m_expcomps,
+    CIconfig->Read(wxT("decode/enablejpwl"), &m_enablejpwl, (bool) true);
+    CIconfig->Read(wxT("decode/expcomps"), &m_expcomps,
                     (long) JPWL_EXPECTED_COMPONENTS);
-    OPJconfig->Read(wxT("decode/maxtiles"), &m_maxtiles, (long) JPWL_MAXIMUM_TILES);
+    CIconfig->Read(wxT("decode/maxtiles"), &m_maxtiles, (long) JPWL_MAXIMUM_TILES);
 #endif // USE_JPWL
 
-    OPJconfig->Write(wxT("teststring"), wxT("This is a test value"));
-    OPJconfig->Write(wxT("testbool"), (bool) true);
-    OPJconfig->Write(wxT("testlong"), (long) 245);
+    CIconfig->Write(wxT("teststring"), wxT("This is a test value"));
+    CIconfig->Write(wxT("testbool"), (bool) true);
+    CIconfig->Write(wxT("testlong"), (long) 245);
 
-    OPJconfig->Read(wxT("showtoolbar"), &m_showtoolbar, (bool) true);
-    OPJconfig->Read(wxT("showbrowser"), &m_showbrowser, (bool) true);
-    OPJconfig->Read(wxT("showpeeker"), &m_showpeeker, (bool) true);
-    OPJconfig->Read(wxT("browserwidth"), &m_browserwidth, (long) OPJ_BROWSER_WIDTH);
-    OPJconfig->Read(wxT("peekerheight"), &m_peekerheight, (long) OPJ_PEEKER_HEIGHT);
-    OPJconfig->Read(wxT("framewidth"), &m_framewidth, (long) OPJ_FRAME_WIDTH);
-    OPJconfig->Read(wxT("frameheight"), &m_frameheight, (long) OPJ_FRAME_HEIGHT);
+    CIconfig->Read(wxT("showtoolbar"), &m_showtoolbar, (bool) true);
+    CIconfig->Read(wxT("showbrowser"), &m_showbrowser, (bool) true);
+    CIconfig->Read(wxT("showpeeker"), &m_showpeeker, (bool) true);
+    CIconfig->Read(wxT("browserwidth"), &m_browserwidth, (long) CI_BROWSER_WIDTH);
+    CIconfig->Read(wxT("peekerheight"), &m_peekerheight, (long) CI_PEEKER_HEIGHT);
+    CIconfig->Read(wxT("framewidth"), &m_framewidth, (long) CI_FRAME_WIDTH);
+    CIconfig->Read(wxT("frameheight"), &m_frameheight, (long) CI_FRAME_HEIGHT);
 
     // load encoding engine parameters
-    OPJconfig->Read(wxT("encode/subsampling"), &m_subsampling,
+    CIconfig->Read(wxT("encode/subsampling"), &m_subsampling,
                     (wxString) wxT("1,1"));
-    OPJconfig->Read(wxT("encode/origin"), &m_origin, (wxString) wxT("0,0"));
-    OPJconfig->Read(wxT("encode/rates"), &m_rates, (wxString) wxT("20,10,5"));
-    OPJconfig->Read(wxT("encode/quality"), &m_quality, (wxString) wxT("30,35,40"));
-    OPJconfig->Read(wxT("encode/enablequality"), &m_enablequality, (bool) false);
-    OPJconfig->Read(wxT("encode/multicomp"), &m_multicomp, (bool) false);
-    OPJconfig->Read(wxT("encode/irreversible"), &m_irreversible, (bool) false);
-    OPJconfig->Read(wxT("encode/resolutions"), &m_resolutions, (int) 6);
-    OPJconfig->Read(wxT("encode/progression"), &m_progression, (int) 0);
-    OPJconfig->Read(wxT("encode/cbsize"), &m_cbsize, (wxString) wxT("32,32"));
-    OPJconfig->Read(wxT("encode/prsize"), &m_prsize,
+    CIconfig->Read(wxT("encode/origin"), &m_origin, (wxString) wxT("0,0"));
+    CIconfig->Read(wxT("encode/rates"), &m_rates, (wxString) wxT("20,10,5"));
+    CIconfig->Read(wxT("encode/quality"), &m_quality, (wxString) wxT("30,35,40"));
+    CIconfig->Read(wxT("encode/enablequality"), &m_enablequality, (bool) false);
+    CIconfig->Read(wxT("encode/multicomp"), &m_multicomp, (bool) false);
+    CIconfig->Read(wxT("encode/irreversible"), &m_irreversible, (bool) false);
+    CIconfig->Read(wxT("encode/resolutions"), &m_resolutions, (int) 6);
+    CIconfig->Read(wxT("encode/progression"), &m_progression, (int) 0);
+    CIconfig->Read(wxT("encode/cbsize"), &m_cbsize, (wxString) wxT("32,32"));
+    CIconfig->Read(wxT("encode/prsize"), &m_prsize,
                     (wxString) wxT("[128,128],[128,128]"));
-    OPJconfig->Read(wxT("encode/tsize"), &m_tsize, (wxString) wxT(""));
-    OPJconfig->Read(wxT("encode/torigin"), &m_torigin, (wxString) wxT("0,0"));
-    OPJconfig->Read(wxT("encode/enablesop"), &m_enablesop, (bool) false);
-    OPJconfig->Read(wxT("encode/enableeph"), &m_enableeph, (bool) false);
-    OPJconfig->Read(wxT("encode/enablebypass"), &m_enablebypass, (bool) false);
-    OPJconfig->Read(wxT("encode/enablereset"), &m_enablereset, (bool) false);
-    OPJconfig->Read(wxT("encode/enablerestart"), &m_enablerestart, (bool) false);
-    OPJconfig->Read(wxT("encode/enablevsc"), &m_enablevsc, (bool) false);
-    OPJconfig->Read(wxT("encode/enableerterm"), &m_enableerterm, (bool) false);
-    OPJconfig->Read(wxT("encode/enablesegmark"), &m_enablesegmark, (bool) false);
-    OPJconfig->Read(wxT("encode/enablecomm"), &m_enablecomm, (bool) true);
-    OPJconfig->Read(wxT("encode/enablepoc"), &m_enablepoc, (bool) false);
-    OPJconfig->Read(wxT("encode/comment"), &m_comment, (wxString) wxT(""));
-    OPJconfig->Read(wxT("encode/poc"), &m_poc,
+    CIconfig->Read(wxT("encode/tsize"), &m_tsize, (wxString) wxT(""));
+    CIconfig->Read(wxT("encode/torigin"), &m_torigin, (wxString) wxT("0,0"));
+    CIconfig->Read(wxT("encode/enablesop"), &m_enablesop, (bool) false);
+    CIconfig->Read(wxT("encode/enableeph"), &m_enableeph, (bool) false);
+    CIconfig->Read(wxT("encode/enablebypass"), &m_enablebypass, (bool) false);
+    CIconfig->Read(wxT("encode/enablereset"), &m_enablereset, (bool) false);
+    CIconfig->Read(wxT("encode/enablerestart"), &m_enablerestart, (bool) false);
+    CIconfig->Read(wxT("encode/enablevsc"), &m_enablevsc, (bool) false);
+    CIconfig->Read(wxT("encode/enableerterm"), &m_enableerterm, (bool) false);
+    CIconfig->Read(wxT("encode/enablesegmark"), &m_enablesegmark, (bool) false);
+    CIconfig->Read(wxT("encode/enablecomm"), &m_enablecomm, (bool) true);
+    CIconfig->Read(wxT("encode/enablepoc"), &m_enablepoc, (bool) false);
+    CIconfig->Read(wxT("encode/comment"), &m_comment, (wxString) wxT(""));
+    CIconfig->Read(wxT("encode/poc"), &m_poc,
                     (wxString) wxT("T1=0,0,1,5,3,CPRL/T1=5,0,1,6,3,CPRL"));
-    OPJconfig->Read(wxT("encode/enableidx"), &m_enableidx, (bool) false);
-    OPJconfig->Read(wxT("encode/index"), &m_index, (wxString) wxT("index.txt"));
+    CIconfig->Read(wxT("encode/enableidx"), &m_enableidx, (bool) false);
+    CIconfig->Read(wxT("encode/index"), &m_index, (wxString) wxT("index.txt"));
 #ifdef USE_JPWL
-    OPJconfig->Read(wxT("encode/enablejpwl"), &m_enablejpwle, (bool) true);
+    CIconfig->Read(wxT("encode/enablejpwl"), &m_enablejpwle, (bool) true);
     for (n = 0; n < MYJPWL_MAX_NO_TILESPECS; n++) {
-        OPJconfig->Read(wxT("encode/jpwl/hprotsel") + wxString::Format(wxT("%02d"), n),
+        CIconfig->Read(wxT("encode/jpwl/hprotsel") + wxString::Format(wxT("%02d"), n),
                         &m_hprotsel[n], 0);
-        OPJconfig->Read(wxT("encode/jpwl/htileval") + wxString::Format(wxT("%02d"), n),
+        CIconfig->Read(wxT("encode/jpwl/htileval") + wxString::Format(wxT("%02d"), n),
                         &m_htileval[n], 0);
-        OPJconfig->Read(wxT("encode/jpwl/pprotsel") + wxString::Format(wxT("%02d"), n),
+        CIconfig->Read(wxT("encode/jpwl/pprotsel") + wxString::Format(wxT("%02d"), n),
                         &m_pprotsel[n], 0);
-        OPJconfig->Read(wxT("encode/jpwl/ptileval") + wxString::Format(wxT("%02d"), n),
+        CIconfig->Read(wxT("encode/jpwl/ptileval") + wxString::Format(wxT("%02d"), n),
                         &m_ptileval[n], 0);
-        OPJconfig->Read(wxT("encode/jpwl/ppackval") + wxString::Format(wxT("%02d"), n),
+        CIconfig->Read(wxT("encode/jpwl/ppackval") + wxString::Format(wxT("%02d"), n),
                         &m_ppackval[n], 0);
-        OPJconfig->Read(wxT("encode/jpwl/sensisel") + wxString::Format(wxT("%02d"), n),
+        CIconfig->Read(wxT("encode/jpwl/sensisel") + wxString::Format(wxT("%02d"), n),
                         &m_sensisel[n], 0);
-        OPJconfig->Read(wxT("encode/jpwl/stileval") + wxString::Format(wxT("%02d"), n),
+        CIconfig->Read(wxT("encode/jpwl/stileval") + wxString::Format(wxT("%02d"), n),
                         &m_stileval[n], 0);
     }
 #endif // USE_JPWL
@@ -310,10 +310,10 @@ bool OPJViewerApp::OnInit(void)
     m_showtoolbar = true;
     m_showbrowser = true;
     m_showpeeker = true;
-    m_browserwidth = OPJ_BROWSER_WIDTH;
-    m_peekerheight = OPJ_PEEKER_HEIGHT;
-    m_framewidth = OPJ_FRAME_WIDTH;
-    m_frameheight = OPJ_FRAME_HEIGHT;
+    m_browserwidth = CI_BROWSER_WIDTH;
+    m_peekerheight = CI_PEEKER_HEIGHT;
+    m_framewidth = CI_FRAME_WIDTH;
+    m_frameheight = CI_FRAME_HEIGHT;
 
     // set encoding engine parameters
     m_subsampling = wxT("1,1");
@@ -355,33 +355,33 @@ bool OPJViewerApp::OnInit(void)
     }
 #endif // USE_JPWL
 
-#endif // OPJ_INICONFIG
+#endif // CI_INICONFIG
 
     if (m_comment == wxT("")) {
 #if defined __WXMSW__
-        m_comment = wxT("Created by OPJViewer Win32 - OpenJPEG  version ");
+        m_comment = wxT("Created by CIViewer Win32 - OpenJPEG  version ");
 #elif defined __WXGTK__
-        m_comment = wxT("Created by OPJViewer Lin32 - OpenJPEG version ");
+        m_comment = wxT("Created by CIViewer Lin32 - OpenJPEG version ");
 #else
-        m_comment = wxT("Created by OPJViewer - OpenJPEG version ");
+        m_comment = wxT("Created by CIViewer - OpenJPEG version ");
 #endif
 
 #ifdef USE_JPWL
-        m_comment += wxString::Format(wxT("%s with JPWL"), (char *) opj_version());
+        m_comment += wxString::Format(wxT("%s with JPWL"), (char *) ci_version());
 #else
-        m_comment += wxString::Format(wxT("%s"), (char *) opj_version());
+        m_comment += wxString::Format(wxT("%s"), (char *) ci_version());
 #endif
     }
 
     // Create the main frame window
-    OPJFrame *frame = new OPJFrame(NULL, wxID_ANY, OPJ_APPLICATION_TITLEBAR,
+    CIFrame *frame = new CIFrame(NULL, wxID_ANY, CI_APPLICATION_TITLEBAR,
                                    wxDefaultPosition, wxSize(wxGetApp().m_framewidth, wxGetApp().m_frameheight),
                                    wxDEFAULT_FRAME_STYLE | wxNO_FULL_REPAINT_ON_RESIZE |
                                    wxHSCROLL | wxVSCROLL);
 
     // Give it an icon (this is ignored in MDI mode: uses resources)
 #ifdef __WXMSW__
-    frame->SetIcon(wxIcon(wxT("OPJViewer16")));
+    frame->SetIcon(wxIcon(wxT("CIViewer16")));
 #endif
 
     frame->Show(true);
@@ -403,84 +403,84 @@ bool OPJViewerApp::OnInit(void)
     return true;
 }
 
-int OPJViewerApp::OnExit()
+int CIViewerApp::OnExit()
 {
     int n;
 
-#ifdef OPJ_INICONFIG
-    OPJconfig->Write(wxT("decode/enabledeco"), m_enabledeco);
-    OPJconfig->Write(wxT("decode/enableparse"), m_enableparse);
-    OPJconfig->Write(wxT("decode/resizemethod"), m_resizemethod);
-    OPJconfig->Write(wxT("decode/reducefactor"), m_reducefactor);
-    OPJconfig->Write(wxT("decode/qualitylayers"), m_qualitylayers);
-    OPJconfig->Write(wxT("decode/components"), m_components);
-    OPJconfig->Write(wxT("decode/framenum"), m_framenum);
+#ifdef CI_INICONFIG
+    CIconfig->Write(wxT("decode/enabledeco"), m_enabledeco);
+    CIconfig->Write(wxT("decode/enableparse"), m_enableparse);
+    CIconfig->Write(wxT("decode/resizemethod"), m_resizemethod);
+    CIconfig->Write(wxT("decode/reducefactor"), m_reducefactor);
+    CIconfig->Write(wxT("decode/qualitylayers"), m_qualitylayers);
+    CIconfig->Write(wxT("decode/components"), m_components);
+    CIconfig->Write(wxT("decode/framenum"), m_framenum);
 #ifdef USE_JPWL
-    OPJconfig->Write(wxT("decode/enablejpwl"), m_enablejpwl);
-    OPJconfig->Write(wxT("decode/expcomps"), m_expcomps);
-    OPJconfig->Write(wxT("decode/maxtiles"), m_maxtiles);
+    CIconfig->Write(wxT("decode/enablejpwl"), m_enablejpwl);
+    CIconfig->Write(wxT("decode/expcomps"), m_expcomps);
+    CIconfig->Write(wxT("decode/maxtiles"), m_maxtiles);
 #endif // USE_JPWL
-    OPJconfig->Write(wxT("showtoolbar"), m_showtoolbar);
-    OPJconfig->Write(wxT("showbrowser"), m_showbrowser);
-    OPJconfig->Write(wxT("showpeeker"), m_showpeeker);
-    OPJconfig->Write(wxT("browserwidth"), m_browserwidth);
-    OPJconfig->Write(wxT("peekerheight"), m_peekerheight);
-    OPJconfig->Write(wxT("framewidth"), m_framewidth);
-    OPJconfig->Write(wxT("frameheight"), m_frameheight);
+    CIconfig->Write(wxT("showtoolbar"), m_showtoolbar);
+    CIconfig->Write(wxT("showbrowser"), m_showbrowser);
+    CIconfig->Write(wxT("showpeeker"), m_showpeeker);
+    CIconfig->Write(wxT("browserwidth"), m_browserwidth);
+    CIconfig->Write(wxT("peekerheight"), m_peekerheight);
+    CIconfig->Write(wxT("framewidth"), m_framewidth);
+    CIconfig->Write(wxT("frameheight"), m_frameheight);
 
-    OPJconfig->Write(wxT("encode/subsampling"), m_subsampling);
-    OPJconfig->Write(wxT("encode/origin"), m_origin);
-    OPJconfig->Write(wxT("encode/rates"), m_rates);
-    OPJconfig->Write(wxT("encode/quality"), m_quality);
-    OPJconfig->Write(wxT("encode/enablequality"), m_enablequality);
-    OPJconfig->Write(wxT("encode/multicomp"), m_multicomp);
-    OPJconfig->Write(wxT("encode/irreversible"), m_irreversible);
-    OPJconfig->Write(wxT("encode/resolutions"), m_resolutions);
-    OPJconfig->Write(wxT("encode/progression"), m_progression);
-    OPJconfig->Write(wxT("encode/cbsize"), m_cbsize);
-    OPJconfig->Write(wxT("encode/prsize"), m_prsize);
-    OPJconfig->Write(wxT("encode/tiles"), m_tsize);
-    OPJconfig->Write(wxT("encode/torigin"), m_torigin);
-    OPJconfig->Write(wxT("encode/enablesop"), m_enablesop);
-    OPJconfig->Write(wxT("encode/enableeph"), m_enableeph);
-    OPJconfig->Write(wxT("encode/enablebypass"), m_enablebypass);
-    OPJconfig->Write(wxT("encode/enablereset"), m_enablereset);
-    OPJconfig->Write(wxT("encode/enablerestart"), m_enablerestart);
-    OPJconfig->Write(wxT("encode/enablevsc"), m_enablevsc);
-    OPJconfig->Write(wxT("encode/enableerterm"), m_enableerterm);
-    OPJconfig->Write(wxT("encode/enablesegmark"), m_enablesegmark);
-    OPJconfig->Write(wxT("encode/enableidx"), m_enableidx);
-    OPJconfig->Write(wxT("encode/index"), m_index);
-    OPJconfig->Write(wxT("encode/enablecomm"), m_enablecomm);
-    OPJconfig->Write(wxT("encode/comment"), m_comment);
-    OPJconfig->Write(wxT("encode/enablepoc"), m_enablepoc);
-    OPJconfig->Write(wxT("encode/poc"), m_poc);
+    CIconfig->Write(wxT("encode/subsampling"), m_subsampling);
+    CIconfig->Write(wxT("encode/origin"), m_origin);
+    CIconfig->Write(wxT("encode/rates"), m_rates);
+    CIconfig->Write(wxT("encode/quality"), m_quality);
+    CIconfig->Write(wxT("encode/enablequality"), m_enablequality);
+    CIconfig->Write(wxT("encode/multicomp"), m_multicomp);
+    CIconfig->Write(wxT("encode/irreversible"), m_irreversible);
+    CIconfig->Write(wxT("encode/resolutions"), m_resolutions);
+    CIconfig->Write(wxT("encode/progression"), m_progression);
+    CIconfig->Write(wxT("encode/cbsize"), m_cbsize);
+    CIconfig->Write(wxT("encode/prsize"), m_prsize);
+    CIconfig->Write(wxT("encode/tiles"), m_tsize);
+    CIconfig->Write(wxT("encode/torigin"), m_torigin);
+    CIconfig->Write(wxT("encode/enablesop"), m_enablesop);
+    CIconfig->Write(wxT("encode/enableeph"), m_enableeph);
+    CIconfig->Write(wxT("encode/enablebypass"), m_enablebypass);
+    CIconfig->Write(wxT("encode/enablereset"), m_enablereset);
+    CIconfig->Write(wxT("encode/enablerestart"), m_enablerestart);
+    CIconfig->Write(wxT("encode/enablevsc"), m_enablevsc);
+    CIconfig->Write(wxT("encode/enableerterm"), m_enableerterm);
+    CIconfig->Write(wxT("encode/enablesegmark"), m_enablesegmark);
+    CIconfig->Write(wxT("encode/enableidx"), m_enableidx);
+    CIconfig->Write(wxT("encode/index"), m_index);
+    CIconfig->Write(wxT("encode/enablecomm"), m_enablecomm);
+    CIconfig->Write(wxT("encode/comment"), m_comment);
+    CIconfig->Write(wxT("encode/enablepoc"), m_enablepoc);
+    CIconfig->Write(wxT("encode/poc"), m_poc);
 #ifdef USE_JPWL
-    OPJconfig->Write(wxT("encode/enablejpwl"), m_enablejpwle);
+    CIconfig->Write(wxT("encode/enablejpwl"), m_enablejpwle);
     for (n = 0; n < MYJPWL_MAX_NO_TILESPECS; n++) {
-        OPJconfig->Write(wxT("encode/jpwl/hprotsel") + wxString::Format(wxT("%02d"), n),
+        CIconfig->Write(wxT("encode/jpwl/hprotsel") + wxString::Format(wxT("%02d"), n),
                          m_hprotsel[n]);
-        OPJconfig->Write(wxT("encode/jpwl/htileval") + wxString::Format(wxT("%02d"), n),
+        CIconfig->Write(wxT("encode/jpwl/htileval") + wxString::Format(wxT("%02d"), n),
                          m_htileval[n]);
-        OPJconfig->Write(wxT("encode/jpwl/pprotsel") + wxString::Format(wxT("%02d"), n),
+        CIconfig->Write(wxT("encode/jpwl/pprotsel") + wxString::Format(wxT("%02d"), n),
                          m_pprotsel[n]);
-        OPJconfig->Write(wxT("encode/jpwl/ptileval") + wxString::Format(wxT("%02d"), n),
+        CIconfig->Write(wxT("encode/jpwl/ptileval") + wxString::Format(wxT("%02d"), n),
                          m_ptileval[n]);
-        OPJconfig->Write(wxT("encode/jpwl/ppackval") + wxString::Format(wxT("%02d"), n),
+        CIconfig->Write(wxT("encode/jpwl/ppackval") + wxString::Format(wxT("%02d"), n),
                          m_ppackval[n]);
-        OPJconfig->Write(wxT("encode/jpwl/sensisel") + wxString::Format(wxT("%02d"), n),
+        CIconfig->Write(wxT("encode/jpwl/sensisel") + wxString::Format(wxT("%02d"), n),
                          m_sensisel[n]);
-        OPJconfig->Write(wxT("encode/jpwl/stileval") + wxString::Format(wxT("%02d"), n),
+        CIconfig->Write(wxT("encode/jpwl/stileval") + wxString::Format(wxT("%02d"), n),
                          m_stileval[n]);
     }
 #endif // USE_JPWL
 
-#endif // OPJ_INICONFIG
+#endif // CI_INICONFIG
 
     return 1;
 }
 
-void OPJViewerApp::ShowCmdLine(const wxCmdLineParser& parser)
+void CIViewerApp::ShowCmdLine(const wxCmdLineParser& parser)
 {
     wxString s = wxT("Command line parsed successfully:\nInput files: ");
 
@@ -493,155 +493,155 @@ void OPJViewerApp::ShowCmdLine(const wxCmdLineParser& parser)
     //wxLogMessage(s);
 }
 
-// OPJFrame events
+// CIFrame events
 
 // Event class for sending text messages between worker and GUI threads
-BEGIN_EVENT_TABLE(OPJFrame, wxMDIParentFrame)
-    EVT_MENU(OPJFRAME_HELPABOUT, OPJFrame::OnAbout)
-    EVT_MENU(OPJFRAME_FILEOPEN, OPJFrame::OnFileOpen)
-    EVT_MENU(OPJFRAME_FILESAVEAS, OPJFrame::OnFileSaveAs)
-    EVT_MENU(OPJFRAME_MEMORYOPEN, OPJFrame::OnMemoryOpen)
-    EVT_SIZE(OPJFrame::OnSize)
-    EVT_MENU(OPJFRAME_FILEEXIT, OPJFrame::OnQuit)
-    EVT_MENU(OPJFRAME_FILECLOSE, OPJFrame::OnClose)
-    EVT_MENU(OPJFRAME_VIEWZOOM, OPJFrame::OnZoom)
-    EVT_MENU(OPJFRAME_VIEWFIT, OPJFrame::OnFit)
-    EVT_MENU(OPJFRAME_VIEWRELOAD, OPJFrame::OnReload)
-    EVT_MENU(OPJFRAME_VIEWPREVFRAME, OPJFrame::OnPrevFrame)
-    EVT_MENU(OPJFRAME_VIEWHOMEFRAME, OPJFrame::OnHomeFrame)
-    EVT_MENU(OPJFRAME_VIEWNEXTFRAME, OPJFrame::OnNextFrame)
-    EVT_MENU(OPJFRAME_VIEWLESSLAYERS, OPJFrame::OnLessLayers)
-    EVT_MENU(OPJFRAME_VIEWALLLAYERS, OPJFrame::OnAllLayers)
-    EVT_MENU(OPJFRAME_VIEWMORELAYERS, OPJFrame::OnMoreLayers)
-    EVT_MENU(OPJFRAME_VIEWLESSRES, OPJFrame::OnLessRes)
-    EVT_MENU(OPJFRAME_VIEWFULLRES, OPJFrame::OnFullRes)
-    EVT_MENU(OPJFRAME_VIEWMORERES, OPJFrame::OnMoreRes)
-    EVT_MENU(OPJFRAME_VIEWPREVCOMP, OPJFrame::OnPrevComp)
-    EVT_MENU(OPJFRAME_VIEWALLCOMPS, OPJFrame::OnAllComps)
-    EVT_MENU(OPJFRAME_VIEWNEXTCOMP, OPJFrame::OnNextComp)
-    EVT_MENU(OPJFRAME_FILETOGGLEB, OPJFrame::OnToggleBrowser)
-    EVT_MENU(OPJFRAME_FILETOGGLEP, OPJFrame::OnTogglePeeker)
-    EVT_MENU(OPJFRAME_FILETOGGLET, OPJFrame::OnToggleToolbar)
-    EVT_MENU(OPJFRAME_SETSENCO, OPJFrame::OnSetsEnco)
-    EVT_MENU(OPJFRAME_SETSDECO, OPJFrame::OnSetsDeco)
-    EVT_SASH_DRAGGED_RANGE(OPJFRAME_BROWSEWIN, OPJFRAME_LOGWIN,
-                           OPJFrame::OnSashDrag)
-    EVT_NOTEBOOK_PAGE_CHANGED(LEFT_NOTEBOOK_ID, OPJFrame::OnNotebook)
-    EVT_MENU(OPJFRAME_THREADLOGMSG, OPJFrame::OnThreadLogmsg)
+BEGIN_EVENT_TABLE(CIFrame, wxMDIParentFrame)
+    EVT_MENU(CIFRAME_HELPABOUT, CIFrame::OnAbout)
+    EVT_MENU(CIFRAME_FILEOPEN, CIFrame::OnFileOpen)
+    EVT_MENU(CIFRAME_FILESAVEAS, CIFrame::OnFileSaveAs)
+    EVT_MENU(CIFRAME_MEMORYOPEN, CIFrame::OnMemoryOpen)
+    EVT_SIZE(CIFrame::OnSize)
+    EVT_MENU(CIFRAME_FILEEXIT, CIFrame::OnQuit)
+    EVT_MENU(CIFRAME_FILECLOSE, CIFrame::OnClose)
+    EVT_MENU(CIFRAME_VIEWZOOM, CIFrame::OnZoom)
+    EVT_MENU(CIFRAME_VIEWFIT, CIFrame::OnFit)
+    EVT_MENU(CIFRAME_VIEWRELOAD, CIFrame::OnReload)
+    EVT_MENU(CIFRAME_VIEWPREVFRAME, CIFrame::OnPrevFrame)
+    EVT_MENU(CIFRAME_VIEWHOMEFRAME, CIFrame::OnHomeFrame)
+    EVT_MENU(CIFRAME_VIEWNEXTFRAME, CIFrame::OnNextFrame)
+    EVT_MENU(CIFRAME_VIEWLESSLAYERS, CIFrame::OnLessLayers)
+    EVT_MENU(CIFRAME_VIEWALLLAYERS, CIFrame::OnAllLayers)
+    EVT_MENU(CIFRAME_VIEWMORELAYERS, CIFrame::OnMoreLayers)
+    EVT_MENU(CIFRAME_VIEWLESSRES, CIFrame::OnLessRes)
+    EVT_MENU(CIFRAME_VIEWFULLRES, CIFrame::OnFullRes)
+    EVT_MENU(CIFRAME_VIEWMORERES, CIFrame::OnMoreRes)
+    EVT_MENU(CIFRAME_VIEWPREVCOMP, CIFrame::OnPrevComp)
+    EVT_MENU(CIFRAME_VIEWALLCOMPS, CIFrame::OnAllComps)
+    EVT_MENU(CIFRAME_VIEWNEXTCOMP, CIFrame::OnNextComp)
+    EVT_MENU(CIFRAME_FILETOGGLEB, CIFrame::OnToggleBrowser)
+    EVT_MENU(CIFRAME_FILETOGGLEP, CIFrame::OnTogglePeeker)
+    EVT_MENU(CIFRAME_FILETOGGLET, CIFrame::OnToggleToolbar)
+    EVT_MENU(CIFRAME_SETSENCO, CIFrame::OnSetsEnco)
+    EVT_MENU(CIFRAME_SETSDECO, CIFrame::OnSetsDeco)
+    EVT_SASH_DRAGGED_RANGE(CIFRAME_BROWSEWIN, CIFRAME_LOGWIN,
+                           CIFrame::OnSashDrag)
+    EVT_NOTEBOOK_PAGE_CHANGED(LEFT_NOTEBOOK_ID, CIFrame::OnNotebook)
+    EVT_MENU(CIFRAME_THREADLOGMSG, CIFrame::OnThreadLogmsg)
 END_EVENT_TABLE()
 
 // this is the frame constructor
-OPJFrame::OPJFrame(wxWindow *parent, const wxWindowID id, const wxString& title,
+CIFrame::CIFrame(wxWindow *parent, const wxWindowID id, const wxString& title,
                    const wxPoint& pos, const wxSize& size, const long style)
     : wxMDIParentFrame(parent, id, title, pos, size, style)
 {
     // file menu and its items
     wxMenu *file_menu = new wxMenu;
 
-    file_menu->Append(OPJFRAME_FILEOPEN, wxT("&Open\tCtrl+O"));
-    file_menu->SetHelpString(OPJFRAME_FILEOPEN, wxT("Open one or more files"));
+    file_menu->Append(CIFRAME_FILEOPEN, wxT("&Open\tCtrl+O"));
+    file_menu->SetHelpString(CIFRAME_FILEOPEN, wxT("Open one or more files"));
 
-    file_menu->Append(OPJFRAME_MEMORYOPEN, wxT("&Memory\tCtrl+M"));
-    file_menu->SetHelpString(OPJFRAME_MEMORYOPEN, wxT("Open a memory buffer"));
+    file_menu->Append(CIFRAME_MEMORYOPEN, wxT("&Memory\tCtrl+M"));
+    file_menu->SetHelpString(CIFRAME_MEMORYOPEN, wxT("Open a memory buffer"));
 
-    file_menu->Append(OPJFRAME_FILECLOSE, wxT("&Close\tCtrl+C"));
-    file_menu->SetHelpString(OPJFRAME_FILECLOSE, wxT("Close current image"));
-
-    file_menu->AppendSeparator();
-
-    file_menu->Append(OPJFRAME_FILESAVEAS, wxT("&Save as\tCtrl+S"));
-    file_menu->SetHelpString(OPJFRAME_FILESAVEAS, wxT("Save the current image"));
-    //file_menu->Enable(OPJFRAME_FILESAVEAS, false);
+    file_menu->Append(CIFRAME_FILECLOSE, wxT("&Close\tCtrl+C"));
+    file_menu->SetHelpString(CIFRAME_FILECLOSE, wxT("Close current image"));
 
     file_menu->AppendSeparator();
 
-    file_menu->Append(OPJFRAME_FILETOGGLEB, wxT("Toggle &browser\tCtrl+B"));
-    file_menu->SetHelpString(OPJFRAME_FILETOGGLEB,
+    file_menu->Append(CIFRAME_FILESAVEAS, wxT("&Save as\tCtrl+S"));
+    file_menu->SetHelpString(CIFRAME_FILESAVEAS, wxT("Save the current image"));
+    //file_menu->Enable(CIFRAME_FILESAVEAS, false);
+
+    file_menu->AppendSeparator();
+
+    file_menu->Append(CIFRAME_FILETOGGLEB, wxT("Toggle &browser\tCtrl+B"));
+    file_menu->SetHelpString(CIFRAME_FILETOGGLEB,
                              wxT("Toggle the left browsing pane"));
 
-    file_menu->Append(OPJFRAME_FILETOGGLEP, wxT("Toggle &peeker\tCtrl+P"));
-    file_menu->SetHelpString(OPJFRAME_FILETOGGLEP,
+    file_menu->Append(CIFRAME_FILETOGGLEP, wxT("Toggle &peeker\tCtrl+P"));
+    file_menu->SetHelpString(CIFRAME_FILETOGGLEP,
                              wxT("Toggle the bottom peeking pane"));
 
-    file_menu->Append(OPJFRAME_FILETOGGLET, wxT("Toggle &toolbar\tCtrl+T"));
-    file_menu->SetHelpString(OPJFRAME_FILETOGGLET, wxT("Toggle the toolbar"));
+    file_menu->Append(CIFRAME_FILETOGGLET, wxT("Toggle &toolbar\tCtrl+T"));
+    file_menu->SetHelpString(CIFRAME_FILETOGGLET, wxT("Toggle the toolbar"));
 
     file_menu->AppendSeparator();
 
-    file_menu->Append(OPJFRAME_FILEEXIT, wxT("&Exit\tCtrl+Q"));
-    file_menu->SetHelpString(OPJFRAME_FILEEXIT, wxT("Quit this program"));
+    file_menu->Append(CIFRAME_FILEEXIT, wxT("&Exit\tCtrl+Q"));
+    file_menu->SetHelpString(CIFRAME_FILEEXIT, wxT("Quit this program"));
 
     // view menu and its items
     wxMenu *view_menu = new wxMenu;
 
-    view_menu->Append(OPJFRAME_VIEWZOOM, wxT("&Zoom\tCtrl+Z"));
-    view_menu->SetHelpString(OPJFRAME_VIEWZOOM, wxT("Rescale the image"));
+    view_menu->Append(CIFRAME_VIEWZOOM, wxT("&Zoom\tCtrl+Z"));
+    view_menu->SetHelpString(CIFRAME_VIEWZOOM, wxT("Rescale the image"));
 
-    view_menu->Append(OPJFRAME_VIEWFIT, wxT("Zoom to &fit\tCtrl+F"));
-    view_menu->SetHelpString(OPJFRAME_VIEWFIT, wxT("Fit the image in canvas"));
+    view_menu->Append(CIFRAME_VIEWFIT, wxT("Zoom to &fit\tCtrl+F"));
+    view_menu->SetHelpString(CIFRAME_VIEWFIT, wxT("Fit the image in canvas"));
 
-    view_menu->Append(OPJFRAME_VIEWRELOAD, wxT("&Reload image\tCtrl+R"));
-    view_menu->SetHelpString(OPJFRAME_VIEWRELOAD, wxT("Reload the current image"));
-
-    view_menu->AppendSeparator();
-
-    view_menu->Append(OPJFRAME_VIEWPREVFRAME, wxT("&Prev frame\tLeft"));
-    view_menu->SetHelpString(OPJFRAME_VIEWPREVFRAME, wxT("View previous frame"));
-
-    view_menu->Append(OPJFRAME_VIEWHOMEFRAME, wxT("&Start frame\tHome"));
-    view_menu->SetHelpString(OPJFRAME_VIEWHOMEFRAME, wxT("View starting frame"));
-
-    view_menu->Append(OPJFRAME_VIEWNEXTFRAME, wxT("&Next frame\tRight"));
-    view_menu->SetHelpString(OPJFRAME_VIEWNEXTFRAME, wxT("View next frame"));
+    view_menu->Append(CIFRAME_VIEWRELOAD, wxT("&Reload image\tCtrl+R"));
+    view_menu->SetHelpString(CIFRAME_VIEWRELOAD, wxT("Reload the current image"));
 
     view_menu->AppendSeparator();
 
-    view_menu->Append(OPJFRAME_VIEWLESSLAYERS, wxT("&Less layers\t-"));
-    view_menu->SetHelpString(OPJFRAME_VIEWLESSLAYERS, wxT("Remove a layer"));
+    view_menu->Append(CIFRAME_VIEWPREVFRAME, wxT("&Prev frame\tLeft"));
+    view_menu->SetHelpString(CIFRAME_VIEWPREVFRAME, wxT("View previous frame"));
 
-    view_menu->Append(OPJFRAME_VIEWALLLAYERS, wxT("&All layers\t0"));
-    view_menu->SetHelpString(OPJFRAME_VIEWALLLAYERS, wxT("Show all layers"));
+    view_menu->Append(CIFRAME_VIEWHOMEFRAME, wxT("&Start frame\tHome"));
+    view_menu->SetHelpString(CIFRAME_VIEWHOMEFRAME, wxT("View starting frame"));
 
-    view_menu->Append(OPJFRAME_VIEWMORELAYERS, wxT("&More layers\t+"));
-    view_menu->SetHelpString(OPJFRAME_VIEWMORELAYERS, wxT("Add a layer"));
-
-    view_menu->AppendSeparator();
-
-    view_menu->Append(OPJFRAME_VIEWLESSRES, wxT("&Less resolution\t<"));
-    view_menu->SetHelpString(OPJFRAME_VIEWLESSRES, wxT("Reduce the resolution"));
-
-    view_menu->Append(OPJFRAME_VIEWFULLRES, wxT("&Full resolution\tf"));
-    view_menu->SetHelpString(OPJFRAME_VIEWFULLRES, wxT("Full resolution"));
-
-    view_menu->Append(OPJFRAME_VIEWMORERES, wxT("&More resolution\t>"));
-    view_menu->SetHelpString(OPJFRAME_VIEWMORERES, wxT("Increase the resolution"));
+    view_menu->Append(CIFRAME_VIEWNEXTFRAME, wxT("&Next frame\tRight"));
+    view_menu->SetHelpString(CIFRAME_VIEWNEXTFRAME, wxT("View next frame"));
 
     view_menu->AppendSeparator();
 
-    view_menu->Append(OPJFRAME_VIEWPREVCOMP, wxT("&Prev component\tDown"));
-    view_menu->SetHelpString(OPJFRAME_VIEWPREVCOMP, wxT("View previous component"));
+    view_menu->Append(CIFRAME_VIEWLESSLAYERS, wxT("&Less layers\t-"));
+    view_menu->SetHelpString(CIFRAME_VIEWLESSLAYERS, wxT("Remove a layer"));
 
-    view_menu->Append(OPJFRAME_VIEWALLCOMPS, wxT("&All components\ta"));
-    view_menu->SetHelpString(OPJFRAME_VIEWALLCOMPS, wxT("View all components"));
+    view_menu->Append(CIFRAME_VIEWALLLAYERS, wxT("&All layers\t0"));
+    view_menu->SetHelpString(CIFRAME_VIEWALLLAYERS, wxT("Show all layers"));
 
-    view_menu->Append(OPJFRAME_VIEWNEXTCOMP, wxT("&Next component\tUp"));
-    view_menu->SetHelpString(OPJFRAME_VIEWNEXTCOMP, wxT("View next component"));
+    view_menu->Append(CIFRAME_VIEWMORELAYERS, wxT("&More layers\t+"));
+    view_menu->SetHelpString(CIFRAME_VIEWMORELAYERS, wxT("Add a layer"));
+
+    view_menu->AppendSeparator();
+
+    view_menu->Append(CIFRAME_VIEWLESSRES, wxT("&Less resolution\t<"));
+    view_menu->SetHelpString(CIFRAME_VIEWLESSRES, wxT("Reduce the resolution"));
+
+    view_menu->Append(CIFRAME_VIEWFULLRES, wxT("&Full resolution\tf"));
+    view_menu->SetHelpString(CIFRAME_VIEWFULLRES, wxT("Full resolution"));
+
+    view_menu->Append(CIFRAME_VIEWMORERES, wxT("&More resolution\t>"));
+    view_menu->SetHelpString(CIFRAME_VIEWMORERES, wxT("Increase the resolution"));
+
+    view_menu->AppendSeparator();
+
+    view_menu->Append(CIFRAME_VIEWPREVCOMP, wxT("&Prev component\tDown"));
+    view_menu->SetHelpString(CIFRAME_VIEWPREVCOMP, wxT("View previous component"));
+
+    view_menu->Append(CIFRAME_VIEWALLCOMPS, wxT("&All components\ta"));
+    view_menu->SetHelpString(CIFRAME_VIEWALLCOMPS, wxT("View all components"));
+
+    view_menu->Append(CIFRAME_VIEWNEXTCOMP, wxT("&Next component\tUp"));
+    view_menu->SetHelpString(CIFRAME_VIEWNEXTCOMP, wxT("View next component"));
 
 
     // settings menu and its items
     wxMenu *sets_menu = new wxMenu;
 
-    sets_menu->Append(OPJFRAME_SETSENCO, wxT("&Encoder\tCtrl+E"));
-    sets_menu->SetHelpString(OPJFRAME_SETSENCO, wxT("Encoder settings"));
+    sets_menu->Append(CIFRAME_SETSENCO, wxT("&Encoder\tCtrl+E"));
+    sets_menu->SetHelpString(CIFRAME_SETSENCO, wxT("Encoder settings"));
 
-    sets_menu->Append(OPJFRAME_SETSDECO, wxT("&Decoder\tCtrl+D"));
-    sets_menu->SetHelpString(OPJFRAME_SETSDECO, wxT("Decoder settings"));
+    sets_menu->Append(CIFRAME_SETSDECO, wxT("&Decoder\tCtrl+D"));
+    sets_menu->SetHelpString(CIFRAME_SETSDECO, wxT("Decoder settings"));
 
     // help menu and its items
     wxMenu *help_menu = new wxMenu;
 
-    help_menu->Append(OPJFRAME_HELPABOUT, wxT("&About\tF1"));
-    help_menu->SetHelpString(OPJFRAME_HELPABOUT, wxT("Basic info on the program"));
+    help_menu->Append(CIFRAME_HELPABOUT, wxT("&About\tF1"));
+    help_menu->SetHelpString(CIFRAME_HELPABOUT, wxT("Basic info on the program"));
 
     // the whole menubar
     wxMenuBar *menu_bar = new wxMenuBar;
@@ -657,7 +657,7 @@ OPJFrame::OPJFrame(wxWindow *parent, const wxWindowID id, const wxString& title,
     CreateStatusBar();
 
     // the toolbar
-    tool_bar = new wxToolBar(this, OPJFRAME_TOOLBAR,
+    tool_bar = new wxToolBar(this, CIFRAME_TOOLBAR,
                              wxDefaultPosition, wxDefaultSize,
                              wxTB_HORIZONTAL | wxNO_BORDER);
     wxBitmap bmpOpen = wxArtProvider::GetBitmap(wxART_FILE_OPEN, wxART_TOOLBAR,
@@ -701,36 +701,36 @@ OPJFrame::OPJFrame(wxWindow *parent, const wxWindowID id, const wxString& title,
                            wxDefaultSize);
     wxBitmap bmpNextcomp = bmpNextframe;
 
-    tool_bar->AddTool(OPJFRAME_FILEOPEN, bmpOpen, wxT("Open"));
-    tool_bar->AddTool(OPJFRAME_FILESAVEAS, bmpSaveAs, wxT("Save as "));
-    //tool_bar->EnableTool(OPJFRAME_FILESAVEAS, false);
+    tool_bar->AddTool(CIFRAME_FILEOPEN, bmpOpen, wxT("Open"));
+    tool_bar->AddTool(CIFRAME_FILESAVEAS, bmpSaveAs, wxT("Save as "));
+    //tool_bar->EnableTool(CIFRAME_FILESAVEAS, false);
     tool_bar->AddSeparator();
-    tool_bar->AddTool(OPJFRAME_VIEWZOOM, bmpZoom, wxT("Zoom"));
-    tool_bar->AddTool(OPJFRAME_VIEWFIT, bmpFit, wxT("Zoom to fit"));
-    tool_bar->AddTool(OPJFRAME_VIEWRELOAD, bmpReload, wxT("Reload"));
+    tool_bar->AddTool(CIFRAME_VIEWZOOM, bmpZoom, wxT("Zoom"));
+    tool_bar->AddTool(CIFRAME_VIEWFIT, bmpFit, wxT("Zoom to fit"));
+    tool_bar->AddTool(CIFRAME_VIEWRELOAD, bmpReload, wxT("Reload"));
     tool_bar->AddSeparator();
-    tool_bar->AddTool(OPJFRAME_SETSDECO, bmpDecosettings, wxT("Decoder settings"));
-    tool_bar->AddTool(OPJFRAME_SETSENCO, bmpEncosettings, wxT("Encoder settings"));
+    tool_bar->AddTool(CIFRAME_SETSDECO, bmpDecosettings, wxT("Decoder settings"));
+    tool_bar->AddTool(CIFRAME_SETSENCO, bmpEncosettings, wxT("Encoder settings"));
     tool_bar->AddSeparator();
-    tool_bar->AddTool(OPJFRAME_VIEWPREVFRAME, bmpPrevframe, wxT("Previous frame"));
-    tool_bar->AddTool(OPJFRAME_VIEWHOMEFRAME, bmpHomeframe, wxT("Starting frame"));
-    tool_bar->AddTool(OPJFRAME_VIEWNEXTFRAME, bmpNextframe, wxT("Next frame"));
+    tool_bar->AddTool(CIFRAME_VIEWPREVFRAME, bmpPrevframe, wxT("Previous frame"));
+    tool_bar->AddTool(CIFRAME_VIEWHOMEFRAME, bmpHomeframe, wxT("Starting frame"));
+    tool_bar->AddTool(CIFRAME_VIEWNEXTFRAME, bmpNextframe, wxT("Next frame"));
     tool_bar->AddSeparator();
-    tool_bar->AddTool(OPJFRAME_VIEWLESSLAYERS, bmpLesslayers,
+    tool_bar->AddTool(CIFRAME_VIEWLESSLAYERS, bmpLesslayers,
                       wxT("Remove a layer"));
-    tool_bar->AddTool(OPJFRAME_VIEWALLLAYERS, bmpAlllayers, wxT("Show all layers"));
-    tool_bar->AddTool(OPJFRAME_VIEWMORELAYERS, bmpMorelayers, wxT("Add a layer"));
+    tool_bar->AddTool(CIFRAME_VIEWALLLAYERS, bmpAlllayers, wxT("Show all layers"));
+    tool_bar->AddTool(CIFRAME_VIEWMORELAYERS, bmpMorelayers, wxT("Add a layer"));
     tool_bar->AddSeparator();
-    tool_bar->AddTool(OPJFRAME_VIEWLESSRES, bmpLessres,
+    tool_bar->AddTool(CIFRAME_VIEWLESSRES, bmpLessres,
                       wxT("Reduce the resolution"));
-    tool_bar->AddTool(OPJFRAME_VIEWFULLRES, bmpFullres, wxT("Full resolution"));
-    tool_bar->AddTool(OPJFRAME_VIEWMORERES, bmpMoreres,
+    tool_bar->AddTool(CIFRAME_VIEWFULLRES, bmpFullres, wxT("Full resolution"));
+    tool_bar->AddTool(CIFRAME_VIEWMORERES, bmpMoreres,
                       wxT("Increase the resolution"));
     tool_bar->AddSeparator();
-    tool_bar->AddTool(OPJFRAME_VIEWPREVCOMP, bmpPrevcomp,
+    tool_bar->AddTool(CIFRAME_VIEWPREVCOMP, bmpPrevcomp,
                       wxT("Previous component"));
-    tool_bar->AddTool(OPJFRAME_VIEWALLCOMPS, bmpAllcomps, wxT("All components"));
-    tool_bar->AddTool(OPJFRAME_VIEWNEXTCOMP, bmpNextcomp, wxT("Next component"));
+    tool_bar->AddTool(CIFRAME_VIEWALLCOMPS, bmpAllcomps, wxT("All components"));
+    tool_bar->AddTool(CIFRAME_VIEWNEXTCOMP, bmpNextcomp, wxT("Next component"));
     tool_bar->Realize();
 
     // associate the toolbar with the frame
@@ -744,7 +744,7 @@ OPJFrame::OPJFrame(wxWindow *parent, const wxWindowID id, const wxString& title,
     }
 
     // the logging window
-    loggingWindow = new wxSashLayoutWindow(this, OPJFRAME_LOGWIN,
+    loggingWindow = new wxSashLayoutWindow(this, CIFRAME_LOGWIN,
                                            wxDefaultPosition, wxSize(400, wxGetApp().m_peekerheight),
                                            wxNO_BORDER | wxSW_3D | wxCLIP_CHILDREN
                                           );
@@ -791,7 +791,7 @@ OPJFrame::OPJFrame(wxWindow *parent, const wxWindowID id, const wxString& title,
     m_bookCtrlbottom->AddPage(m_textCtrlbrowse, wxT("Peek"), false);
 
     // the browser window
-    markerTreeWindow = new wxSashLayoutWindow(this, OPJFRAME_BROWSEWIN,
+    markerTreeWindow = new wxSashLayoutWindow(this, CIFRAME_BROWSEWIN,
             wxDefaultPosition, wxSize(wxGetApp().m_browserwidth, 30),
             wxNO_BORDER | wxSW_3D | wxCLIP_CHILDREN
                                              );
@@ -825,12 +825,12 @@ OPJFrame::OPJFrame(wxWindow *parent, const wxWindowID id, const wxString& title,
 #endif
 
     // associate drop targets with the controls
-    SetDropTarget(new OPJDnDFile(this));
+    SetDropTarget(new CIDnDFile(this));
 
 }
 
 // this is the frame destructor
-OPJFrame::~OPJFrame(void)
+CIFrame::~CIFrame(void)
 {
     // save size settings
     GetSize(&(wxGetApp().m_framewidth), &(wxGetApp().m_frameheight));
@@ -852,7 +852,7 @@ OPJFrame::~OPJFrame(void)
     loggingWindow = NULL;
 }
 
-void OPJFrame::OnNotebook(wxNotebookEvent& event)
+void CIFrame::OnNotebook(wxNotebookEvent& event)
 {
     int sel = event.GetSelection();
     long childnum;
@@ -868,16 +868,16 @@ void OPJFrame::OnNotebook(wxNotebookEvent& event)
 }
 
 
-void OPJFrame::Resize(int number)
+void CIFrame::Resize(int number)
 {
     wxSize size = GetClientSize();
 }
 
-void OPJFrame::OnSetsEnco(wxCommandEvent& event)
+void CIFrame::OnSetsEnco(wxCommandEvent& event)
 {
     int n;
 
-    OPJEncoderDialog dialog(this, event.GetId());
+    CIEncoderDialog dialog(this, event.GetId());
 
     if (dialog.ShowModal() == wxID_OK) {
 
@@ -924,9 +924,9 @@ void OPJFrame::OnSetsEnco(wxCommandEvent& event)
     };
 }
 
-void OPJFrame::OnSetsDeco(wxCommandEvent& event)
+void CIFrame::OnSetsDeco(wxCommandEvent& event)
 {
-    OPJDecoderDialog dialog(this, event.GetId());
+    CIDecoderDialog dialog(this, event.GetId());
 
     if (dialog.ShowModal() == wxID_OK) {
 
@@ -947,15 +947,15 @@ void OPJFrame::OnSetsDeco(wxCommandEvent& event)
     };
 }
 
-void OPJFrame::OnQuit(wxCommandEvent& WXUNUSED(event))
+void CIFrame::OnQuit(wxCommandEvent& WXUNUSED(event))
 {
     Close(true);
 }
 
-void OPJFrame::OnClose(wxCommandEvent& WXUNUSED(event))
+void CIFrame::OnClose(wxCommandEvent& WXUNUSED(event))
 {
     // current frame
-    OPJChildFrame *currframe = (OPJChildFrame *) GetActiveChild();
+    CIChildFrame *currframe = (CIChildFrame *) GetActiveChild();
 
     if (!currframe) {
         return;
@@ -965,9 +965,9 @@ void OPJFrame::OnClose(wxCommandEvent& WXUNUSED(event))
     currframe->OnClose(e);
 }
 
-void OPJFrame::OnFit(wxCommandEvent& event)
+void CIFrame::OnFit(wxCommandEvent& event)
 {
-    OPJChildFrame *currchild;
+    CIChildFrame *currchild;
     wxString eventstring = event.GetString();
 
     //wxLogMessage(wxT("OnFit:%d:%s"), event.GetInt(), eventstring);
@@ -976,7 +976,7 @@ void OPJFrame::OnFit(wxCommandEvent& event)
     if (event.GetInt() >= 1) {
         currchild = m_childhash[event.GetInt()];
     } else {
-        currchild = (OPJChildFrame *) GetActiveChild();
+        currchild = (CIChildFrame *) GetActiveChild();
     }
 
     // problems
@@ -985,23 +985,23 @@ void OPJFrame::OnFit(wxCommandEvent& event)
     }
 
     // current canvas
-    OPJCanvas *currcanvas = currchild->m_canvas;
+    CICanvas *currcanvas = currchild->m_canvas;
 
     // find a fit-to-width zoom
     /*int zooml, wzooml, hzooml;
     wxSize clientsize = currcanvas->GetClientSize();
-    wzooml = (int) ceil(100.0 * (double) (clientsize.GetWidth() - 2 * OPJ_CANVAS_BORDER) / (double) (currcanvas->m_image100.GetWidth()));
-    hzooml = (int) ceil(100.0 * (double) (clientsize.GetHeight() - 2 * OPJ_CANVAS_BORDER) / (double) (currcanvas->m_image100.GetHeight()));
+    wzooml = (int) ceil(100.0 * (double) (clientsize.GetWidth() - 2 * CI_CANVAS_BORDER) / (double) (currcanvas->m_image100.GetWidth()));
+    hzooml = (int) ceil(100.0 * (double) (clientsize.GetHeight() - 2 * CI_CANVAS_BORDER) / (double) (currcanvas->m_image100.GetHeight()));
     zooml = wxMin(100, wxMin(wzooml, hzooml));*/
 
     // fit to width
     Rescale(-1, currchild);
 }
 
-void OPJFrame::OnZoom(wxCommandEvent& WXUNUSED(event))
+void CIFrame::OnZoom(wxCommandEvent& WXUNUSED(event))
 {
     // current frame
-    OPJChildFrame *currframe = (OPJChildFrame *) GetActiveChild();
+    CIChildFrame *currframe = (CIChildFrame *) GetActiveChild();
 
     if (!currframe) {
         return;
@@ -1020,7 +1020,7 @@ void OPJFrame::OnZoom(wxCommandEvent& WXUNUSED(event))
     }
 }
 
-void OPJFrame::Rescale(int zooml, OPJChildFrame *currframe)
+void CIFrame::Rescale(int zooml, CIChildFrame *currframe)
 {
     wxImage new_image = currframe->m_canvas->m_image100.ConvertToImage();
 
@@ -1037,9 +1037,9 @@ void OPJFrame::Rescale(int zooml, OPJChildFrame *currframe)
             //wxSize clientsize = currframe->m_canvas->GetClientSize();
             wxSize clientsize = currframe->m_frame->GetActiveChild()->GetClientSize();
             wzooml = (int) floor(100.0 * (double) clientsize.GetWidth() / (double)(
-                                     2 * OPJ_CANVAS_BORDER + currframe->m_canvas->m_image100.GetWidth()));
+                                     2 * CI_CANVAS_BORDER + currframe->m_canvas->m_image100.GetWidth()));
             hzooml = (int) floor(100.0 * (double) clientsize.GetHeight() / (double)(
-                                     2 * OPJ_CANVAS_BORDER + currframe->m_canvas->m_image100.GetHeight()));
+                                     2 * CI_CANVAS_BORDER + currframe->m_canvas->m_image100.GetHeight()));
             zooml = wxMin(100, wxMin(wzooml, hzooml));
         }
     }
@@ -1064,12 +1064,12 @@ void OPJFrame::Rescale(int zooml, OPJChildFrame *currframe)
 }
 
 
-void OPJFrame::OnReload(wxCommandEvent& event)
+void CIFrame::OnReload(wxCommandEvent& event)
 {
-    OPJChildFrame *currframe = (OPJChildFrame *) GetActiveChild();
+    CIChildFrame *currframe = (CIChildFrame *) GetActiveChild();
 
     if (currframe) {
-        OPJDecoThread *dthread = currframe->m_canvas->CreateDecoThread();
+        CIDecoThread *dthread = currframe->m_canvas->CreateDecoThread();
 
         if (dthread->Run() != wxTHREAD_NO_ERROR) {
             wxLogMessage(wxT("Can't start deco thread!"));
@@ -1084,7 +1084,7 @@ void OPJFrame::OnReload(wxCommandEvent& event)
     }
 }
 
-void OPJFrame::OnPrevFrame(wxCommandEvent& event)
+void CIFrame::OnPrevFrame(wxCommandEvent& event)
 {
     if (--wxGetApp().m_framenum < 0) {
         wxGetApp().m_framenum = 0;
@@ -1094,7 +1094,7 @@ void OPJFrame::OnPrevFrame(wxCommandEvent& event)
     OnReload(e);
 }
 
-void OPJFrame::OnHomeFrame(wxCommandEvent& event)
+void CIFrame::OnHomeFrame(wxCommandEvent& event)
 {
     wxGetApp().m_framenum = 0;
 
@@ -1102,7 +1102,7 @@ void OPJFrame::OnHomeFrame(wxCommandEvent& event)
     OnReload(e);
 }
 
-void OPJFrame::OnNextFrame(wxCommandEvent& event)
+void CIFrame::OnNextFrame(wxCommandEvent& event)
 {
     ++wxGetApp().m_framenum;
 
@@ -1110,7 +1110,7 @@ void OPJFrame::OnNextFrame(wxCommandEvent& event)
     OnReload(e);
 }
 
-void OPJFrame::OnLessLayers(wxCommandEvent& event)
+void CIFrame::OnLessLayers(wxCommandEvent& event)
 {
     if (--wxGetApp().m_qualitylayers < 1) {
         wxGetApp().m_qualitylayers = 1;
@@ -1120,7 +1120,7 @@ void OPJFrame::OnLessLayers(wxCommandEvent& event)
     OnReload(e);
 }
 
-void OPJFrame::OnAllLayers(wxCommandEvent& event)
+void CIFrame::OnAllLayers(wxCommandEvent& event)
 {
     wxGetApp().m_qualitylayers = 0;
 
@@ -1128,7 +1128,7 @@ void OPJFrame::OnAllLayers(wxCommandEvent& event)
     OnReload(e);
 }
 
-void OPJFrame::OnMoreLayers(wxCommandEvent& event)
+void CIFrame::OnMoreLayers(wxCommandEvent& event)
 {
     ++wxGetApp().m_qualitylayers;
 
@@ -1136,7 +1136,7 @@ void OPJFrame::OnMoreLayers(wxCommandEvent& event)
     OnReload(e);
 }
 
-void OPJFrame::OnLessRes(wxCommandEvent& event)
+void CIFrame::OnLessRes(wxCommandEvent& event)
 {
     ++wxGetApp().m_reducefactor;
 
@@ -1144,7 +1144,7 @@ void OPJFrame::OnLessRes(wxCommandEvent& event)
     OnReload(e);
 }
 
-void OPJFrame::OnFullRes(wxCommandEvent& event)
+void CIFrame::OnFullRes(wxCommandEvent& event)
 {
     wxGetApp().m_reducefactor = 0;
 
@@ -1152,7 +1152,7 @@ void OPJFrame::OnFullRes(wxCommandEvent& event)
     OnReload(e);
 }
 
-void OPJFrame::OnMoreRes(wxCommandEvent& event)
+void CIFrame::OnMoreRes(wxCommandEvent& event)
 {
     if (--wxGetApp().m_reducefactor < 0) {
         wxGetApp().m_reducefactor = 0;
@@ -1162,7 +1162,7 @@ void OPJFrame::OnMoreRes(wxCommandEvent& event)
     OnReload(e);
 }
 
-void OPJFrame::OnPrevComp(wxCommandEvent& event)
+void CIFrame::OnPrevComp(wxCommandEvent& event)
 {
     if (--wxGetApp().m_components < 1) {
         wxGetApp().m_components = 1;
@@ -1172,7 +1172,7 @@ void OPJFrame::OnPrevComp(wxCommandEvent& event)
     OnReload(e);
 }
 
-void OPJFrame::OnAllComps(wxCommandEvent& event)
+void CIFrame::OnAllComps(wxCommandEvent& event)
 {
     wxGetApp().m_components = 0;
 
@@ -1180,7 +1180,7 @@ void OPJFrame::OnAllComps(wxCommandEvent& event)
     OnReload(e);
 }
 
-void OPJFrame::OnNextComp(wxCommandEvent& event)
+void CIFrame::OnNextComp(wxCommandEvent& event)
 {
     ++wxGetApp().m_components;
 
@@ -1188,7 +1188,7 @@ void OPJFrame::OnNextComp(wxCommandEvent& event)
     OnReload(e);
 }
 
-void OPJFrame::OnToggleBrowser(wxCommandEvent& WXUNUSED(event))
+void CIFrame::OnToggleBrowser(wxCommandEvent& WXUNUSED(event))
 {
     if (markerTreeWindow->IsShown()) {
         markerTreeWindow->Show(false);
@@ -1205,7 +1205,7 @@ void OPJFrame::OnToggleBrowser(wxCommandEvent& WXUNUSED(event))
     GetClientWindow()->Refresh();
 }
 
-void OPJFrame::OnTogglePeeker(wxCommandEvent& WXUNUSED(event))
+void CIFrame::OnTogglePeeker(wxCommandEvent& WXUNUSED(event))
 {
     if (loggingWindow->IsShown()) {
         loggingWindow->Show(false);
@@ -1222,7 +1222,7 @@ void OPJFrame::OnTogglePeeker(wxCommandEvent& WXUNUSED(event))
     GetClientWindow()->Refresh();
 }
 
-void OPJFrame::OnToggleToolbar(wxCommandEvent& WXUNUSED(event))
+void CIFrame::OnToggleToolbar(wxCommandEvent& WXUNUSED(event))
 {
     if (tool_bar->IsShown()) {
         tool_bar->Show(false);
@@ -1239,7 +1239,7 @@ void OPJFrame::OnToggleToolbar(wxCommandEvent& WXUNUSED(event))
     GetClientWindow()->Refresh();
 }
 
-void OPJFrame::OnSashDrag(wxSashEvent& event)
+void CIFrame::OnSashDrag(wxSashEvent& event)
 {
     int wid, hei;
 
@@ -1248,11 +1248,11 @@ void OPJFrame::OnSashDrag(wxSashEvent& event)
     }
 
     switch (event.GetId()) {
-    case OPJFRAME_BROWSEWIN: {
+    case CIFRAME_BROWSEWIN: {
         markerTreeWindow->SetDefaultSize(wxSize(event.GetDragRect().width, 1000));
         break;
     }
-    case OPJFRAME_LOGWIN: {
+    case CIFRAME_LOGWIN: {
         loggingWindow->SetDefaultSize(wxSize(1000, event.GetDragRect().height));
         break;
     }
@@ -1273,7 +1273,7 @@ void OPJFrame::OnSashDrag(wxSashEvent& event)
 
 }
 
-void OPJFrame::OnThreadLogmsg(wxCommandEvent& event)
+void CIFrame::OnThreadLogmsg(wxCommandEvent& event)
 {
 #if 1
     wxLogMessage(wxT("Frame got message from worker thread: %d"), event.GetInt());
@@ -1300,7 +1300,7 @@ void OPJFrame::OnThreadLogmsg(wxCommandEvent& event)
 
 
 // physically save the file
-void OPJFrame::SaveFile(wxArrayString paths, wxArrayString filenames)
+void CIFrame::SaveFile(wxArrayString paths, wxArrayString filenames)
 {
     size_t count = paths.GetCount();
     wxString msg, s;
@@ -1325,9 +1325,9 @@ void OPJFrame::SaveFile(wxArrayString paths, wxArrayString filenames)
         return;
     }
 
-    ((OPJChildFrame *) GetActiveChild())->m_canvas->m_savename = paths[0];
+    ((CIChildFrame *) GetActiveChild())->m_canvas->m_savename = paths[0];
 
-    OPJEncoThread *ethread = ((OPJChildFrame *)
+    CIEncoThread *ethread = ((CIChildFrame *)
                               GetActiveChild())->m_canvas->CreateEncoThread();
 
     if (ethread->Run() != wxTHREAD_NO_ERROR) {
@@ -1340,7 +1340,7 @@ void OPJFrame::SaveFile(wxArrayString paths, wxArrayString filenames)
 }
 
 // physically open the files
-void OPJFrame::OpenFiles(wxArrayString paths, wxArrayString filenames)
+void CIFrame::OpenFiles(wxArrayString paths, wxArrayString filenames)
 {
 
     size_t count = paths.GetCount();
@@ -1356,7 +1356,7 @@ void OPJFrame::OpenFiles(wxArrayString paths, wxArrayString filenames)
         dialog2.ShowModal();*/
 
         // Make another frame, containing a canvas
-        OPJChildFrame *subframe = new OPJChildFrame(this,
+        CIChildFrame *subframe = new CIChildFrame(this,
                 paths[n],
                 winNumber,
                 wxT("Canvas Frame"),
@@ -1366,7 +1366,7 @@ void OPJFrame::OpenFiles(wxArrayString paths, wxArrayString filenames)
         m_childhash[winNumber] = subframe;
 
         // create own marker tree
-        m_treehash[winNumber] = new OPJMarkerTree(m_bookCtrl, subframe, paths[n],
+        m_treehash[winNumber] = new CIMarkerTree(m_bookCtrl, subframe, paths[n],
                 wxT("Parsing..."), TreeTest_Ctrl,
                 wxDefaultPosition, wxDefaultSize,
                 wxTR_DEFAULT_STYLE | wxSUNKEN_BORDER
@@ -1386,7 +1386,7 @@ void OPJFrame::OpenFiles(wxArrayString paths, wxArrayString filenames)
     }
 }
 
-void OPJFrame::OnFileOpen(wxCommandEvent& WXUNUSED(event))
+void CIFrame::OnFileOpen(wxCommandEvent& WXUNUSED(event))
 {
     wxString wildcards =
 #ifdef __WXMOTIF__
@@ -1401,7 +1401,7 @@ void OPJFrame::OnFileOpen(wxCommandEvent& WXUNUSED(event))
 #if wxUSE_LIBJPEG
         wxT("|JPEG files (*.jpg)|*.jpg")
 #endif
-#if OPJ_MANYFORMATS
+#if CI_MANYFORMATS
         wxT("|BMP files (*.bmp)|*.bmp")
         wxT("|PNG files (*.png)|*.png")
         wxT("|GIF files (*.gif)|*.gif")
@@ -1425,7 +1425,7 @@ void OPJFrame::OnFileOpen(wxCommandEvent& WXUNUSED(event))
 
 }
 
-void OPJFrame::OnFileSaveAs(wxCommandEvent& WXUNUSED(event))
+void CIFrame::OnFileSaveAs(wxCommandEvent& WXUNUSED(event))
 {
     wxString wildcards =
 #ifdef wxUSE_LIBOPENJPEG
@@ -1455,7 +1455,7 @@ void OPJFrame::OnFileSaveAs(wxCommandEvent& WXUNUSED(event))
 
 }
 
-void OPJFrame::OnMemoryOpen(wxCommandEvent& WXUNUSED(event))
+void CIFrame::OnMemoryOpen(wxCommandEvent& WXUNUSED(event))
 {
     // do nothing
     return;
@@ -1473,26 +1473,26 @@ void OPJFrame::OnMemoryOpen(wxCommandEvent& WXUNUSED(event))
 
 }
 
-BEGIN_EVENT_TABLE(OPJCanvas, wxScrolledWindow)
-    EVT_MOUSE_EVENTS(OPJCanvas::OnEvent)
-    EVT_MENU(OPJCANVAS_THREADSIGNAL, OPJCanvas::OnThreadSignal)
+BEGIN_EVENT_TABLE(CICanvas, wxScrolledWindow)
+    EVT_MOUSE_EVENTS(CICanvas::OnEvent)
+    EVT_MENU(CICANVAS_THREADSIGNAL, CICanvas::OnThreadSignal)
 END_EVENT_TABLE()
 
 // Define a constructor for my canvas
-OPJCanvas::OPJCanvas(wxFileName fname, wxWindow *parent, const wxPoint& pos,
+CICanvas::CICanvas(wxFileName fname, wxWindow *parent, const wxPoint& pos,
                      const wxSize& size)
     : wxScrolledWindow(parent, wxID_ANY, pos, size,
                        wxSUNKEN_BORDER | wxNO_FULL_REPAINT_ON_RESIZE)
 {
-    SetBackgroundColour(OPJ_CANVAS_COLOUR);
+    SetBackgroundColour(CI_CANVAS_COLOUR);
 
     m_fname = fname;
-    m_childframe = (OPJChildFrame *) parent;
+    m_childframe = (CIChildFrame *) parent;
     // 100% zoom
     m_zooml = 100;
 
 
-    OPJDecoThread *dthread = CreateDecoThread();
+    CIDecoThread *dthread = CreateDecoThread();
 
     if (dthread->Run() != wxTHREAD_NO_ERROR) {
         wxLogMessage(wxT("Can't start deco thread!"));
@@ -1505,9 +1505,9 @@ OPJCanvas::OPJCanvas(wxFileName fname, wxWindow *parent, const wxPoint& pos,
 
 }
 
-OPJDecoThread *OPJCanvas::CreateDecoThread(void)
+CIDecoThread *CICanvas::CreateDecoThread(void)
 {
-    OPJDecoThread *dthread = new OPJDecoThread(this);
+    CIDecoThread *dthread = new CIDecoThread(this);
 
     if (dthread->Create() != wxTHREAD_NO_ERROR) {
         wxLogError(wxT("Can't create deco thread!"));
@@ -1519,9 +1519,9 @@ OPJDecoThread *OPJCanvas::CreateDecoThread(void)
     return dthread;
 }
 
-OPJEncoThread *OPJCanvas::CreateEncoThread(void)
+CIEncoThread *CICanvas::CreateEncoThread(void)
 {
-    OPJEncoThread *ethread = new OPJEncoThread(this);
+    CIEncoThread *ethread = new CIEncoThread(this);
 
     if (ethread->Create() != wxTHREAD_NO_ERROR) {
         wxLogError(wxT("Can't create enco thread!"));
@@ -1535,16 +1535,16 @@ OPJEncoThread *OPJCanvas::CreateEncoThread(void)
 
 #define activeoverlay 0
 // Define the repainting behaviour
-void OPJCanvas::OnDraw(wxDC& dc)
+void CICanvas::OnDraw(wxDC& dc)
 {
     if (m_image.Ok()) {
-        dc.DrawBitmap(m_image, OPJ_CANVAS_BORDER, OPJ_CANVAS_BORDER);
+        dc.DrawBitmap(m_image, CI_CANVAS_BORDER, CI_CANVAS_BORDER);
 
         if (activeoverlay) {
             dc.SetPen(*wxRED_PEN);
             dc.SetBrush(*wxTRANSPARENT_BRUSH);
             //int tw, th;
-            dc.DrawRectangle(OPJ_CANVAS_BORDER, OPJ_CANVAS_BORDER,
+            dc.DrawRectangle(CI_CANVAS_BORDER, CI_CANVAS_BORDER,
                              (unsigned long int)(0.5 + (double) m_zooml * (double) m_childframe->m_twidth /
                                                  100.0),
                              (unsigned long int)(0.5 + (double) m_zooml * (double) m_childframe->m_theight /
@@ -1566,7 +1566,7 @@ void OPJCanvas::OnDraw(wxDC& dc)
 
 // This implements a tiny doodling program! Drag the mouse using
 // the left button.
-void OPJCanvas::OnEvent(wxMouseEvent& event)
+void CICanvas::OnEvent(wxMouseEvent& event)
 {
 #if USE_PENCIL_ON_CANVAS
     wxClientDC dc(this);
@@ -1583,13 +1583,13 @@ void OPJCanvas::OnEvent(wxMouseEvent& event)
 #endif
 }
 
-void OPJFrame::OnSize(wxSizeEvent& WXUNUSED(event))
+void CIFrame::OnSize(wxSizeEvent& WXUNUSED(event))
 {
     wxLayoutAlgorithm layout;
     layout.LayoutMDIFrame(this);
 }
 
-void OPJCanvas::OnThreadSignal(wxCommandEvent& event)
+void CICanvas::OnThreadSignal(wxCommandEvent& event)
 {
 #if 1
     wxLogMessage(wxT("Canvas got signal from deco thread: %d"), event.GetInt());
@@ -1615,23 +1615,23 @@ void OPJCanvas::OnThreadSignal(wxCommandEvent& event)
 }
 
 
-// Note that OPJFRAME_FILEOPEN and OPJFRAME_HELPABOUT commands get passed
+// Note that CIFRAME_FILEOPEN and CIFRAME_HELPABOUT commands get passed
 // to the parent window for processing, so no need to
 // duplicate event handlers here.
 
-BEGIN_EVENT_TABLE(OPJChildFrame, wxMDIChildFrame)
-    /*EVT_MENU(SASHTEST_CHILD_QUIT, OPJChildFrame::OnQuit)*/
-    EVT_CLOSE(OPJChildFrame::OnClose)
-    EVT_SET_FOCUS(OPJChildFrame::OnGotFocus)
-    EVT_KILL_FOCUS(OPJChildFrame::OnLostFocus)
+BEGIN_EVENT_TABLE(CIChildFrame, wxMDIChildFrame)
+    /*EVT_MENU(SASHTEST_CHILD_QUIT, CIChildFrame::OnQuit)*/
+    EVT_CLOSE(CIChildFrame::OnClose)
+    EVT_SET_FOCUS(CIChildFrame::OnGotFocus)
+    EVT_KILL_FOCUS(CIChildFrame::OnLostFocus)
 END_EVENT_TABLE()
 
-OPJChildFrame::OPJChildFrame(OPJFrame *parent, wxFileName fname, int winnumber,
+CIChildFrame::CIChildFrame(CIFrame *parent, wxFileName fname, int winnumber,
                              const wxString& title, const wxPoint& pos, const wxSize& size,
                              const long style):
     wxMDIChildFrame(parent, wxID_ANY, title, pos, size, style)
 {
-    m_frame = (OPJFrame  *) parent;
+    m_frame = (CIFrame  *) parent;
     m_canvas = NULL;
     //my_children.Append(this);
     m_fname = fname;
@@ -1640,7 +1640,7 @@ OPJChildFrame::OPJChildFrame(OPJFrame *parent, wxFileName fname, int winnumber,
 
     // Give it an icon (this is ignored in MDI mode: uses resources)
 #ifdef __WXMSW__
-    SetIcon(wxIcon(wxT("OPJChild16")));
+    SetIcon(wxIcon(wxT("CIChild16")));
 #endif
 
     // Give it a status line
@@ -1649,7 +1649,7 @@ OPJChildFrame::OPJChildFrame(OPJFrame *parent, wxFileName fname, int winnumber,
     int width, height;
     GetClientSize(&width, &height);
 
-    OPJCanvas *canvas = new OPJCanvas(fname, this, wxPoint(0, 0), wxSize(width,
+    CICanvas *canvas = new CICanvas(fname, this, wxPoint(0, 0), wxSize(width,
                                       height));
 #if USE_PENCIL_ON_CANVAS
     canvas->SetCursor(wxCursor(wxCURSOR_PENCIL));
@@ -1666,13 +1666,13 @@ OPJChildFrame::OPJChildFrame(OPJFrame *parent, wxFileName fname, int winnumber,
 
 }
 
-OPJChildFrame::~OPJChildFrame(void)
+CIChildFrame::~CIChildFrame(void)
 {
     //my_children.DeleteObject(this);
 }
 
 
-void OPJChildFrame::OnClose(wxCloseEvent& event)
+void CIChildFrame::OnClose(wxCloseEvent& event)
 {
     for (unsigned int p = 0; p < m_frame->m_bookCtrl->GetPageCount(); p++) {
         if (m_frame->m_bookCtrl->GetPageText(p) == wxString::Format(wxT("%u"),
@@ -1686,13 +1686,13 @@ void OPJChildFrame::OnClose(wxCloseEvent& event)
     wxLogMessage(wxT("Closed: %d"), m_winnumber);
 }
 
-void OPJChildFrame::OnActivate(wxActivateEvent& event)
+void CIChildFrame::OnActivate(wxActivateEvent& event)
 {
     /*if (event.GetActive() && m_canvas)
       m_canvas->SetFocus();*/
 }
 
-void OPJChildFrame::OnGotFocus(wxFocusEvent& event)
+void CIChildFrame::OnGotFocus(wxFocusEvent& event)
 {
     // we need to check if the notebook is being destroyed or not
     if (!m_frame->m_bookCtrl) {
@@ -1712,7 +1712,7 @@ void OPJChildFrame::OnGotFocus(wxFocusEvent& event)
     //wxLogMessage(wxT("Got focus: %d (%x)"), m_winnumber, event.GetWindow());
 }
 
-void OPJChildFrame::OnLostFocus(wxFocusEvent& event)
+void CIChildFrame::OnLostFocus(wxFocusEvent& event)
 {
     //wxLogMessage(wxT("Lost focus: %d (%x)"), m_winnumber, event.GetWindow());
 }
@@ -1722,7 +1722,7 @@ void OPJChildFrame::OnLostFocus(wxFocusEvent& event)
 // drag and drop
 ////////////////////////////////
 
-bool OPJDnDFile::OnDropFiles(wxCoord, wxCoord, const wxArrayString& filenames)
+bool CIDnDFile::OnDropFiles(wxCoord, wxCoord, const wxArrayString& filenames)
 {
     /*size_t nFiles = filenames.GetCount();
     wxString str;

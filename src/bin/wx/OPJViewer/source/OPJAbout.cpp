@@ -32,20 +32,20 @@
 #include "mxflib/mxflib.h"
 #endif // USE_MXF
 
-#include "OPJViewer.h"
+#include "CIViewer.h"
 
 // about window for the frame
-void OPJFrame::OnAbout(wxCommandEvent& WXUNUSED(event))
+void CIFrame::OnAbout(wxCommandEvent& WXUNUSED(event))
 {
-#ifdef OPJ_HTMLABOUT
+#ifdef CI_HTMLABOUT
 #include "about_htm.h"
-#include "opj_logo.xpm"
+#include "ci_logo.xpm"
 
     wxBoxSizer *topsizer;
     wxHtmlWindow *html;
     wxDialog dlg(this, wxID_ANY, wxString(_("About")));
 
-    wxMemoryFSHandler::AddFile(wxT("opj_logo.xpm"), wxBitmap(opj_logo), wxBITMAP_TYPE_XPM);
+    wxMemoryFSHandler::AddFile(wxT("ci_logo.xpm"), wxBitmap(ci_logo), wxBITMAP_TYPE_XPM);
 
     topsizer = new wxBoxSizer(wxVERTICAL);
 
@@ -73,16 +73,16 @@ void OPJFrame::OnAbout(wxCommandEvent& WXUNUSED(event))
 
 #else
 
-	wxMessageBox(wxString::Format(OPJ_APPLICATION_TITLEBAR
+	wxMessageBox(wxString::Format(CI_APPLICATION_TITLEBAR
 								  wxT("\n\n")
 								  wxT("Built with %s and OpenJPEG ")
 								  wxT(OPENJPEG_VERSION)
 								  wxT("\non ") wxT(__DATE__) wxT(", ") wxT(__TIME__)
 								  wxT("\nRunning under %s\n\n")
-								  OPJ_APPLICATION_COPYRIGHT,
+								  CI_APPLICATION_COPYRIGHT,
 								  wxVERSION_STRING,
 								  wxGetOsDescription().c_str()),
-				 wxT("About ") OPJ_APPLICATION_NAME,
+				 wxT("About ") CI_APPLICATION_NAME,
 				 wxOK | wxICON_INFORMATION,
 				 this
 				 );

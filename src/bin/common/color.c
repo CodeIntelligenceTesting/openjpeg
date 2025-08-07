@@ -41,20 +41,20 @@
 #include <math.h>
 #include <assert.h>
 
-#include "opj_apps_config.h"
-#include "openjpeg.h"
+#include "ci_apps_config.h"
+#include "openci.h"
 #include "color.h"
 
-#ifdef OPJ_HAVE_LIBLCMS2
+#ifdef CI_HAVE_LIBLCMS2
 #include <lcms2.h>
 #endif
-#ifdef OPJ_HAVE_LIBLCMS1
+#ifdef CI_HAVE_LIBLCMS1
 #include <lcms.h>
 #endif
 
-#ifdef OPJ_USE_LEGACY
-#define OPJ_CLRSPC_GRAY CLRSPC_GRAY
-#define OPJ_CLRSPC_SRGB CLRSPC_SRGB
+#ifdef CI_USE_LEGACY
+#define CI_CLRSPC_GRAY CLRSPC_GRAY
+#define CI_CLRSPC_SRGB CLRSPC_SRGB
 #endif
 
 /*--------------------------------------------------------
@@ -103,7 +103,7 @@ static void sycc_to_rgb(int offset, int upb, int y, int cb, int cr,
     *out_b = b;
 }
 
-static void sycc444_to_rgb(opj_image_t *img)
+static void sycc444_to_rgb(ci_image_t *img)
 {
     int *d0, *d1, *d2, *r, *g, *b;
     const int *y, *cb, *cr;
@@ -122,9 +122,9 @@ static void sycc444_to_rgb(opj_image_t *img)
     cb = img->comps[1].data;
     cr = img->comps[2].data;
 
-    d0 = r = (int*)opj_image_data_alloc(sizeof(int) * max);
-    d1 = g = (int*)opj_image_data_alloc(sizeof(int) * max);
-    d2 = b = (int*)opj_image_data_alloc(sizeof(int) * max);
+    d0 = r = (int*)ci_image_data_alloc(sizeof(int) * max);
+    d1 = g = (int*)ci_image_data_alloc(sizeof(int) * max);
+    d2 = b = (int*)ci_image_data_alloc(sizeof(int) * max);
 
     if (r == NULL || g == NULL || b == NULL) {
         goto fails;
@@ -139,22 +139,22 @@ static void sycc444_to_rgb(opj_image_t *img)
         ++g;
         ++b;
     }
-    opj_image_data_free(img->comps[0].data);
+    ci_image_data_free(img->comps[0].data);
     img->comps[0].data = d0;
-    opj_image_data_free(img->comps[1].data);
+    ci_image_data_free(img->comps[1].data);
     img->comps[1].data = d1;
-    opj_image_data_free(img->comps[2].data);
+    ci_image_data_free(img->comps[2].data);
     img->comps[2].data = d2;
-    img->color_space = OPJ_CLRSPC_SRGB;
+    img->color_space = CI_CLRSPC_SRGB;
     return;
 
 fails:
-    opj_image_data_free(r);
-    opj_image_data_free(g);
-    opj_image_data_free(b);
+    ci_image_data_free(r);
+    ci_image_data_free(g);
+    ci_image_data_free(b);
 }/* sycc444_to_rgb() */
 
-static void sycc422_to_rgb(opj_image_t *img)
+static void sycc422_to_rgb(ci_image_t *img)
 {
     int *d0, *d1, *d2, *r, *g, *b;
     const int *y, *cb, *cr;
@@ -175,9 +175,9 @@ static void sycc422_to_rgb(opj_image_t *img)
     cb = img->comps[1].data;
     cr = img->comps[2].data;
 
-    d0 = r = (int*)opj_image_data_alloc(sizeof(int) * max);
-    d1 = g = (int*)opj_image_data_alloc(sizeof(int) * max);
-    d2 = b = (int*)opj_image_data_alloc(sizeof(int) * max);
+    d0 = r = (int*)ci_image_data_alloc(sizeof(int) * max);
+    d1 = g = (int*)ci_image_data_alloc(sizeof(int) * max);
+    d2 = b = (int*)ci_image_data_alloc(sizeof(int) * max);
 
     if (r == NULL || g == NULL || b == NULL) {
         goto fails;
@@ -229,27 +229,27 @@ static void sycc422_to_rgb(opj_image_t *img)
         }
     }
 
-    opj_image_data_free(img->comps[0].data);
+    ci_image_data_free(img->comps[0].data);
     img->comps[0].data = d0;
-    opj_image_data_free(img->comps[1].data);
+    ci_image_data_free(img->comps[1].data);
     img->comps[1].data = d1;
-    opj_image_data_free(img->comps[2].data);
+    ci_image_data_free(img->comps[2].data);
     img->comps[2].data = d2;
 
     img->comps[1].w = img->comps[2].w = img->comps[0].w;
     img->comps[1].h = img->comps[2].h = img->comps[0].h;
     img->comps[1].dx = img->comps[2].dx = img->comps[0].dx;
     img->comps[1].dy = img->comps[2].dy = img->comps[0].dy;
-    img->color_space = OPJ_CLRSPC_SRGB;
+    img->color_space = CI_CLRSPC_SRGB;
     return;
 
 fails:
-    opj_image_data_free(r);
-    opj_image_data_free(g);
-    opj_image_data_free(b);
+    ci_image_data_free(r);
+    ci_image_data_free(g);
+    ci_image_data_free(b);
 }/* sycc422_to_rgb() */
 
-static void sycc420_to_rgb(opj_image_t *img)
+static void sycc420_to_rgb(ci_image_t *img)
 {
     int *d0, *d1, *d2, *r, *g, *b, *nr, *ng, *nb;
     const int *y, *cb, *cr, *ny;
@@ -270,9 +270,9 @@ static void sycc420_to_rgb(opj_image_t *img)
     cb = img->comps[1].data;
     cr = img->comps[2].data;
 
-    d0 = r = (int*)opj_image_data_alloc(sizeof(int) * max);
-    d1 = g = (int*)opj_image_data_alloc(sizeof(int) * max);
-    d2 = b = (int*)opj_image_data_alloc(sizeof(int) * max);
+    d0 = r = (int*)ci_image_data_alloc(sizeof(int) * max);
+    d1 = g = (int*)ci_image_data_alloc(sizeof(int) * max);
+    d2 = b = (int*)ci_image_data_alloc(sizeof(int) * max);
 
     if (r == NULL || g == NULL || b == NULL) {
         goto fails;
@@ -410,30 +410,30 @@ static void sycc420_to_rgb(opj_image_t *img)
         }
     }
 
-    opj_image_data_free(img->comps[0].data);
+    ci_image_data_free(img->comps[0].data);
     img->comps[0].data = d0;
-    opj_image_data_free(img->comps[1].data);
+    ci_image_data_free(img->comps[1].data);
     img->comps[1].data = d1;
-    opj_image_data_free(img->comps[2].data);
+    ci_image_data_free(img->comps[2].data);
     img->comps[2].data = d2;
 
     img->comps[1].w = img->comps[2].w = img->comps[0].w;
     img->comps[1].h = img->comps[2].h = img->comps[0].h;
     img->comps[1].dx = img->comps[2].dx = img->comps[0].dx;
     img->comps[1].dy = img->comps[2].dy = img->comps[0].dy;
-    img->color_space = OPJ_CLRSPC_SRGB;
+    img->color_space = CI_CLRSPC_SRGB;
     return;
 
 fails:
-    opj_image_data_free(r);
-    opj_image_data_free(g);
-    opj_image_data_free(b);
+    ci_image_data_free(r);
+    ci_image_data_free(g);
+    ci_image_data_free(b);
 }/* sycc420_to_rgb() */
 
-void color_sycc_to_rgb(opj_image_t *img)
+void color_sycc_to_rgb(ci_image_t *img)
 {
     if (img->numcomps < 3) {
-        img->color_space = OPJ_CLRSPC_GRAY;
+        img->color_space = CI_CLRSPC_GRAY;
         return;
     }
 
@@ -465,9 +465,9 @@ void color_sycc_to_rgb(opj_image_t *img)
     }
 }/* color_sycc_to_rgb() */
 
-#if defined(OPJ_HAVE_LIBLCMS2) || defined(OPJ_HAVE_LIBLCMS1)
+#if defined(CI_HAVE_LIBLCMS2) || defined(CI_HAVE_LIBLCMS1)
 
-#ifdef OPJ_HAVE_LIBLCMS1
+#ifdef CI_HAVE_LIBLCMS1
 /* Bob Friesenhahn proposed:*/
 #define cmsSigXYZData   icSigXYZData
 #define cmsSigLabData   icSigLabData
@@ -481,10 +481,10 @@ void color_sycc_to_rgb(opj_image_t *img)
 #define cmsColorSpaceSignature icColorSpaceSignature
 #define cmsGetHeaderRenderingIntent cmsTakeRenderingIntent
 
-#endif /* OPJ_HAVE_LIBLCMS1 */
+#endif /* CI_HAVE_LIBLCMS1 */
 
 /*#define DEBUG_PROFILE*/
-void color_apply_icc_profile(opj_image_t *image)
+void color_apply_icc_profile(ci_image_t *image)
 {
     cmsHPROFILE in_prof, out_prof;
     cmsHTRANSFORM transform;
@@ -493,7 +493,7 @@ void color_apply_icc_profile(opj_image_t *image)
     int *r, *g, *b;
     size_t nr_samples, i, max, max_w, max_h;
     int prec, ok = 0;
-    OPJ_COLOR_SPACE new_space;
+    CI_COLOR_SPACE new_space;
 
     in_prof = cmsOpenProfileFromMem(image->icc_profile_buf, image->icc_profile_len);
 #ifdef DEBUG_PROFILE
@@ -556,12 +556,12 @@ void color_apply_icc_profile(opj_image_t *image)
             out_type = TYPE_RGB_16;
         }
         out_prof = cmsCreate_sRGBProfile();
-        new_space = OPJ_CLRSPC_SRGB;
+        new_space = CI_CLRSPC_SRGB;
     } else if (out_space == cmsSigGrayData) { /* enumCS 17 */
         in_type = TYPE_GRAY_8;
         out_type = TYPE_RGB_8;
         out_prof = cmsCreate_sRGBProfile();
-        new_space = OPJ_CLRSPC_SRGB;
+        new_space = CI_CLRSPC_SRGB;
     } else if (out_space == cmsSigYCbCrData) { /* enumCS 18 */
         if (image->numcomps < 3) {
             cmsCloseProfile(in_prof);
@@ -570,7 +570,7 @@ void color_apply_icc_profile(opj_image_t *image)
         in_type = TYPE_YCbCr_16;
         out_type = TYPE_RGB_16;
         out_prof = cmsCreate_sRGBProfile();
-        new_space = OPJ_CLRSPC_SRGB;
+        new_space = CI_CLRSPC_SRGB;
     } else {
 #ifdef DEBUG_PROFILE
         fprintf(stderr, "%s:%d: color_apply_icc_profile\n\tICC Profile has unknown "
@@ -615,7 +615,7 @@ void color_apply_icc_profile(opj_image_t *image)
 
     transform = cmsCreateTransform(in_prof, in_type, out_prof, out_type, intent, 0);
 
-#ifdef OPJ_HAVE_LIBLCMS2
+#ifdef CI_HAVE_LIBLCMS2
     /* Possible for: LCMS_VERSION >= 2000 :*/
     cmsCloseProfile(in_prof);
     cmsCloseProfile(out_prof);
@@ -627,7 +627,7 @@ void color_apply_icc_profile(opj_image_t *image)
                 "ICC Profile ignored.\n", __FILE__, __LINE__);
 #endif
 
-#ifdef OPJ_HAVE_LIBLCMS1
+#ifdef CI_HAVE_LIBLCMS1
         cmsCloseProfile(in_prof);
         cmsCloseProfile(out_prof);
 #endif
@@ -644,8 +644,8 @@ void color_apply_icc_profile(opj_image_t *image)
 
                 max = max_w * max_h;
                 nr_samples = (size_t)(max * 3U * sizeof(unsigned char));
-                in = inbuf = (unsigned char*)opj_image_data_alloc(nr_samples);
-                out = outbuf = (unsigned char*)opj_image_data_alloc(nr_samples);
+                in = inbuf = (unsigned char*)ci_image_data_alloc(nr_samples);
+                out = outbuf = (unsigned char*)ci_image_data_alloc(nr_samples);
 
                 if (inbuf == NULL || outbuf == NULL) {
                     goto fails0;
@@ -675,15 +675,15 @@ void color_apply_icc_profile(opj_image_t *image)
                 ok = 1;
 
 fails0:
-                opj_image_data_free(inbuf);
-                opj_image_data_free(outbuf);
+                ci_image_data_free(inbuf);
+                ci_image_data_free(outbuf);
             } else { /* prec > 8 */
                 unsigned short *inbuf, *outbuf, *in, *out;
 
                 max = max_w * max_h;
                 nr_samples = (size_t)(max * 3U * sizeof(unsigned short));
-                in = inbuf = (unsigned short*)opj_image_data_alloc(nr_samples);
-                out = outbuf = (unsigned short*)opj_image_data_alloc(nr_samples);
+                in = inbuf = (unsigned short*)ci_image_data_alloc(nr_samples);
+                out = outbuf = (unsigned short*)ci_image_data_alloc(nr_samples);
 
                 if (inbuf == NULL || outbuf == NULL) {
                     goto fails1;
@@ -713,8 +713,8 @@ fails0:
                 ok = 1;
 
 fails1:
-                opj_image_data_free(inbuf);
-                opj_image_data_free(outbuf);
+                ci_image_data_free(inbuf);
+                ci_image_data_free(outbuf);
             }
         } else {
             fprintf(stderr,
@@ -725,21 +725,21 @@ fails1:
     } else { /* image->numcomps <= 2 : GRAY, GRAYA */
         if (prec <= 8) {
             unsigned char *in, *inbuf, *out, *outbuf;
-            opj_image_comp_t *new_comps;
+            ci_image_comp_t *new_comps;
 
             max = max_w * max_h;
             nr_samples = (size_t)(max * 3 * sizeof(unsigned char));
-            in = inbuf = (unsigned char*)opj_image_data_alloc(nr_samples);
-            out = outbuf = (unsigned char*)opj_image_data_alloc(nr_samples);
-            g = (int*)opj_image_data_alloc((size_t)max * sizeof(int));
-            b = (int*)opj_image_data_alloc((size_t)max * sizeof(int));
+            in = inbuf = (unsigned char*)ci_image_data_alloc(nr_samples);
+            out = outbuf = (unsigned char*)ci_image_data_alloc(nr_samples);
+            g = (int*)ci_image_data_alloc((size_t)max * sizeof(int));
+            b = (int*)ci_image_data_alloc((size_t)max * sizeof(int));
 
             if (inbuf == NULL || outbuf == NULL || g == NULL || b == NULL) {
                 goto fails2;
             }
 
-            new_comps = (opj_image_comp_t*)realloc(image->comps,
-                                                   (image->numcomps + 2) * sizeof(opj_image_comp_t));
+            new_comps = (ci_image_comp_t*)realloc(image->comps,
+                                                   (image->numcomps + 2) * sizeof(ci_image_comp_t));
 
             if (new_comps == NULL) {
                 goto fails2;
@@ -779,27 +779,27 @@ fails1:
             ok = 1;
 
 fails2:
-            opj_image_data_free(inbuf);
-            opj_image_data_free(outbuf);
-            opj_image_data_free(g);
-            opj_image_data_free(b);
+            ci_image_data_free(inbuf);
+            ci_image_data_free(outbuf);
+            ci_image_data_free(g);
+            ci_image_data_free(b);
         } else { /* prec > 8 */
             unsigned short *in, *inbuf, *out, *outbuf;
-            opj_image_comp_t *new_comps;
+            ci_image_comp_t *new_comps;
 
             max = max_w * max_h;
             nr_samples = (size_t)(max * 3U * sizeof(unsigned short));
-            in = inbuf = (unsigned short*)opj_image_data_alloc(nr_samples);
-            out = outbuf = (unsigned short*)opj_image_data_alloc(nr_samples);
-            g = (int*)opj_image_data_alloc((size_t)max * sizeof(int));
-            b = (int*)opj_image_data_alloc((size_t)max * sizeof(int));
+            in = inbuf = (unsigned short*)ci_image_data_alloc(nr_samples);
+            out = outbuf = (unsigned short*)ci_image_data_alloc(nr_samples);
+            g = (int*)ci_image_data_alloc((size_t)max * sizeof(int));
+            b = (int*)ci_image_data_alloc((size_t)max * sizeof(int));
 
             if (inbuf == NULL || outbuf == NULL || g == NULL || b == NULL) {
                 goto fails3;
             }
 
-            new_comps = (opj_image_comp_t*)realloc(image->comps,
-                                                   (image->numcomps + 2) * sizeof(opj_image_comp_t));
+            new_comps = (ci_image_comp_t*)realloc(image->comps,
+                                                   (image->numcomps + 2) * sizeof(ci_image_comp_t));
 
             if (new_comps == NULL) {
                 goto fails3;
@@ -839,16 +839,16 @@ fails2:
             ok = 1;
 
 fails3:
-            opj_image_data_free(inbuf);
-            opj_image_data_free(outbuf);
-            opj_image_data_free(g);
-            opj_image_data_free(b);
+            ci_image_data_free(inbuf);
+            ci_image_data_free(outbuf);
+            ci_image_data_free(g);
+            ci_image_data_free(b);
         }
     }/* if(image->numcomps > 2) */
 
     cmsDeleteTransform(transform);
 
-#ifdef OPJ_HAVE_LIBLCMS1
+#ifdef CI_HAVE_LIBLCMS1
     cmsCloseProfile(in_prof);
     cmsCloseProfile(out_prof);
 #endif
@@ -857,23 +857,23 @@ fails3:
     }
 }/* color_apply_icc_profile() */
 
-static int are_comps_same_dimensions(opj_image_t * image)
+static int are_comps_same_dimensions(ci_image_t * image)
 {
     unsigned int i;
     for (i = 1; i < image->numcomps; i++) {
         if (image->comps[0].dx != image->comps[i].dx ||
                 image->comps[0].dy != image->comps[i].dy) {
-            return OPJ_FALSE;
+            return CI_FALSE;
         }
     }
-    return OPJ_TRUE;
+    return CI_TRUE;
 }
 
-void color_cielab_to_rgb(opj_image_t *image)
+void color_cielab_to_rgb(ci_image_t *image)
 {
     int *row;
     int enumcs, numcomps;
-    OPJ_COLOR_SPACE new_space;
+    CI_COLOR_SPACE new_space;
 
     numcomps = (int)image->numcomps;
 
@@ -916,18 +916,18 @@ void color_cielab_to_rgb(opj_image_t *image)
         transform = cmsCreateTransform(in, TYPE_Lab_DBL, out, TYPE_RGB_16,
                                        INTENT_PERCEPTUAL, 0);
 
-#ifdef OPJ_HAVE_LIBLCMS2
+#ifdef CI_HAVE_LIBLCMS2
         cmsCloseProfile(in);
         cmsCloseProfile(out);
 #endif
         if (transform == NULL) {
-#ifdef OPJ_HAVE_LIBLCMS1
+#ifdef CI_HAVE_LIBLCMS1
             cmsCloseProfile(in);
             cmsCloseProfile(out);
 #endif
             return;
         }
-        new_space = OPJ_CLRSPC_SRGB;
+        new_space = CI_CLRSPC_SRGB;
 
         prec0 = (double)image->comps[0].prec;
         prec1 = (double)image->comps[1].prec;
@@ -957,9 +957,9 @@ void color_cielab_to_rgb(opj_image_t *image)
 
         max = image->comps[0].w * image->comps[0].h;
 
-        red = dst0 = (int*)opj_image_data_alloc(max * sizeof(int));
-        green = dst1 = (int*)opj_image_data_alloc(max * sizeof(int));
-        blue = dst2 = (int*)opj_image_data_alloc(max * sizeof(int));
+        red = dst0 = (int*)ci_image_data_alloc(max * sizeof(int));
+        green = dst1 = (int*)ci_image_data_alloc(max * sizeof(int));
+        blue = dst2 = (int*)ci_image_data_alloc(max * sizeof(int));
 
         if (red == NULL || green == NULL || blue == NULL) {
             goto fails;
@@ -989,15 +989,15 @@ void color_cielab_to_rgb(opj_image_t *image)
             *blue++ = RGB[2];
         }
         cmsDeleteTransform(transform);
-#ifdef OPJ_HAVE_LIBLCMS1
+#ifdef CI_HAVE_LIBLCMS1
         cmsCloseProfile(in);
         cmsCloseProfile(out);
 #endif
-        opj_image_data_free(src0);
+        ci_image_data_free(src0);
         image->comps[0].data = dst0;
-        opj_image_data_free(src1);
+        ci_image_data_free(src1);
         image->comps[1].data = dst1;
-        opj_image_data_free(src2);
+        ci_image_data_free(src2);
         image->comps[2].data = dst2;
 
         image->color_space = new_space;
@@ -1009,18 +1009,18 @@ void color_cielab_to_rgb(opj_image_t *image)
 
 fails:
         cmsDeleteTransform(transform);
-#ifdef OPJ_HAVE_LIBLCMS1
+#ifdef CI_HAVE_LIBLCMS1
         cmsCloseProfile(in);
         cmsCloseProfile(out);
 #endif
         if (red) {
-            opj_image_data_free(red);
+            ci_image_data_free(red);
         }
         if (green) {
-            opj_image_data_free(green);
+            ci_image_data_free(green);
         }
         if (blue) {
-            opj_image_data_free(blue);
+            ci_image_data_free(blue);
         }
         return;
     }
@@ -1029,9 +1029,9 @@ fails:
             __LINE__, enumcs);
 }/* color_cielab_to_rgb() */
 
-#endif /* OPJ_HAVE_LIBLCMS2 || OPJ_HAVE_LIBLCMS1 */
+#endif /* CI_HAVE_LIBLCMS2 || CI_HAVE_LIBLCMS1 */
 
-void color_cmyk_to_rgb(opj_image_t *image)
+void color_cmyk_to_rgb(ci_image_t *image)
 {
     float C, M, Y, K;
     float sC, sM, sY, sK;
@@ -1080,13 +1080,13 @@ void color_cmyk_to_rgb(opj_image_t *image)
         image->comps[2].data[i] = (int)(255.0F * Y * K); /* B */
     }
 
-    opj_image_data_free(image->comps[3].data);
+    ci_image_data_free(image->comps[3].data);
     image->comps[3].data = NULL;
     image->comps[0].prec = 8;
     image->comps[1].prec = 8;
     image->comps[2].prec = 8;
     image->numcomps -= 1;
-    image->color_space = OPJ_CLRSPC_SRGB;
+    image->color_space = CI_CLRSPC_SRGB;
 
     for (i = 3; i < image->numcomps; ++i) {
         memcpy(&(image->comps[i]), &(image->comps[i + 1]), sizeof(image->comps[i]));
@@ -1095,9 +1095,9 @@ void color_cmyk_to_rgb(opj_image_t *image)
 }/* color_cmyk_to_rgb() */
 
 /*
- * This code has been adopted from sjpx_openjpeg.c of ghostscript
+ * This code has been adopted from sjpx_openci.c of ghostscript
  */
-void color_esycc_to_rgb(opj_image_t *image)
+void color_esycc_to_rgb(ci_image_t *image)
 {
     int y, cb, cr, sign1, sign2, val;
     unsigned int w, h, max, i;
@@ -1170,6 +1170,6 @@ void color_esycc_to_rgb(opj_image_t *image)
         }
         image->comps[2].data[i] = val;
     }
-    image->color_space = OPJ_CLRSPC_SRGB;
+    image->color_space = CI_CLRSPC_SRGB;
 
 }/* color_esycc_to_rgb() */

@@ -32,7 +32,7 @@
 #include <string.h>
 #include <stdlib.h>
 
-#include "openjpeg.h"
+#include "openci.h"
 #include "format_defs.h"
 
 
@@ -99,21 +99,21 @@ static void info_callback(const char *msg, void *client_data)
     /*fprintf(stdout, "[INFO] %s", msg);*/
 }
 
-static opj_codec_t* create_codec_and_stream(const char* input_file,
-        opj_stream_t** pOutStream)
+static ci_codec_t* create_codec_and_stream(const char* input_file,
+        ci_stream_t** pOutStream)
 {
-    opj_dparameters_t l_param;
-    opj_codec_t * l_codec = NULL;
-    opj_stream_t * l_stream = NULL;
+    ci_dparameters_t l_param;
+    ci_codec_t * l_codec = NULL;
+    ci_stream_t * l_stream = NULL;
 
-    l_stream = opj_stream_create_default_file_stream(input_file, OPJ_TRUE);
+    l_stream = ci_stream_create_default_file_stream(input_file, CI_TRUE);
     if (!l_stream) {
         fprintf(stderr, "ERROR -> failed to create the stream from the file\n");
         return NULL;
     }
 
     /* Set the default decoding parameters */
-    opj_set_default_decoder_parameters(&l_param);
+    ci_set_default_decoder_parameters(&l_param);
 
     /* */
     l_param.decod_format = infile_format(input_file);
@@ -122,31 +122,31 @@ static opj_codec_t* create_codec_and_stream(const char* input_file,
     switch (l_param.decod_format) {
     case J2K_CFMT: { /* JPEG-2000 codestream */
         /* Get a decoder handle */
-        l_codec = opj_create_decompress(OPJ_CODEC_J2K);
+        l_codec = ci_create_decompress(CI_CODEC_J2K);
         break;
     }
     case JP2_CFMT: { /* JPEG 2000 compressed image data */
         /* Get a decoder handle */
-        l_codec = opj_create_decompress(OPJ_CODEC_JP2);
+        l_codec = ci_create_decompress(CI_CODEC_JP2);
         break;
     }
     default: {
         fprintf(stderr, "ERROR -> Not a valid JPEG2000 file!\n");
-        opj_stream_destroy(l_stream);
+        ci_stream_destroy(l_stream);
         return NULL;
     }
     }
 
     /* catch events using our callbacks and give a local context */
-    opj_set_info_handler(l_codec, info_callback, 00);
-    opj_set_warning_handler(l_codec, warning_callback, 00);
-    opj_set_error_handler(l_codec, error_callback, 00);
+    ci_set_info_handler(l_codec, info_callback, 00);
+    ci_set_warning_handler(l_codec, warning_callback, 00);
+    ci_set_error_handler(l_codec, error_callback, 00);
 
     /* Setup the decoder decoding parameters using user parameters */
-    if (! opj_setup_decoder(l_codec, &l_param)) {
+    if (! ci_setup_decoder(l_codec, &l_param)) {
         fprintf(stderr, "ERROR ->failed to setup the decoder\n");
-        opj_stream_destroy(l_stream);
-        opj_destroy_codec(l_codec);
+        ci_stream_destroy(l_stream);
+        ci_destroy_codec(l_codec);
         return NULL;
     }
 
@@ -155,21 +155,21 @@ static opj_codec_t* create_codec_and_stream(const char* input_file,
 }
 
 
-opj_image_t* decode(
-    OPJ_BOOL quiet,
+ci_image_t* decode(
+    CI_BOOL quiet,
     const char* input_file,
-    OPJ_INT32 x0,
-    OPJ_INT32 y0,
-    OPJ_INT32 x1,
-    OPJ_INT32 y1,
-    OPJ_UINT32* ptilew,
-    OPJ_UINT32* ptileh,
-    OPJ_UINT32* pcblkw,
-    OPJ_UINT32* pcblkh)
+    CI_INT32 x0,
+    CI_INT32 y0,
+    CI_INT32 x1,
+    CI_INT32 y1,
+    CI_UINT32* ptilew,
+    CI_UINT32* ptileh,
+    CI_UINT32* pcblkw,
+    CI_UINT32* pcblkh)
 {
-    opj_codec_t * l_codec = NULL;
-    opj_image_t * l_image = NULL;
-    opj_stream_t * l_stream = NULL;
+    ci_codec_t * l_codec = NULL;
+    ci_image_t * l_image = NULL;
+    ci_stream_t * l_stream = NULL;
 
     if (!quiet) {
         if (x0 != 0 || x1 != 0 || y0 != 0 || y1 != 0) {
@@ -185,15 +185,15 @@ opj_image_t* decode(
     }
 
     /* Read the main header of the codestream and if necessary the JP2 boxes*/
-    if (! opj_read_header(l_stream, l_codec, &l_image)) {
+    if (! ci_read_header(l_stream, l_codec, &l_image)) {
         fprintf(stderr, "ERROR -> failed to read the header\n");
-        opj_stream_destroy(l_stream);
-        opj_destroy_codec(l_codec);
+        ci_stream_destroy(l_stream);
+        ci_destroy_codec(l_codec);
         return NULL;
     }
 
     {
-        opj_codestream_info_v2_t* pCodeStreamInfo = opj_get_cstr_info(l_codec);
+        ci_codestream_info_v2_t* pCodeStreamInfo = ci_get_cstr_info(l_codec);
         if (ptilew) {
             *ptilew = pCodeStreamInfo->tdx;
         }
@@ -207,56 +207,56 @@ opj_image_t* decode(
         if (pcblkh) {
             *pcblkh = 1U << pCodeStreamInfo->m_default_tile_info.tccp_info[0].cblkh;
         }
-        opj_destroy_cstr_info(&pCodeStreamInfo);
+        ci_destroy_cstr_info(&pCodeStreamInfo);
     }
 
     if (x0 != 0 || x1 != 0 || y0 != 0 || y1 != 0) {
-        if (!opj_set_decode_area(l_codec, l_image, x0, y0, x1, y1)) {
+        if (!ci_set_decode_area(l_codec, l_image, x0, y0, x1, y1)) {
             fprintf(stderr, "ERROR -> failed to set the decoded area\n");
-            opj_stream_destroy(l_stream);
-            opj_destroy_codec(l_codec);
-            opj_image_destroy(l_image);
+            ci_stream_destroy(l_stream);
+            ci_destroy_codec(l_codec);
+            ci_image_destroy(l_image);
             return NULL;
         }
     }
 
     /* Get the decoded image */
-    if (!(opj_decode(l_codec, l_stream, l_image))) {
+    if (!(ci_decode(l_codec, l_stream, l_image))) {
         fprintf(stderr, "ERROR -> failed to decode image!\n");
-        opj_stream_destroy(l_stream);
-        opj_destroy_codec(l_codec);
-        opj_image_destroy(l_image);
+        ci_stream_destroy(l_stream);
+        ci_destroy_codec(l_codec);
+        ci_image_destroy(l_image);
         return NULL;
     }
 
-    if (! opj_end_decompress(l_codec, l_stream)) {
-        opj_stream_destroy(l_stream);
-        opj_destroy_codec(l_codec);
-        opj_image_destroy(l_image);
+    if (! ci_end_decompress(l_codec, l_stream)) {
+        ci_stream_destroy(l_stream);
+        ci_destroy_codec(l_codec);
+        ci_image_destroy(l_image);
         return NULL;
     }
 
 
-    opj_stream_destroy(l_stream);
-    opj_destroy_codec(l_codec);
+    ci_stream_destroy(l_stream);
+    ci_destroy_codec(l_codec);
     return l_image;
 }
 
-int decode_by_strip(OPJ_BOOL quiet,
+int decode_by_strip(CI_BOOL quiet,
                     const char* input_file,
-                    OPJ_UINT32 strip_height,
-                    OPJ_INT32 da_x0,
-                    OPJ_INT32 da_y0,
-                    OPJ_INT32 da_x1,
-                    OPJ_INT32 da_y1,
-                    opj_image_t* full_image)
+                    CI_UINT32 strip_height,
+                    CI_INT32 da_x0,
+                    CI_INT32 da_y0,
+                    CI_INT32 da_x1,
+                    CI_INT32 da_y1,
+                    ci_image_t* full_image)
 {
-    /* OPJ_UINT32 tilew, tileh; */
-    opj_codec_t * l_codec = NULL;
-    opj_image_t * l_image = NULL;
-    opj_stream_t * l_stream = NULL;
-    OPJ_UINT32 x0, y0, x1, y1, y;
-    OPJ_UINT32 full_x0, full_y0, full_x1, full_y1;
+    /* CI_UINT32 tilew, tileh; */
+    ci_codec_t * l_codec = NULL;
+    ci_image_t * l_image = NULL;
+    ci_stream_t * l_stream = NULL;
+    CI_UINT32 x0, y0, x1, y1, y;
+    CI_UINT32 full_x0, full_y0, full_x1, full_y1;
 
     l_codec = create_codec_and_stream(input_file, &l_stream);
     if (l_codec == NULL) {
@@ -264,10 +264,10 @@ int decode_by_strip(OPJ_BOOL quiet,
     }
 
     /* Read the main header of the codestream and if necessary the JP2 boxes*/
-    if (! opj_read_header(l_stream, l_codec, &l_image)) {
+    if (! ci_read_header(l_stream, l_codec, &l_image)) {
         fprintf(stderr, "ERROR -> failed to read the header\n");
-        opj_stream_destroy(l_stream);
-        opj_destroy_codec(l_codec);
+        ci_stream_destroy(l_stream);
+        ci_destroy_codec(l_codec);
         return 1;
     }
 
@@ -277,10 +277,10 @@ int decode_by_strip(OPJ_BOOL quiet,
     full_y1 = l_image->y1;
 
     if (da_x0 != 0 || da_y0 != 0 || da_x1 != 0 || da_y1 != 0) {
-        x0 = (OPJ_UINT32)da_x0;
-        y0 = (OPJ_UINT32)da_y0;
-        x1 = (OPJ_UINT32)da_x1;
-        y1 = (OPJ_UINT32)da_y1;
+        x0 = (CI_UINT32)da_x0;
+        y0 = (CI_UINT32)da_y0;
+        x1 = (CI_UINT32)da_x1;
+        y1 = (CI_UINT32)da_y1;
     } else {
         x0 = l_image->x0;
         y0 = l_image->y0;
@@ -288,40 +288,40 @@ int decode_by_strip(OPJ_BOOL quiet,
         y1 = l_image->y1;
     }
     for (y = y0; y < y1; y += strip_height) {
-        OPJ_UINT32 h_req = strip_height;
+        CI_UINT32 h_req = strip_height;
         if (y + h_req > y1) {
             h_req = y1 - y;
         }
         if (!quiet) {
             printf("Decoding %u...%u\n", y, y + h_req);
         }
-        if (!opj_set_decode_area(l_codec, l_image, (OPJ_INT32)x0, (OPJ_INT32)y,
-                                 (OPJ_INT32)x1, (OPJ_INT32)(y + h_req))) {
+        if (!ci_set_decode_area(l_codec, l_image, (CI_INT32)x0, (CI_INT32)y,
+                                 (CI_INT32)x1, (CI_INT32)(y + h_req))) {
             fprintf(stderr, "ERROR -> failed to set the decoded area\n");
-            opj_stream_destroy(l_stream);
-            opj_destroy_codec(l_codec);
-            opj_image_destroy(l_image);
+            ci_stream_destroy(l_stream);
+            ci_destroy_codec(l_codec);
+            ci_image_destroy(l_image);
             return 1;
         }
 
         /* Get the decoded image */
-        if (!(opj_decode(l_codec, l_stream, l_image))) {
+        if (!(ci_decode(l_codec, l_stream, l_image))) {
             fprintf(stderr, "ERROR -> failed to decode image!\n");
-            opj_stream_destroy(l_stream);
-            opj_destroy_codec(l_codec);
-            opj_image_destroy(l_image);
+            ci_stream_destroy(l_stream);
+            ci_destroy_codec(l_codec);
+            ci_image_destroy(l_image);
             return 1;
         }
 
         if (full_image) {
-            OPJ_UINT32 y_check, x;
-            OPJ_UINT32 compno;
+            CI_UINT32 y_check, x;
+            CI_UINT32 compno;
             for (compno = 0; compno < l_image->numcomps; compno ++) {
                 for (y_check = 0; y_check < h_req; y_check++) {
                     for (x = x0; x < x1; x++) {
-                        OPJ_INT32 sub_image_val =
+                        CI_INT32 sub_image_val =
                             l_image->comps[compno].data[y_check * (x1 - x0) + (x - x0)];
-                        OPJ_INT32 image_val =
+                        CI_INT32 image_val =
                             full_image->comps[compno].data[(y + y_check) * (x1 - x0) + (x - x0)];
                         if (sub_image_val != image_val) {
                             fprintf(stderr,
@@ -342,89 +342,89 @@ int decode_by_strip(OPJ_BOOL quiet,
         if (!quiet) {
             printf("Decoding full image\n");
         }
-        if (!opj_set_decode_area(l_codec, l_image,
-                                 (OPJ_INT32)full_x0, (OPJ_INT32)full_y0,
-                                 (OPJ_INT32)full_x1, (OPJ_INT32)full_y1)) {
+        if (!ci_set_decode_area(l_codec, l_image,
+                                 (CI_INT32)full_x0, (CI_INT32)full_y0,
+                                 (CI_INT32)full_x1, (CI_INT32)full_y1)) {
             fprintf(stderr, "ERROR -> failed to set the decoded area\n");
-            opj_stream_destroy(l_stream);
-            opj_destroy_codec(l_codec);
-            opj_image_destroy(l_image);
+            ci_stream_destroy(l_stream);
+            ci_destroy_codec(l_codec);
+            ci_image_destroy(l_image);
             return 1;
         }
 
         /* Get the decoded image */
-        if (!(opj_decode(l_codec, l_stream, l_image))) {
+        if (!(ci_decode(l_codec, l_stream, l_image))) {
             fprintf(stderr, "ERROR -> failed to decode image!\n");
-            opj_stream_destroy(l_stream);
-            opj_destroy_codec(l_codec);
-            opj_image_destroy(l_image);
+            ci_stream_destroy(l_stream);
+            ci_destroy_codec(l_codec);
+            ci_image_destroy(l_image);
             return 1;
         }
     }
 
-    if (! opj_end_decompress(l_codec, l_stream)) {
-        opj_stream_destroy(l_stream);
-        opj_destroy_codec(l_codec);
-        opj_image_destroy(l_image);
+    if (! ci_end_decompress(l_codec, l_stream)) {
+        ci_stream_destroy(l_stream);
+        ci_destroy_codec(l_codec);
+        ci_image_destroy(l_image);
         return 1;
     }
 
 
-    opj_stream_destroy(l_stream);
-    opj_destroy_codec(l_codec);
-    opj_image_destroy(l_image);
+    ci_stream_destroy(l_stream);
+    ci_destroy_codec(l_codec);
+    ci_image_destroy(l_image);
     return 0;
 }
 
-OPJ_BOOL check_consistency(opj_image_t* p_image, opj_image_t* p_sub_image)
+CI_BOOL check_consistency(ci_image_t* p_image, ci_image_t* p_sub_image)
 {
-    OPJ_UINT32 compno;
+    CI_UINT32 compno;
     for (compno = 0; compno < p_image->numcomps; compno ++) {
-        OPJ_UINT32 y;
-        OPJ_UINT32 shift_y = p_sub_image->comps[compno].y0 - p_image->comps[compno].y0;
-        OPJ_UINT32 shift_x = p_sub_image->comps[compno].x0 - p_image->comps[compno].x0;
-        OPJ_UINT32 image_w = p_image->comps[compno].w;
-        OPJ_UINT32 sub_image_w = p_sub_image->comps[compno].w;
+        CI_UINT32 y;
+        CI_UINT32 shift_y = p_sub_image->comps[compno].y0 - p_image->comps[compno].y0;
+        CI_UINT32 shift_x = p_sub_image->comps[compno].x0 - p_image->comps[compno].x0;
+        CI_UINT32 image_w = p_image->comps[compno].w;
+        CI_UINT32 sub_image_w = p_sub_image->comps[compno].w;
         for (y = 0; y < p_sub_image->comps[compno].h; y++) {
-            OPJ_UINT32 x;
+            CI_UINT32 x;
 
             for (x = 0; x < sub_image_w; x++) {
-                OPJ_INT32 sub_image_val =
+                CI_INT32 sub_image_val =
                     p_sub_image->comps[compno].data[y * sub_image_w + x];
-                OPJ_INT32 image_val =
+                CI_INT32 image_val =
                     p_image->comps[compno].data[(y + shift_y) * image_w + x + shift_x];
                 if (sub_image_val != image_val) {
                     fprintf(stderr,
                             "Difference found at subimage pixel (%u,%u) "
                             "of compno=%u: got %d, expected %d\n",
                             x, y, compno, sub_image_val, image_val);
-                    return OPJ_FALSE;
+                    return CI_FALSE;
                 }
             }
         }
     }
-    return OPJ_TRUE;
+    return CI_TRUE;
 }
 
-static INLINE OPJ_UINT32 opj_uint_min(OPJ_UINT32  a, OPJ_UINT32  b)
+static INLINE CI_UINT32 ci_uint_min(CI_UINT32  a, CI_UINT32  b)
 {
     return (a < b) ? a : b;
 }
 
 int main(int argc, char** argv)
 {
-    opj_image_t * l_image = NULL;
-    opj_image_t * l_sub_image = NULL;
-    OPJ_INT32 da_x0 = 0, da_y0 = 0, da_x1 = 0, da_y1 = 0;
+    ci_image_t * l_image = NULL;
+    ci_image_t * l_sub_image = NULL;
+    CI_INT32 da_x0 = 0, da_y0 = 0, da_x1 = 0, da_y1 = 0;
     const char* input_file = NULL;
-    OPJ_UINT32 tilew, tileh, cblkw, cblkh;
-    OPJ_UINT32 w, h;
-    OPJ_UINT32 x, y;
-    OPJ_UINT32 step_x, step_y;
-    OPJ_BOOL quiet = OPJ_FALSE;
-    OPJ_UINT32 nsteps = 100;
-    OPJ_UINT32 strip_height = 0;
-    OPJ_BOOL strip_check = OPJ_FALSE;
+    CI_UINT32 tilew, tileh, cblkw, cblkh;
+    CI_UINT32 w, h;
+    CI_UINT32 x, y;
+    CI_UINT32 step_x, step_y;
+    CI_BOOL quiet = CI_FALSE;
+    CI_UINT32 nsteps = 100;
+    CI_UINT32 strip_height = 0;
+    CI_BOOL strip_check = CI_FALSE;
 
     if (argc < 2) {
         fprintf(stderr,
@@ -437,15 +437,15 @@ int main(int argc, char** argv)
         int iarg;
         for (iarg = 1; iarg < argc; iarg++) {
             if (strcmp(argv[iarg], "-q") == 0) {
-                quiet = OPJ_TRUE;
+                quiet = CI_TRUE;
             } else if (strcmp(argv[iarg], "-steps") == 0 && iarg + 1 < argc) {
-                nsteps = (OPJ_UINT32)atoi(argv[iarg + 1]);
+                nsteps = (CI_UINT32)atoi(argv[iarg + 1]);
                 iarg ++;
             } else if (strcmp(argv[iarg], "-strip_height") == 0 && iarg + 1 < argc) {
-                strip_height = (OPJ_UINT32)atoi(argv[iarg + 1]);
+                strip_height = (CI_UINT32)atoi(argv[iarg + 1]);
                 iarg ++;
             } else if (strcmp(argv[iarg], "-strip_check") == 0) {
-                strip_check = OPJ_TRUE;
+                strip_check = CI_TRUE;
             } else if (input_file == NULL) {
                 input_file = argv[iarg];
             } else if (iarg + 3 < argc) {
@@ -474,7 +474,7 @@ int main(int argc, char** argv)
         int ret = decode_by_strip(quiet, input_file, strip_height, da_x0, da_y0, da_x1,
                                   da_y1, l_image);
         if (l_image) {
-            opj_image_destroy(l_image);
+            ci_image_destroy(l_image);
         }
         return ret;
     }
@@ -485,20 +485,20 @@ int main(int argc, char** argv)
         if (!l_sub_image) {
             fprintf(stderr, "decode failed for %d,%d,%d,%d\n",
                     da_x0, da_y0, da_x1, da_y1);
-            opj_image_destroy(l_sub_image);
-            opj_image_destroy(l_image);
+            ci_image_destroy(l_sub_image);
+            ci_image_destroy(l_image);
             return 1;
         }
 
         if (!check_consistency(l_image, l_sub_image)) {
             fprintf(stderr, "Consistency checked failed for %d,%d,%d,%d\n",
                     da_x0, da_y0, da_x1, da_y1);
-            opj_image_destroy(l_sub_image);
-            opj_image_destroy(l_image);
+            ci_image_destroy(l_sub_image);
+            ci_image_destroy(l_image);
             return 1;
         }
-        opj_image_destroy(l_sub_image);
-        opj_image_destroy(l_image);
+        ci_image_destroy(l_sub_image);
+        ci_image_destroy(l_image);
         return 0;
     }
 
@@ -508,62 +508,62 @@ int main(int argc, char** argv)
     step_y = h > nsteps ? h / nsteps : 1;
     for (y = 0; y < h; y += step_y) {
         for (x = 0; x < w; x += step_x) {
-            da_x0 = (OPJ_INT32)(l_image->x0 + x);
-            da_y0 = (OPJ_INT32)(l_image->y0 + y);
-            da_x1 = (OPJ_INT32)opj_uint_min(l_image->x1, l_image->x0 + x + 1);
-            da_y1 = (OPJ_INT32)opj_uint_min(l_image->y1, l_image->y0 + y + 1);
+            da_x0 = (CI_INT32)(l_image->x0 + x);
+            da_y0 = (CI_INT32)(l_image->y0 + y);
+            da_x1 = (CI_INT32)ci_uint_min(l_image->x1, l_image->x0 + x + 1);
+            da_y1 = (CI_INT32)ci_uint_min(l_image->y1, l_image->y0 + y + 1);
             l_sub_image = decode(quiet, input_file, da_x0, da_y0, da_x1, da_y1,
                                  NULL, NULL, NULL, NULL);
             if (!l_sub_image) {
                 fprintf(stderr, "decode failed for %d,%d,%d,%d\n",
                         da_x0, da_y0, da_x1, da_y1);
-                opj_image_destroy(l_sub_image);
-                opj_image_destroy(l_image);
+                ci_image_destroy(l_sub_image);
+                ci_image_destroy(l_image);
                 return 1;
             }
 
             if (!check_consistency(l_image, l_sub_image)) {
                 fprintf(stderr, "Consistency checked failed for %d,%d,%d,%d\n",
                         da_x0, da_y0, da_x1, da_y1);
-                opj_image_destroy(l_sub_image);
-                opj_image_destroy(l_image);
+                ci_image_destroy(l_sub_image);
+                ci_image_destroy(l_image);
                 return 1;
             }
-            opj_image_destroy(l_sub_image);
+            ci_image_destroy(l_sub_image);
 
             if (step_x > 1 || step_y > 1) {
                 if (step_x > 1) {
-                    da_x0 = (OPJ_INT32)opj_uint_min(l_image->x1, (OPJ_UINT32)da_x0 + 1);
-                    da_x1 = (OPJ_INT32)opj_uint_min(l_image->x1, (OPJ_UINT32)da_x1 + 1);
+                    da_x0 = (CI_INT32)ci_uint_min(l_image->x1, (CI_UINT32)da_x0 + 1);
+                    da_x1 = (CI_INT32)ci_uint_min(l_image->x1, (CI_UINT32)da_x1 + 1);
                 }
                 if (step_y > 1) {
-                    da_y0 = (OPJ_INT32)opj_uint_min(l_image->y1, (OPJ_UINT32)da_y0 + 1);
-                    da_y1 = (OPJ_INT32)opj_uint_min(l_image->y1, (OPJ_UINT32)da_y1 + 1);
+                    da_y0 = (CI_INT32)ci_uint_min(l_image->y1, (CI_UINT32)da_y0 + 1);
+                    da_y1 = (CI_INT32)ci_uint_min(l_image->y1, (CI_UINT32)da_y1 + 1);
                 }
-                if (da_x0 < (OPJ_INT32)l_image->x1 && da_y0 < (OPJ_INT32)l_image->y1) {
+                if (da_x0 < (CI_INT32)l_image->x1 && da_y0 < (CI_INT32)l_image->y1) {
                     l_sub_image = decode(quiet, input_file, da_x0, da_y0, da_x1, da_y1,
                                          NULL, NULL, NULL, NULL);
                     if (!l_sub_image) {
                         fprintf(stderr, "decode failed for %d,%d,%d,%d\n",
                                 da_x0, da_y0, da_x1, da_y1);
-                        opj_image_destroy(l_sub_image);
-                        opj_image_destroy(l_image);
+                        ci_image_destroy(l_sub_image);
+                        ci_image_destroy(l_image);
                         return 1;
                     }
 
                     if (!check_consistency(l_image, l_sub_image)) {
                         fprintf(stderr, "Consistency checked failed for %d,%d,%d,%d\n",
                                 da_x0, da_y0, da_x1, da_y1);
-                        opj_image_destroy(l_sub_image);
-                        opj_image_destroy(l_image);
+                        ci_image_destroy(l_sub_image);
+                        ci_image_destroy(l_image);
                         return 1;
                     }
-                    opj_image_destroy(l_sub_image);
+                    ci_image_destroy(l_sub_image);
                 }
             }
         }
     }
 
-    opj_image_destroy(l_image);
+    ci_image_destroy(l_image);
     return 0;
 }

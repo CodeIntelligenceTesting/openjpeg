@@ -46,7 +46,7 @@
 #endif /*SERVER*/
 
 
-OPJ_BOOL identify_target(query_param_t query_param,
+CI_BOOL identify_target(query_param_t query_param,
                          targetlist_param_t *targetlist, target_param_t **target)
 {
     if (query_param.tid) {
@@ -55,10 +55,10 @@ OPJ_BOOL identify_target(query_param_t query_param,
                 fprintf(FCGI_stdout,
                         "Reason: Target can not be specified both through tid and cid\r\n");
                 fprintf(FCGI_stdout, "Status: 400\r\n");
-                return OPJ_FALSE;
+                return CI_FALSE;
             }
             if ((*target = search_targetBytid(query_param.tid, targetlist))) {
-                return OPJ_TRUE;
+                return CI_TRUE;
             }
         }
     }
@@ -66,20 +66,20 @@ OPJ_BOOL identify_target(query_param_t query_param,
     if (query_param.target)
         if (!(*target = search_target(query_param.target, targetlist)))
             if (!(*target = gene_target(targetlist, query_param.target))) {
-                return OPJ_FALSE;
+                return CI_FALSE;
             }
 
     if (*target) {
         fprintf(FCGI_stdout, "JPIP-tid: %s\r\n", (*target)->tid);
-        return OPJ_TRUE;
+        return CI_TRUE;
     } else {
         fprintf(FCGI_stdout, "Reason: target not found\r\n");
         fprintf(FCGI_stdout, "Status: 400\r\n");
-        return OPJ_FALSE;
+        return CI_FALSE;
     }
 }
 
-OPJ_BOOL associate_channel(query_param_t    query_param,
+CI_BOOL associate_channel(query_param_t    query_param,
                            sessionlist_param_t *sessionlist,
                            session_param_t **cursession,
                            channel_param_t **curchannel)
@@ -92,12 +92,12 @@ OPJ_BOOL associate_channel(query_param_t    query_param,
         }
     } else {
         fprintf(FCGI_stderr, "Error: process canceled\n");
-        return OPJ_FALSE;
+        return CI_FALSE;
     }
-    return OPJ_TRUE;
+    return CI_TRUE;
 }
 
-OPJ_BOOL open_channel(query_param_t query_param,
+CI_BOOL open_channel(query_param_t query_param,
                       sessionlist_param_t *sessionlist,
                       auxtrans_param_t auxtrans,
                       target_param_t *target,
@@ -113,7 +113,7 @@ OPJ_BOOL open_channel(query_param_t query_param,
         if (!(cachemodel = search_cachemodel(target, (*cursession)->cachemodellist)))
             if (!(cachemodel = gene_cachemodel((*cursession)->cachemodellist, target,
                                                query_param.return_type == JPPstream))) {
-                return OPJ_FALSE;
+                return CI_FALSE;
             }
     } else if (*curchannel) {
         cachemodel = (*curchannel)->cachemodel;
@@ -122,13 +122,13 @@ OPJ_BOOL open_channel(query_param_t query_param,
     *curchannel = gene_channel(query_param, auxtrans, cachemodel,
                                (*cursession)->channellist);
     if (*curchannel == NULL) {
-        return OPJ_FALSE;
+        return CI_FALSE;
     }
 
-    return OPJ_TRUE;
+    return CI_TRUE;
 }
 
-OPJ_BOOL close_channel(query_param_t query_param,
+CI_BOOL close_channel(query_param_t query_param,
                        sessionlist_param_t *sessionlist,
                        session_param_t **cursession,
                        channel_param_t **curchannel)
@@ -142,7 +142,7 @@ OPJ_BOOL close_channel(query_param_t query_param,
 #endif
         /* all channels associated with the session will be closed */
         if (!delete_session(cursession, sessionlist)) {
-            return OPJ_FALSE;
+            return CI_FALSE;
         }
     } else {
         /* check if all entry belonging to the same session */
@@ -153,13 +153,13 @@ OPJ_BOOL close_channel(query_param_t query_param,
             /* In case of the first entry of close cid */
             if (*cursession == NULL) {
                 if (!search_session_and_channel(cclose, sessionlist, cursession, curchannel)) {
-                    return OPJ_FALSE;
+                    return CI_FALSE;
                 }
             } else /* second or more entry of close cid */
                 if (!(*curchannel = search_channel(cclose, (*cursession)->channellist))) {
                     fprintf(FCGI_stdout, "Reason: Cclose id %s is from another session\r\n",
                             cclose);
-                    return OPJ_FALSE;
+                    return CI_FALSE;
                 }
         }
 
@@ -177,7 +177,7 @@ OPJ_BOOL close_channel(query_param_t query_param,
             delete_session(cursession, sessionlist);
         }
     }
-    return OPJ_TRUE;
+    return CI_TRUE;
 }
 
 
@@ -197,11 +197,11 @@ void enqueue_imagedata(query_param_t query_param, msgqueue_param_t *msgqueue);
  * @param[in,out] msgqueue     message queue pointer
  * @return                     if succeeded (true) or failed (false)
  */
-OPJ_BOOL enqueue_metabins(query_param_t query_param,
+CI_BOOL enqueue_metabins(query_param_t query_param,
                           metadatalist_param_t *metadatalist, msgqueue_param_t *msgqueue);
 
 
-OPJ_BOOL gene_JPIPstream(query_param_t query_param,
+CI_BOOL gene_JPIPstream(query_param_t query_param,
                          target_param_t *target,
                          session_param_t *cursession,
                          channel_param_t *curchannel,
@@ -212,17 +212,17 @@ OPJ_BOOL gene_JPIPstream(query_param_t query_param,
 
     if (!cursession || !curchannel) { /* stateless */
         if (!target) {
-            return OPJ_FALSE;
+            return CI_FALSE;
         }
         if (!(cachemodel = gene_cachemodel(NULL, target,
                                            query_param.return_type == JPPstream))) {
-            return OPJ_FALSE;
+            return CI_FALSE;
         }
-        *msgqueue = gene_msgqueue(OPJ_TRUE, cachemodel);
+        *msgqueue = gene_msgqueue(CI_TRUE, cachemodel);
     } else { /* session */
         cachemodel  = curchannel->cachemodel;
         target = cachemodel->target;
-        *msgqueue = gene_msgqueue(OPJ_FALSE, cachemodel);
+        *msgqueue = gene_msgqueue(CI_FALSE, cachemodel);
     }
 
     codeidx = target->codeidx;
@@ -243,11 +243,11 @@ OPJ_BOOL gene_JPIPstream(query_param_t query_param,
     /*meta*/
     if (query_param.box_type[0][0] != 0  && query_param.len != 0)
         if (!enqueue_metabins(query_param, codeidx->metadatalist, *msgqueue)) {
-            return OPJ_FALSE;
+            return CI_FALSE;
         }
 
     if (query_param.metadata_only) {
-        return OPJ_TRUE;
+        return CI_TRUE;
     }
 
     /* main header */
@@ -260,7 +260,7 @@ OPJ_BOOL gene_JPIPstream(query_param_t query_param,
         enqueue_imagedata(query_param, *msgqueue);
     }
 
-    return OPJ_TRUE;
+    return CI_TRUE;
 }
 
 
@@ -280,7 +280,7 @@ OPJ_BOOL gene_JPIPstream(query_param_t query_param,
  * @return
  */
 void enqueue_precincts(int xmin, int xmax, int ymin, int ymax, int tile_id,
-                       int level, int lastcomp, OPJ_BOOL *comps, int layers,
+                       int level, int lastcomp, CI_BOOL *comps, int layers,
                        msgqueue_param_t *msgqueue);
 
 /**
@@ -294,7 +294,7 @@ void enqueue_precincts(int xmin, int xmax, int ymin, int ymax, int tile_id,
  * @param[in] msgqueue  message queue
  * @return
  */
-void enqueue_allprecincts(int tile_id, int level, int lastcomp, OPJ_BOOL *comps,
+void enqueue_allprecincts(int tile_id, int level, int lastcomp, CI_BOOL *comps,
                           int layers, msgqueue_param_t *msgqueue);
 
 void enqueue_imagedata(query_param_t query_param, msgqueue_param_t *msgqueue)
@@ -384,7 +384,7 @@ void enqueue_imagedata(query_param_t query_param, msgqueue_param_t *msgqueue)
 
 
 void enqueue_precincts(int xmin, int xmax, int ymin, int ymax, int tile_id,
-                       int level, int lastcomp, OPJ_BOOL *comps, int layers,
+                       int level, int lastcomp, CI_BOOL *comps, int layers,
                        msgqueue_param_t *msgqueue)
 {
     index_param_t *codeidx;
@@ -449,7 +449,7 @@ void enqueue_precincts(int xmin, int xmax, int ymin, int ymax, int tile_id,
         }
 }
 
-void enqueue_allprecincts(int tile_id, int level, int lastcomp, OPJ_BOOL *comps,
+void enqueue_allprecincts(int tile_id, int level, int lastcomp, CI_BOOL *comps,
                           int layers, msgqueue_param_t *msgqueue)
 {
     index_param_t *codeidx;
@@ -485,7 +485,7 @@ void enqueue_allprecincts(int tile_id, int level, int lastcomp, OPJ_BOOL *comps,
         }
 }
 
-OPJ_BOOL enqueue_metabins(query_param_t query_param,
+CI_BOOL enqueue_metabins(query_param_t query_param,
                           metadatalist_param_t *metadatalist, msgqueue_param_t *msgqueue)
 {
     int i;
@@ -494,7 +494,7 @@ OPJ_BOOL enqueue_metabins(query_param_t query_param,
             fprintf(FCGI_stdout, "Status: 501\r\n");
             fprintf(FCGI_stdout,
                     "Reason: metareq with all box-property * not implemented\r\n");
-            return OPJ_FALSE;
+            return CI_FALSE;
         } else {
             Byte8_t idx = search_metadataidx(query_param.box_type[i], metadatalist);
 
@@ -504,9 +504,9 @@ OPJ_BOOL enqueue_metabins(query_param_t query_param,
                 fprintf(FCGI_stdout, "Status: 400\r\n");
                 fprintf(FCGI_stdout, "Reason: box-type %.4s not found\r\n",
                         query_param.box_type[i]);
-                return OPJ_FALSE;
+                return CI_FALSE;
             }
         }
     }
-    return OPJ_TRUE;
+    return CI_TRUE;
 }

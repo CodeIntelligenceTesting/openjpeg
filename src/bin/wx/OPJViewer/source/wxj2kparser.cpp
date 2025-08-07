@@ -28,7 +28,7 @@
  * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
  * POSSIBILITY OF SUCH DAMAGE.
  */
-#include "OPJViewer.h"
+#include "CIViewer.h"
 
 /* From little endian to big endian, 2 bytes */
 #define	BYTE_SWAP2(X)	((X & 0x00FF) << 8) | ((X & 0xFF00) >> 8)
@@ -132,7 +132,7 @@ static const char *marker_descr[] = {
 #endif // USE_JPSEC
 };
 
-void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOffset length, wxTreeItemId parentid)
+void CIParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOffset length, wxTreeItemId parentid)
 {
 	unsigned short int csiz = 0;
 
@@ -158,7 +158,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 	WriteText(wxT("Start search..."));
 
 // advancing macro
-#define OPJ_ADVANCE(A) {offset += A; if (offset < length) m_file->Seek(offset, wxFromStart); else return;}
+#define CI_ADVANCE(A) {offset += A; if (offset < length) m_file->Seek(offset, wxFromStart); else return;}
 
 	// begin search
 	while ((offset < length) && (!m_file->Eof())) {
@@ -179,7 +179,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 		} else {
 
 			// nope, advance by one and search again
-			OPJ_ADVANCE(1);
+			CI_ADVANCE(1);
 			continue;
 		}
 		
@@ -192,7 +192,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 		// marker not found
 		if (m == J2KMARK_NUM) {
 			// nope, advance by one and search again
-			OPJ_ADVANCE(1);
+			CI_ADVANCE(1);
 			continue;
 		}
 
@@ -209,7 +209,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 				(currmark != EOC_VAL) &&
 				(currmark != SOP_VAL) &&
 				(currmark != EPH_VAL)) {
-				OPJ_ADVANCE(1);
+				CI_ADVANCE(1);
 				continue;
 			}
 
@@ -217,12 +217,12 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 			if ((currmark == SOT_VAL)) {
 				// too early SOT
 				if (offset < (lastsotpos + lastPsot)) {
-					OPJ_ADVANCE(1);
+					CI_ADVANCE(1);
 					continue;
 				}
 				// we were not in the last tile
 				/*if (lastPsot != 0) {
-					OPJ_ADVANCE(1);
+					CI_ADVANCE(1);
 					break;
 				}*/
 			}
@@ -260,7 +260,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 			wxString::FromAscii(marker_name[m]) + 
 			wxString::Format(wxT(" (0x%04X)"), marker_val[m]),
 			image, imageSel,
-			new OPJMarkerData(wxT("MARK") + wxString::Format(wxT(" (%d)"), marker_val[m]),
+			new CIMarkerData(wxT("MARK") + wxString::Format(wxT(" (%d)"), marker_val[m]),
 				m_tree->m_fname.GetFullPath(), offset, offset + currlen + 1)
 			);
 
@@ -272,7 +272,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 		wxTreeItemId subcurrid1 = m_tree->AppendItem(currid,
 			wxT("*** ") + wxString::FromAscii(marker_descr[m]) + wxT(" ***"),
 			image, imageSel,
-			new OPJMarkerData(wxT("INFO"))
+			new CIMarkerData(wxT("INFO"))
 			);
 		m_tree->SetItemFont(subcurrid1, *wxITALIC_FONT);
 
@@ -281,7 +281,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 			wxLongLong(offset).ToString() + wxT(" > ") + wxLongLong(offset + currlen + 1).ToString() + 
 			wxT(", ") + wxString::Format(wxT("%d + 2 (%d)"), currlen, currlen + 2),
 			image, imageSel,
-			new OPJMarkerData(wxT("INFO"))
+			new CIMarkerData(wxT("INFO"))
 			);
 
 		// give additional info on markers
@@ -303,7 +303,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 			wxTreeItemId subcurrid3 = m_tree->AppendItem(currid,
 				wxString::Format(wxT("Pack. no. %d"), packnum),
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 			inside_sop = 1;
 			};
@@ -332,25 +332,25 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 			wxTreeItemId subcurrid = m_tree->AppendItem(currid,
 				address[(pred & 0xC0) >> 6],
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			subcurrid = m_tree->AppendItem(currid,
 				wxString::Format(wxT("%d bytes range"), (((pred & 0x02) >> 1) + 1) * 2),
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			subcurrid = m_tree->AppendItem(currid,
 				pred & 0x01 ? wxT("Errors/erasures in codestream") : wxT("Error free codestream"),
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			subcurrid = m_tree->AppendItem(currid,
 				wxString::Format(wxT("Residual corruption level: %d"), (pred & 0x38) >> 3),
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			}
@@ -382,7 +382,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 			wxTreeItemId subcurrid = m_tree->AppendItem(currid,
 				pesd & 0x01 ? wxT("Comp. average") : wxString::Format(wxT("Comp. no. %d"), cesd),
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			wxString meth[] = {
@@ -399,7 +399,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 			subcurrid = m_tree->AppendItem(currid,
 				meth[(pesd & 0x38) >> 3],
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			wxString address[] = {
@@ -412,13 +412,13 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 			subcurrid = m_tree->AppendItem(currid,
 				address[(pesd & 0xC0) >> 6],
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			subcurrid = m_tree->AppendItem(currid,
 				wxString::Format(wxT("%d bytes/value, %d bytes range"), ((pesd & 0x04) >> 2) + 1, (((pesd & 0x02) >> 1) + 1) * 2),
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			}
@@ -447,13 +447,13 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 			wxTreeItemId subcurrid = m_tree->AppendItem(currid,
 				wxString::Format(wxT("CRC-16 = 0x%x"), pcrc),
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			subcurrid = m_tree->AppendItem(currid,
 				wxString::Format(wxT("Tot. length = %d"), dl),
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			subcurrid = m_tree->AppendItem(currid,
@@ -464,7 +464,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 					pepc & 0x80 ? wxT("Info") : wxT("")
 					),
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			}
@@ -496,13 +496,13 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 					depb & 0x40 ? wxT("") : wxT("not "),
 					depb & 0x80 ? wxT("") : wxT("un")),
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			subcurrid = m_tree->AppendItem(currid,
 				wxString::Format(wxT("%d bytes protected"), ldpepb),
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			if (pepb == 0x00000000)
@@ -510,7 +510,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 				subcurrid = m_tree->AppendItem(currid,
 					wxT("Predefined codes"),
 					image, imageSel,
-					new OPJMarkerData(wxT("INFO"))
+					new CIMarkerData(wxT("INFO"))
 					);
 
 			else if ((pepb >= 0x10000000) && (pepb <= 0x1FFFFFFF)) {
@@ -525,7 +525,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 				subcurrid = m_tree->AppendItem(currid,
 					text,
 					image, imageSel,
-					new OPJMarkerData(wxT("INFO"))
+					new CIMarkerData(wxT("INFO"))
 					);
 
 			} else if ((pepb >= 0x20000000) && (pepb <= 0x2FFFFFFF)) {
@@ -536,7 +536,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 						(pepb & 0x0000FF00) >> 8,
 						(pepb & 0x000000FF)),
 					image, imageSel,
-					new OPJMarkerData(wxT("INFO"))
+					new CIMarkerData(wxT("INFO"))
 					);
 
 			} else if ((pepb >= 0x30000000) && (pepb <= 0x3FFFFFFE))
@@ -544,7 +544,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 				subcurrid = m_tree->AppendItem(currid,
 					wxT("JPWL RA"),
 					image, imageSel,
-					new OPJMarkerData(wxT("INFO"))
+					new CIMarkerData(wxT("INFO"))
 					);
 
 			else if (pepb == 0xFFFFFFFF)
@@ -552,7 +552,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 				subcurrid = m_tree->AppendItem(currid,
 					wxT("No method"),
 					image, imageSel,
-					new OPJMarkerData(wxT("INFO"))
+					new CIMarkerData(wxT("INFO"))
 					);
 
 			}
@@ -650,7 +650,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 					csiz, ((ssiz[0] & 0x7F) + 1),
 					(ssiz[0] & 0x80) ? wxT("s") : wxT("u")),
 					image, imageSel,
-					new OPJMarkerData(wxT("INFO"))
+					new CIMarkerData(wxT("INFO"))
 					);
 			else
 				wxTreeItemId subcurrid3 = m_tree->AppendItem(currid,
@@ -659,7 +659,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 					xosiz, yosiz,
 					csiz),
 					image, imageSel,
-					new OPJMarkerData(wxT("INFO"))
+					new CIMarkerData(wxT("INFO"))
 					);
 
 			wxTreeItemId subcurrid3 = m_tree->AppendItem(currid,
@@ -667,7 +667,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 				xtsiz, ytsiz,
 				xtosiz, ytosiz),
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			image = m_tree->TreeCtrlIcon_Folder;
@@ -676,7 +676,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 			wxTreeItemId subcurrid4 = m_tree->AppendItem(currid,
 				wxT("Components"),
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			image = m_tree->TreeCtrlIcon_File;
@@ -691,7 +691,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 					((ssiz[c] & 0x7F) + 1),
 					(ssiz[c] & 0x80) ? wxT("s") : wxT("u")),
 					image, imageSel,
-					new OPJMarkerData(wxT("INFO"))
+					new CIMarkerData(wxT("INFO"))
 					);
 
 			}
@@ -723,7 +723,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 			wxTreeItemId subcurrid3 = m_tree->AppendItem(currid,
 				wxString::Format(wxT("tile %d, psot = %d, part %d of %d"), isot, psot, tpsot, tnsot),
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			lastPsot = psot;
@@ -755,7 +755,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 			wxTreeItemId subcurrid = m_tree->AppendItem(currid,
 				wxString::Format(wxT("Comp. no. %d"), ccoc),
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 			
 			wxString text;
@@ -767,7 +767,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 			subcurrid = m_tree->AppendItem(currid,
 				text,
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			if (m_file->Read(onebyte, 1) != 1)
@@ -793,7 +793,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 			subcurrid = m_tree->AppendItem(currid,
 				wxString::Format(wxT("%d levels (%d resolutions)"), decomplevs, decomplevs + 1),
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			if (transform & 0x01)
@@ -803,13 +803,13 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 			subcurrid = m_tree->AppendItem(currid,
 				text,
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			subcurrid = m_tree->AppendItem(currid,
 				wxString::Format(wxT("Code-blocks: %dx%d"), 1 << ((cbswidth & 0x0F) + 2), 1 << ((cbsheight & 0x0F) + 2)),
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			image = m_tree->TreeCtrlIcon_Folder;
@@ -818,7 +818,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 			wxTreeItemId subcurrid3 = m_tree->AppendItem(currid,
 				wxT("Coding styles"),
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			image = m_tree->TreeCtrlIcon_File;
@@ -831,7 +831,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 			wxTreeItemId subcurrid4 = m_tree->AppendItem(subcurrid3,
 				text,
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			if (cbstyle & 0x02)
@@ -841,7 +841,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 			subcurrid4 = m_tree->AppendItem(subcurrid3,
 				text,
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			if (cbstyle & 0x04)
@@ -851,7 +851,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 			subcurrid4 = m_tree->AppendItem(subcurrid3,
 				text,
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			if (cbstyle & 0x08)
@@ -861,7 +861,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 			subcurrid4 = m_tree->AppendItem(subcurrid3,
 				text,
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			if (cbstyle & 0x10)
@@ -871,7 +871,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 			subcurrid4 = m_tree->AppendItem(subcurrid3,
 				text,
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			if (cbstyle & 0x20)
@@ -881,7 +881,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 			subcurrid4 = m_tree->AppendItem(subcurrid3,
 				text,
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			}
@@ -906,7 +906,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 			wxTreeItemId subcurrid3 = m_tree->AppendItem(currid,
 				text,
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			text = wxT("");
@@ -923,7 +923,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 			subcurrid3 = m_tree->AppendItem(currid,
 				text,
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			if (m_file->Read(onebyte, 1) != 1)
@@ -961,7 +961,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 			subcurrid3 = m_tree->AppendItem(currid,
 				wxString::Format(wxT("%d levels (%d resolutions)"), decomplevs, decomplevs + 1),
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			text = wxT("");
@@ -993,13 +993,13 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 			subcurrid3 = m_tree->AppendItem(currid,
 				text,
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			subcurrid3 = m_tree->AppendItem(currid,
 				wxString::Format(wxT("Code-blocks: %dx%d"), 1 << ((cbswidth & 0x0F) + 2), 1 << ((cbsheight & 0x0F) + 2)),
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			switch (mctransform) {
@@ -1027,7 +1027,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 			subcurrid3 = m_tree->AppendItem(currid,
 				text,
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 
@@ -1037,7 +1037,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 			subcurrid3 = m_tree->AppendItem(currid,
 				wxT("Coding styles"),
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			image = m_tree->TreeCtrlIcon_File;
@@ -1050,7 +1050,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 			wxTreeItemId subcurrid4 = m_tree->AppendItem(subcurrid3,
 				text,
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			if (cbstyle & 0x02)
@@ -1060,7 +1060,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 			subcurrid4 = m_tree->AppendItem(subcurrid3,
 				text,
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			if (cbstyle & 0x04)
@@ -1070,7 +1070,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 			subcurrid4 = m_tree->AppendItem(subcurrid3,
 				text,
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			if (cbstyle & 0x08)
@@ -1080,7 +1080,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 			subcurrid4 = m_tree->AppendItem(subcurrid3,
 				text,
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			if (cbstyle & 0x10)
@@ -1090,7 +1090,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 			subcurrid4 = m_tree->AppendItem(subcurrid3,
 				text,
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			if (cbstyle & 0x20)
@@ -1100,7 +1100,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 			subcurrid4 = m_tree->AppendItem(subcurrid3,
 				text,
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			};
@@ -1125,7 +1125,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 			wxTreeItemId subcurrid = m_tree->AppendItem(currid,
 				wxString::Format(wxT("Comp. no. %d"), cqcc),
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 			
 			if (m_file->Read(onebyte, 1) != 1)
@@ -1151,7 +1151,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 			wxTreeItemId subcurrid3 = m_tree->AppendItem(currid,
 				text,
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			}
@@ -1185,7 +1185,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 			wxTreeItemId subcurrid3 = m_tree->AppendItem(currid,
 				text,
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			};
@@ -1216,7 +1216,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 			wxTreeItemId subcurrid3 = m_tree->AppendItem(currid,
 				text,
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			if (m_file->Read(comment, showlen) != showlen)
@@ -1227,7 +1227,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 			subcurrid3 = m_tree->AppendItem(currid,
 				comments,
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 			};
 			break;
@@ -1251,14 +1251,14 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 			wxTreeItemId subcurrid3 = m_tree->AppendItem(currid,
 				wxString::Format(wxT("TLM #%d"), ztlm),
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			subcurrid3 = m_tree->AppendItem(currid,
 				wxString::Format(wxT("%d bits/index, %d bits/length"),
 				8 * ((stlm & 0x30) >> 4), 16 + 16 * ((stlm & 0x40) >> 6)),
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			int n, numparts;
@@ -1271,7 +1271,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 			subcurrid3 = m_tree->AppendItem(currid,
 				wxT("Tile parts"),
 				image, imageSel,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			image = m_tree->TreeCtrlIcon_File;
@@ -1321,7 +1321,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 				wxTreeItemId subcurrid4 = m_tree->AppendItem(subcurrid3,
 					wxString::Format(wxT("Tile %d: %d bytes"), ttlm, ptlm),
 					image, imageSel,
-					new OPJMarkerData(wxT("INFO"))
+					new CIMarkerData(wxT("INFO"))
 					);
 
 			}
@@ -1349,7 +1349,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 				wxTreeItemId subcurrid3 = m_tree->AppendItem(currid,
 					wxString::Format(wxT("Change #%d"), n),
 					image, imageSel,
-					new OPJMarkerData(wxT("INFO"))
+					new CIMarkerData(wxT("INFO"))
 					);
 
 				if (m_file->Read(onebyte, 1) != 1)
@@ -1396,19 +1396,19 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 				wxTreeItemId subcurrid4 = m_tree->AppendItem(subcurrid3,
 					wxString::Format(wxT("%d <= Resolution < %d"), rspod, repod),
 					image, imageSel,
-					new OPJMarkerData(wxT("INFO"))
+					new CIMarkerData(wxT("INFO"))
 					);
 
 				subcurrid4 = m_tree->AppendItem(subcurrid3,
 					wxString::Format(wxT("%d <= Component < %d"), cspod, cepod),
 					image, imageSel,
-					new OPJMarkerData(wxT("INFO"))
+					new CIMarkerData(wxT("INFO"))
 					);
 
 				subcurrid4 = m_tree->AppendItem(subcurrid3,
 					wxString::Format(wxT("0 <= Layer < %d"), lyepod),
 					image, imageSel,
-					new OPJMarkerData(wxT("INFO"))
+					new CIMarkerData(wxT("INFO"))
 					);
 
 				wxString text = wxT("");
@@ -1435,7 +1435,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 				subcurrid4 = m_tree->AppendItem(subcurrid3,
 					text,
 					image, imageSel,
-					new OPJMarkerData(wxT("INFO"))
+					new CIMarkerData(wxT("INFO"))
 					);
 			}
 
@@ -1463,7 +1463,7 @@ void OPJParseThread::ParseJ2KFile(wxFile *m_file, wxFileOffset offset, wxFileOff
 		}
 
 		// advance position
-		OPJ_ADVANCE(currlen + 2);
+		CI_ADVANCE(currlen + 2);
 	}	
 
 	WriteText(wxT("Search finished"));

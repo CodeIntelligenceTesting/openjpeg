@@ -56,7 +56,7 @@
 #include "wx/module.h"
 #endif
 
-#include "openjp2/openjpeg.h"
+#include "oci2/openci.h"
 
 #include "wx/filefn.h"
 #include "wx/wfstream.h"
@@ -751,14 +751,14 @@ unsigned char jpeg2000head[jpeg2000headSIZE] = {
 bool wxJPEG2000Handler::LoadFile(wxImage *image, wxInputStream& stream,
                                  bool verbose, int index)
 {
-    opj_dparameters_t parameters;   /* decompression parameters */
-    opj_event_mgr_t event_mgr;      /* event manager */
-    opj_image_t *opjimage = NULL;
+    ci_dparameters_t parameters;   /* decompression parameters */
+    ci_event_mgr_t event_mgr;      /* event manager */
+    ci_image_t *ciimage = NULL;
     unsigned char *src = NULL;
     unsigned char *ptr;
     int file_length, jp2c_point, jp2h_point;
     unsigned long int jp2hboxlen, jp2cboxlen;
-    opj_codestream_info_t cstr_info;  /* Codestream information structure */
+    ci_codestream_info_t cstr_info;  /* Codestream information structure */
     unsigned char hdr[24];
     int jpfamform;
 
@@ -775,17 +775,17 @@ bool wxJPEG2000Handler::LoadFile(wxImage *image, wxInputStream& stream,
     stream.SeekI(0, wxFromStart);
 
     /* handle to a decompressor */
-    opj_dinfo_t* dinfo = NULL;
-    opj_cio_t *cio = NULL;
+    ci_dinfo_t* dinfo = NULL;
+    ci_cio_t *cio = NULL;
 
     /* configure the event callbacks */
-    memset(&event_mgr, 0, sizeof(opj_event_mgr_t));
+    memset(&event_mgr, 0, sizeof(ci_event_mgr_t));
     event_mgr.error_handler = jpeg2000_error_callback;
     event_mgr.warning_handler = jpeg2000_warning_callback;
     event_mgr.info_handler = jpeg2000_info_callback;
 
     /* set decoding parameters to default values */
-    opj_set_default_decoder_parameters(&parameters);
+    ci_set_default_decoder_parameters(&parameters);
 
     /* prepare parameters */
     strncpy(parameters.infile, "", sizeof(parameters.infile) - 1);
@@ -810,9 +810,9 @@ bool wxJPEG2000Handler::LoadFile(wxImage *image, wxInputStream& stream,
 
     /* get a decoder handle */
     if (jpfamform == JP2_CFMT || jpfamform == MJ2_CFMT) {
-        dinfo = opj_create_decompress(CODEC_JP2);
+        dinfo = ci_create_decompress(CODEC_JP2);
     } else if (jpfamform == J2K_CFMT) {
-        dinfo = opj_create_decompress(CODEC_J2K);
+        dinfo = ci_create_decompress(CODEC_J2K);
     } else {
         return false;
     }
@@ -861,40 +861,40 @@ bool wxJPEG2000Handler::LoadFile(wxImage *image, wxInputStream& stream,
     }
 
     /* catch events using our callbacks and give a local context */
-    opj_set_event_mgr((opj_common_ptr)dinfo, &event_mgr, stderr);
+    ci_set_event_mgr((ci_common_ptr)dinfo, &event_mgr, stderr);
 
     /* setup the decoder decoding parameters using user parameters */
-    opj_setup_decoder(dinfo, &parameters);
+    ci_setup_decoder(dinfo, &parameters);
 
     /* open a byte stream */
     if (jpfamform == MJ2_CFMT) {
-        cio = opj_cio_open((opj_common_ptr)dinfo, src,
+        cio = ci_cio_open((ci_common_ptr)dinfo, src,
                            jpeg2000headSIZE + jp2hboxlen + jp2cboxlen);
     } else if (jpfamform == JP2_CFMT || jpfamform == J2K_CFMT) {
-        cio = opj_cio_open((opj_common_ptr)dinfo, src, file_length);
+        cio = ci_cio_open((ci_common_ptr)dinfo, src, file_length);
     } else {
         free(src);
         return false;
     }
 
     /* decode the stream and fill the image structure */
-    opjimage = opj_decode_with_info(dinfo, cio, &cstr_info);
-    if (!opjimage) {
+    ciimage = ci_decode_with_info(dinfo, cio, &cstr_info);
+    if (!ciimage) {
         wxMutexGuiEnter();
         wxLogError(wxT("JPEG 2000 failed to decode image!"));
         wxMutexGuiLeave();
-        opj_destroy_decompress(dinfo);
-        opj_cio_close(cio);
+        ci_destroy_decompress(dinfo);
+        ci_cio_close(cio);
         free(src);
         return false;
     }
 
     /* close the byte stream */
-    opj_cio_close(cio);
+    ci_cio_close(cio);
 
     /*
 
-    - At this point, we have the structure "opjimage" that is filled with decompressed
+    - At this point, we have the structure "ciimage" that is filled with decompressed
       data, as processed by the OpenJPEG decompression engine
 
     - We need to fill the class "image" with the proper pixel sample values
@@ -905,23 +905,23 @@ bool wxJPEG2000Handler::LoadFile(wxImage *image, wxInputStream& stream,
         int c, tempcomps;
 
         // check components number
-        if (m_components > opjimage->numcomps) {
-            m_components = opjimage->numcomps;
+        if (m_components > ciimage->numcomps) {
+            m_components = ciimage->numcomps;
         }
 
         // check image depth (only on the first one, for now)
         if (m_components) {
-            shiftbpp = opjimage->comps[m_components - 1].prec - 8;
+            shiftbpp = ciimage->comps[m_components - 1].prec - 8;
         } else {
-            shiftbpp = opjimage->comps[0].prec - 8;
+            shiftbpp = ciimage->comps[0].prec - 8;
         }
 
         // prepare image size
         if (m_components) {
-            image->Create(opjimage->comps[m_components - 1].w,
-                          opjimage->comps[m_components - 1].h, true);
+            image->Create(ciimage->comps[m_components - 1].w,
+                          ciimage->comps[m_components - 1].h, true);
         } else {
-            image->Create(opjimage->comps[0].w, opjimage->comps[0].h, true);
+            image->Create(ciimage->comps[0].w, ciimage->comps[0].h, true);
         }
 
         // access image raw data
@@ -929,7 +929,7 @@ bool wxJPEG2000Handler::LoadFile(wxImage *image, wxInputStream& stream,
         ptr = image->GetData();
 
         // workaround for components different from 1 or 3
-        if ((opjimage->numcomps != 1) && (opjimage->numcomps != 3)) {
+        if ((ciimage->numcomps != 1) && (ciimage->numcomps != 3)) {
 #ifndef __WXGTK__
             wxMutexGuiEnter();
 #endif /* __WXGTK__ */
@@ -939,13 +939,13 @@ bool wxJPEG2000Handler::LoadFile(wxImage *image, wxInputStream& stream,
 #endif /* __WXGTK__ */
             tempcomps = 1;
         } else {
-            tempcomps = opjimage->numcomps;
+            tempcomps = ciimage->numcomps;
         }
 
         // workaround for subsampled components
         for (c = 1; c < tempcomps; c++) {
-            if ((opjimage->comps[c].w != opjimage->comps[c - 1].w) ||
-                    (opjimage->comps[c].h != opjimage->comps[c - 1].h)) {
+            if ((ciimage->comps[c].w != ciimage->comps[c - 1].w) ||
+                    (ciimage->comps[c].h != ciimage->comps[c - 1].h)) {
                 tempcomps = 1;
                 break;
             }
@@ -953,7 +953,7 @@ bool wxJPEG2000Handler::LoadFile(wxImage *image, wxInputStream& stream,
 
         // workaround for different precision components
         for (c = 1; c < tempcomps; c++) {
-            if (opjimage->comps[c].bpp != opjimage->comps[c - 1].bpp) {
+            if (ciimage->comps[c].bpp != ciimage->comps[c - 1].bpp) {
                 tempcomps = 1;
                 break;
             }
@@ -967,12 +967,12 @@ bool wxJPEG2000Handler::LoadFile(wxImage *image, wxInputStream& stream,
         // RGB color picture
         if (tempcomps == 3) {
             int row, col;
-            int *r = opjimage->comps[0].data;
-            int *g = opjimage->comps[1].data;
-            int *b = opjimage->comps[2].data;
+            int *r = ciimage->comps[0].data;
+            int *g = ciimage->comps[1].data;
+            int *b = ciimage->comps[2].data;
             if (shiftbpp > 0) {
-                for (row = 0; row < opjimage->comps[0].h; row++) {
-                    for (col = 0; col < opjimage->comps[0].w; col++) {
+                for (row = 0; row < ciimage->comps[0].h; row++) {
+                    for (col = 0; col < ciimage->comps[0].w; col++) {
 
                         *(ptr++) = (*(r++)) >> shiftbpp;
                         *(ptr++) = (*(g++)) >> shiftbpp;
@@ -982,8 +982,8 @@ bool wxJPEG2000Handler::LoadFile(wxImage *image, wxInputStream& stream,
                 }
 
             } else if (shiftbpp < 0) {
-                for (row = 0; row < opjimage->comps[0].h; row++) {
-                    for (col = 0; col < opjimage->comps[0].w; col++) {
+                for (row = 0; row < ciimage->comps[0].h; row++) {
+                    for (col = 0; col < ciimage->comps[0].w; col++) {
 
                         *(ptr++) = (*(r++)) << -shiftbpp;
                         *(ptr++) = (*(g++)) << -shiftbpp;
@@ -993,8 +993,8 @@ bool wxJPEG2000Handler::LoadFile(wxImage *image, wxInputStream& stream,
                 }
 
             } else {
-                for (row = 0; row < opjimage->comps[0].h; row++) {
-                    for (col = 0; col < opjimage->comps[0].w; col++) {
+                for (row = 0; row < ciimage->comps[0].h; row++) {
+                    for (col = 0; col < ciimage->comps[0].w; col++) {
 
                         *(ptr++) = *(r++);
                         *(ptr++) = *(g++);
@@ -1016,10 +1016,10 @@ bool wxJPEG2000Handler::LoadFile(wxImage *image, wxInputStream& stream,
                 selcomp = 0;
             }
 
-            int *y = opjimage->comps[selcomp].data;
+            int *y = ciimage->comps[selcomp].data;
             if (shiftbpp > 0) {
-                for (row = 0; row < opjimage->comps[selcomp].h; row++) {
-                    for (col = 0; col < opjimage->comps[selcomp].w; col++) {
+                for (row = 0; row < ciimage->comps[selcomp].h; row++) {
+                    for (col = 0; col < ciimage->comps[selcomp].w; col++) {
 
                         *(ptr++) = (*(y)) >> shiftbpp;
                         *(ptr++) = (*(y)) >> shiftbpp;
@@ -1028,8 +1028,8 @@ bool wxJPEG2000Handler::LoadFile(wxImage *image, wxInputStream& stream,
                     }
                 }
             } else if (shiftbpp < 0) {
-                for (row = 0; row < opjimage->comps[selcomp].h; row++) {
-                    for (col = 0; col < opjimage->comps[selcomp].w; col++) {
+                for (row = 0; row < ciimage->comps[selcomp].h; row++) {
+                    for (col = 0; col < ciimage->comps[selcomp].w; col++) {
 
                         *(ptr++) = (*(y)) << -shiftbpp;
                         *(ptr++) = (*(y)) << -shiftbpp;
@@ -1038,8 +1038,8 @@ bool wxJPEG2000Handler::LoadFile(wxImage *image, wxInputStream& stream,
                     }
                 }
             } else {
-                for (row = 0; row < opjimage->comps[selcomp].h; row++) {
-                    for (col = 0; col < opjimage->comps[selcomp].w; col++) {
+                for (row = 0; row < ciimage->comps[selcomp].h; row++) {
+                    for (col = 0; col < ciimage->comps[selcomp].w; col++) {
 
                         *(ptr++) = *(y);
                         *(ptr++) = *(y);
@@ -1057,9 +1057,9 @@ bool wxJPEG2000Handler::LoadFile(wxImage *image, wxInputStream& stream,
     wxLogMessage(wxT("JPEG 2000 image loaded."));
     wxMutexGuiLeave();
 
-    /* close openjpeg structs */
-    opj_destroy_decompress(dinfo);
-    opj_image_destroy(opjimage);
+    /* close openci structs */
+    ci_destroy_decompress(dinfo);
+    ci_image_destroy(ciimage);
     free(src);
 
     if (!image->Ok()) {
@@ -1079,28 +1079,28 @@ bool wxJPEG2000Handler::LoadFile(wxImage *image, wxInputStream& stream,
 bool wxJPEG2000Handler::SaveFile(wxImage *wimage, wxOutputStream& stream,
                                  bool verbose)
 {
-    opj_cparameters_t parameters;   /* compression parameters */
-    opj_event_mgr_t event_mgr;      /* event manager */
-    opj_image_t *oimage = NULL;
-    opj_image_cmptparm_t *cmptparm;
-    opj_cio_t *cio = NULL;
-    opj_codestream_info_t cstr_info;
+    ci_cparameters_t parameters;   /* compression parameters */
+    ci_event_mgr_t event_mgr;      /* event manager */
+    ci_image_t *oimage = NULL;
+    ci_image_cmptparm_t *cmptparm;
+    ci_cio_t *cio = NULL;
+    ci_codestream_info_t cstr_info;
     int codestream_length;
     bool bSuccess;
     int i;
-    char indexfilename[OPJ_PATH_LEN] = "";  /* index file name */
+    char indexfilename[CI_PATH_LEN] = "";  /* index file name */
 
     /*
     configure the event callbacks (not required)
     setting of each callback is optional
     */
-    memset(&event_mgr, 0, sizeof(opj_event_mgr_t));
+    memset(&event_mgr, 0, sizeof(ci_event_mgr_t));
     event_mgr.error_handler = jpeg2000_error_callback;
     event_mgr.warning_handler = jpeg2000_warning_callback;
     event_mgr.info_handler = jpeg2000_info_callback;
 
     /* set encoding parameters to default values */
-    opj_set_default_encoder_parameters(&parameters);
+    ci_set_default_encoder_parameters(&parameters);
 
     /* load parameters */
     parameters.cp_cinema = OFF;
@@ -1169,7 +1169,7 @@ bool wxJPEG2000Handler::SaveFile(wxImage *wimage, wxOutputStream& stream,
 
     /* indexing file */
     if (m_enableidx) {
-        strncpy(indexfilename, m_index.ToAscii(), OPJ_PATH_LEN);
+        strncpy(indexfilename, m_index.ToAscii(), CI_PATH_LEN);
         wxLogMessage(wxT("index file is %s"), indexfilename);
     }
 
@@ -1338,11 +1338,11 @@ bool wxJPEG2000Handler::SaveFile(wxImage *wimage, wxOutputStream& stream,
 
     }
 
-    /* convert wx image into opj image */
-    cmptparm = (opj_image_cmptparm_t*) malloc(3 * sizeof(opj_image_cmptparm_t));
+    /* convert wx image into ci image */
+    cmptparm = (ci_image_cmptparm_t*) malloc(3 * sizeof(ci_image_cmptparm_t));
 
-    /* initialize opj image components */
-    memset(&cmptparm[0], 0, 3 * sizeof(opj_image_cmptparm_t));
+    /* initialize ci image components */
+    memset(&cmptparm[0], 0, 3 * sizeof(ci_image_cmptparm_t));
     for (i = 0; i < 3; i++) {
         cmptparm[i].prec = 8;
         cmptparm[i].bpp = 8;
@@ -1354,7 +1354,7 @@ bool wxJPEG2000Handler::SaveFile(wxImage *wimage, wxOutputStream& stream,
     }
 
     /* create the image */
-    oimage = opj_image_create(3, &cmptparm[0], CLRSPC_SRGB);
+    oimage = ci_image_create(3, &cmptparm[0], CLRSPC_SRGB);
     if (!oimage) {
         if (cmptparm) {
             free(cmptparm);
@@ -1381,7 +1381,7 @@ bool wxJPEG2000Handler::SaveFile(wxImage *wimage, wxOutputStream& stream,
     if (parameters.cp_cinema) {
         int i;
         float temp_rate;
-        opj_poc_t *POC = NULL;
+        ci_poc_t *POC = NULL;
 
         switch (parameters.cp_cinema) {
 
@@ -1483,25 +1483,25 @@ bool wxJPEG2000Handler::SaveFile(wxImage *wimage, wxOutputStream& stream,
     }
 
     /* get a J2K compressor handle */
-    opj_cinfo_t* cinfo = opj_create_compress(CODEC_J2K);
+    ci_cinfo_t* cinfo = ci_create_compress(CODEC_J2K);
 
     /* catch events using our callbacks and give a local context */
-    opj_set_event_mgr((opj_common_ptr)cinfo, &event_mgr, stderr);
+    ci_set_event_mgr((ci_common_ptr)cinfo, &event_mgr, stderr);
 
     /* setup the encoder parameters using the current image and user parameters */
-    opj_setup_encoder(cinfo, &parameters, oimage);
+    ci_setup_encoder(cinfo, &parameters, oimage);
 
     /* open a byte stream for writing */
     /* allocate memory for all tiles */
-    cio = opj_cio_open((opj_common_ptr)cinfo, NULL, 0);
+    cio = ci_cio_open((ci_common_ptr)cinfo, NULL, 0);
 
     /* encode the image */
-    bSuccess = opj_encode_with_info(cinfo, cio, oimage, &cstr_info);
+    bSuccess = ci_encode_with_info(cinfo, cio, oimage, &cstr_info);
     if (!bSuccess) {
 
-        opj_cio_close(cio);
-        opj_destroy_compress(cinfo);
-        opj_image_destroy(oimage);
+        ci_cio_close(cio);
+        ci_destroy_compress(cinfo);
+        ci_image_destroy(oimage);
         if (cmptparm) {
             free(cmptparm);
         }
@@ -1531,7 +1531,7 @@ bool wxJPEG2000Handler::SaveFile(wxImage *wimage, wxOutputStream& stream,
     stream.Write(cio->buffer, codestream_length);
 
     /* close and free the byte stream */
-    opj_cio_close(cio);
+    ci_cio_close(cio);
 
     /* Write the index to disk */
     if (*indexfilename) {
@@ -1541,10 +1541,10 @@ bool wxJPEG2000Handler::SaveFile(wxImage *wimage, wxOutputStream& stream,
     }
 
     /* free remaining compression structures */
-    opj_destroy_compress(cinfo);
+    ci_destroy_compress(cinfo);
 
     /* free image data */
-    opj_image_destroy(oimage);
+    ci_image_destroy(oimage);
 
     if (cmptparm) {
         free(cmptparm);

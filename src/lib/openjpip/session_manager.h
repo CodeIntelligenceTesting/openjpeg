@@ -73,7 +73,7 @@ session_param_t * gene_session(sessionlist_param_t *sessionlist);
  * @param[in,out] foundchannel  address of the found channel pointer
  * @return                      if the channel is found (true) or not (false)
  */
-OPJ_BOOL search_session_and_channel(char cid[],
+CI_BOOL search_session_and_channel(char cid[],
                                     sessionlist_param_t *sessionlist,
                                     session_param_t **foundsession,
                                     channel_param_t **foundchannel);
@@ -95,7 +95,7 @@ void insert_cachemodel_into_session(session_param_t *session,
  * @param[in] sessionlist session list pointer
  * @return                    if succeeded (true) or failed (false)
  */
-OPJ_BOOL delete_session(session_param_t **session,
+CI_BOOL delete_session(session_param_t **session,
                         sessionlist_param_t *sessionlist);
 
 

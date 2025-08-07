@@ -51,7 +51,7 @@ e58242abc2c6d44df187397c55e6fbff  issue254.jp2_2.pgx
 4093cc34d838780b35a8be410247fa7f  j2k32.j2k_0.pgx
 ce4e556aaa0844b92a92c35c200fc43e  j2k32.j2k_1.pgx
 ea926520f990640862f3fe6616097613  j2k32.j2k_2.pgx
-66b60e866991e03f9a2de18e80d3102b  kakadu_v4-4_openjpegv2_broken.j2k_0.pgx
+66b60e866991e03f9a2de18e80d3102b  kakadu_v4-4_openciv2_broken.j2k_0.pgx
 bee38bdc0dde1a891a8d9650f475db38  kodak_2layers_lrcp.j2c_0.pgx
 dbabd772b1e53959e1e1c4bdf58e0108  kodak_2layers_lrcp.j2c_1.pgx
 65d5ed69d3c994f33d3a9d649ec6f1da  kodak_2layers_lrcp.j2c_2.pgx

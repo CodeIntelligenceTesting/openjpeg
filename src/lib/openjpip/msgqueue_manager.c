@@ -56,12 +56,12 @@
 #define logstream stderr
 #endif /*SERVER*/
 
-msgqueue_param_t * gene_msgqueue(OPJ_BOOL stateless,
+msgqueue_param_t * gene_msgqueue(CI_BOOL stateless,
                                  cachemodel_param_t *cachemodel)
 {
     msgqueue_param_t *msgqueue;
 
-    msgqueue = (msgqueue_param_t *)opj_malloc(sizeof(msgqueue_param_t));
+    msgqueue = (msgqueue_param_t *)ci_malloc(sizeof(msgqueue_param_t));
 
     msgqueue->first = NULL;
     msgqueue->last  = NULL;
@@ -84,14 +84,14 @@ void delete_msgqueue(msgqueue_param_t **msgqueue)
 
     while (ptr) {
         next = ptr->next;
-        opj_free(ptr);
+        ci_free(ptr);
         ptr = next;
     }
     if ((*msgqueue)->stateless && (*msgqueue)->cachemodel) {
         delete_cachemodel(&((*msgqueue)->cachemodel));
     }
 
-    opj_free(*msgqueue);
+    ci_free(*msgqueue);
 }
 
 void print_msgqueue(msgqueue_param_t *msgqueue)
@@ -143,9 +143,9 @@ void enqueue_mainheader(msgqueue_param_t *msgqueue)
     target = cachemodel->target;
     codeidx = target->codeidx;
 
-    msg = (message_param_t *)opj_malloc(sizeof(message_param_t));
+    msg = (message_param_t *)ci_malloc(sizeof(message_param_t));
 
-    msg->last_byte = OPJ_TRUE;
+    msg->last_byte = CI_TRUE;
     msg->in_class_id = 0;
     msg->class_id = MAINHEADER_MSG;
     assert(target->csn >= 0);
@@ -159,7 +159,7 @@ void enqueue_mainheader(msgqueue_param_t *msgqueue)
 
     enqueue_message(msg, msgqueue);
 
-    cachemodel->mhead_model = OPJ_TRUE;
+    cachemodel->mhead_model = CI_TRUE;
 }
 
 void enqueue_tileheader(int tile_id, msgqueue_param_t *msgqueue)
@@ -174,8 +174,8 @@ void enqueue_tileheader(int tile_id, msgqueue_param_t *msgqueue)
     codeidx = target->codeidx;
 
     if (!cachemodel->th_model[ tile_id]) {
-        msg = (message_param_t *)opj_malloc(sizeof(message_param_t));
-        msg->last_byte = OPJ_TRUE;
+        msg = (message_param_t *)ci_malloc(sizeof(message_param_t));
+        msg->last_byte = CI_TRUE;
         assert(tile_id >= 0);
         msg->in_class_id = (Byte8_t)tile_id;
         msg->class_id = TILE_HEADER_MSG;
@@ -185,13 +185,13 @@ void enqueue_tileheader(int tile_id, msgqueue_param_t *msgqueue)
         msg->length = codeidx->tileheader[tile_id]->tlen -
                       2; /* SOT marker segment is removed*/
         msg->aux = 0; /* non exist*/
-        msg->res_offset = codeidx->offset + (OPJ_OFF_T)get_elemOff(codeidx->tilepart, 0,
+        msg->res_offset = codeidx->offset + (CI_OFF_T)get_elemOff(codeidx->tilepart, 0,
                           (Byte8_t)tile_id) + 2; /* skip SOT marker seg*/
         msg->phld = NULL;
         msg->next = NULL;
 
         enqueue_message(msg, msgqueue);
-        cachemodel->th_model[ tile_id] = OPJ_TRUE;
+        cachemodel->th_model[ tile_id] = CI_TRUE;
     }
 }
 
@@ -199,7 +199,7 @@ void enqueue_tile(Byte4_t tile_id, int level, msgqueue_param_t *msgqueue)
 {
     cachemodel_param_t *cachemodel;
     target_param_t *target;
-    OPJ_BOOL *tp_model;
+    CI_BOOL *tp_model;
     Byte8_t numOftparts; /* num of tile parts par tile*/
     Byte8_t numOftiles;
     index_param_t *codeidx;
@@ -230,7 +230,7 @@ void enqueue_tile(Byte4_t tile_id, int level, msgqueue_param_t *msgqueue)
         binLength = get_elemLen(tilepart, i, tile_id);
 
         if (!tp_model[i]) {
-            msg = (message_param_t *)opj_malloc(sizeof(message_param_t));
+            msg = (message_param_t *)ci_malloc(sizeof(message_param_t));
 
             msg->last_byte = (i == numOftparts - 1);
             msg->in_class_id = tile_id;
@@ -240,14 +240,14 @@ void enqueue_tile(Byte4_t tile_id, int level, msgqueue_param_t *msgqueue)
             msg->bin_offset = binOffset;
             msg->length = binLength;
             msg->aux = numOftparts - i;
-            msg->res_offset = codeidx->offset + (OPJ_OFF_T)get_elemOff(tilepart, i,
+            msg->res_offset = codeidx->offset + (CI_OFF_T)get_elemOff(tilepart, i,
                               tile_id)/*-1*/;
             msg->phld = NULL;
             msg->next = NULL;
 
             enqueue_message(msg, msgqueue);
 
-            tp_model[i] = OPJ_TRUE;
+            tp_model[i] = CI_TRUE;
         }
         binOffset += binLength;
     }
@@ -284,7 +284,7 @@ void enqueue_precinct(int seq_id, int tile_id, int comp_id, int layers,
         if (!cachemodel->pp_model[comp_id][tile_id * (int)nmax + seq_id * numOflayers +
                                            layer_id]) {
 
-            msg = (message_param_t *)opj_malloc(sizeof(message_param_t));
+            msg = (message_param_t *)ci_malloc(sizeof(message_param_t));
             msg->last_byte = (layer_id == (numOflayers - 1));
             msg->in_class_id = comp_precinct_id(tile_id, comp_id, seq_id, codeidx->SIZ.Csiz,
                                                 (int)codeidx->SIZ.XTnum * (int) codeidx->SIZ.YTnum);
@@ -293,7 +293,7 @@ void enqueue_precinct(int seq_id, int tile_id, int comp_id, int layers,
             msg->bin_offset = binOffset;
             msg->length = binLength;
             msg->aux = 0;
-            msg->res_offset = codeidx->offset + (OPJ_OFF_T)get_elemOff(precpacket,
+            msg->res_offset = codeidx->offset + (CI_OFF_T)get_elemOff(precpacket,
                               (Byte8_t)(seq_id * numOflayers + layer_id), (Byte8_t)tile_id);
             msg->phld = NULL;
             msg->next = NULL;
@@ -301,7 +301,7 @@ void enqueue_precinct(int seq_id, int tile_id, int comp_id, int layers,
             enqueue_message(msg, msgqueue);
 
             cachemodel->pp_model[comp_id][tile_id * (int)nmax + seq_id * numOflayers +
-                                          layer_id] = OPJ_TRUE;
+                                          layer_id] = CI_TRUE;
         }
         binOffset += binLength;
     }
@@ -347,11 +347,11 @@ void enqueue_metadata(Byte8_t meta_id, msgqueue_param_t *msgqueue)
         enqueue_boxcontents(meta_id, metadata->boxcontents, msgqueue, &binOffset);
     }
 
-    msgqueue->last->last_byte = OPJ_TRUE;
+    msgqueue->last->last_byte = CI_TRUE;
 }
 
 message_param_t * gene_metamsg(Byte8_t meta_id, Byte8_t binoffset,
-                               Byte8_t length, OPJ_OFF_T res_offset, placeholder_param_t *phld, Byte8_t csn);
+                               Byte8_t length, CI_OFF_T res_offset, placeholder_param_t *phld, Byte8_t csn);
 
 void enqueue_box(Byte8_t meta_id, boxlist_param_t *boxlist,
                  msgqueue_param_t *msgqueue, Byte8_t *binOffset)
@@ -403,13 +403,13 @@ void enqueue_boxcontents(Byte8_t meta_id, boxcontents_param_t *boxcontents,
 }
 
 message_param_t * gene_metamsg(Byte8_t meta_id, Byte8_t binOffset,
-                               Byte8_t length, OPJ_OFF_T res_offset, placeholder_param_t *phld, Byte8_t csn)
+                               Byte8_t length, CI_OFF_T res_offset, placeholder_param_t *phld, Byte8_t csn)
 {
     message_param_t *msg;
 
-    msg = (message_param_t *)opj_malloc(sizeof(message_param_t));
+    msg = (message_param_t *)ci_malloc(sizeof(message_param_t));
 
-    msg->last_byte = OPJ_FALSE;
+    msg->last_byte = CI_FALSE;
     msg->in_class_id = meta_id;
     msg->class_id = METADATA_MSG;
     msg->csn = csn;
@@ -561,11 +561,11 @@ void add_body_stream(message_param_t *msg, int fd, int tmpfd)
     }
 
     if (write(tmpfd, data, msg->length) < 1) {
-        opj_free(data);
+        ci_free(data);
         fprintf(FCGI_stderr, "Error: fwrite in add_body_stream()\n");
         return;
     }
-    opj_free(data);
+    ci_free(data);
 }
 
 void add_bigendian_bytestream(Byte8_t code, int bytelength, int tmpfd);
@@ -628,7 +628,7 @@ Byte_t * parse_bin_id_vbas(Byte_t *streamptr, Byte_t *bb, Byte_t *c,
                            Byte8_t *in_class_id);
 Byte_t * parse_vbas(Byte_t *streamptr, Byte8_t *elem);
 
-void parse_JPIPstream(Byte_t *JPIPstream, Byte8_t streamlen, OPJ_OFF_T offset,
+void parse_JPIPstream(Byte_t *JPIPstream, Byte8_t streamlen, CI_OFF_T offset,
                       msgqueue_param_t *msgqueue)
 {
     Byte_t *ptr;  /* stream pointer*/
@@ -640,11 +640,11 @@ void parse_JPIPstream(Byte_t *JPIPstream, Byte8_t streamlen, OPJ_OFF_T offset,
     csn = (Byte8_t) - 1;
     ptr = JPIPstream;
     while ((Byte8_t)(ptr - JPIPstream) < streamlen) {
-        msg = (message_param_t *)opj_malloc(sizeof(message_param_t));
+        msg = (message_param_t *)ci_malloc(sizeof(message_param_t));
 
         ptr = parse_bin_id_vbas(ptr, &bb, &c, &msg->in_class_id);
 
-        msg->last_byte   = c == 1 ? OPJ_TRUE : OPJ_FALSE;
+        msg->last_byte   = c == 1 ? CI_TRUE : CI_FALSE;
 
         if (bb >= 2) {
             ptr = parse_vbas(ptr, &class_id);
@@ -742,14 +742,14 @@ placeholder_param_t * parse_phld(Byte_t *datastream, Byte8_t metalength)
 {
     placeholder_param_t *phld;
 
-    phld = (placeholder_param_t *)opj_malloc(sizeof(placeholder_param_t));
+    phld = (placeholder_param_t *)ci_malloc(sizeof(placeholder_param_t));
 
     phld->LBox = big4(datastream);
     strncpy(phld->TBox, "phld", 4);
     phld->Flags = big4(datastream + 8);
     phld->OrigID = big8(datastream + 12);
     phld->OrigBHlen = (Byte_t)(metalength - 20);
-    phld->OrigBH = (Byte_t *)opj_malloc(phld->OrigBHlen);
+    phld->OrigBH = (Byte_t *)ci_malloc(phld->OrigBHlen);
     memcpy(phld->OrigBH, datastream + 20, phld->OrigBHlen);
     phld->next = NULL;
 
@@ -815,5 +815,5 @@ void delete_message_in_msgqueue(message_param_t **msg,
             msgqueue->last = ptr;
         }
     }
-    opj_free(*msg);
+    ci_free(*msg);
 }

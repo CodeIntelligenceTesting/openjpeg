@@ -41,7 +41,7 @@
 #define logstream stderr
 #endif /*SERVER */
 
-codestream_param_t set_codestream(int fd, OPJ_OFF_T offset, OPJ_SIZE_T length)
+codestream_param_t set_codestream(int fd, CI_OFF_T offset, CI_SIZE_T length)
 {
     codestream_param_t cs;
 
@@ -52,23 +52,23 @@ codestream_param_t set_codestream(int fd, OPJ_OFF_T offset, OPJ_SIZE_T length)
     return cs;
 }
 
-Byte_t * fetch_codestreambytes(codestream_param_t *cs, OPJ_OFF_T offset,
-                               OPJ_SIZE_T size)
+Byte_t * fetch_codestreambytes(codestream_param_t *cs, CI_OFF_T offset,
+                               CI_SIZE_T size)
 {
     return fetch_bytes(cs->fd, cs->offset + offset, size);
 }
 
-Byte_t fetch_codestream1byte(codestream_param_t *cs, OPJ_OFF_T offset)
+Byte_t fetch_codestream1byte(codestream_param_t *cs, CI_OFF_T offset)
 {
     return fetch_1byte(cs->fd, cs->offset + offset);
 }
 
-Byte2_t fetch_codestream2bytebigendian(codestream_param_t *cs, OPJ_OFF_T offset)
+Byte2_t fetch_codestream2bytebigendian(codestream_param_t *cs, CI_OFF_T offset)
 {
     return fetch_2bytebigendian(cs->fd, cs->offset + offset);
 }
 
-Byte4_t fetch_codestream4bytebigendian(codestream_param_t *cs, OPJ_OFF_T offset)
+Byte4_t fetch_codestream4bytebigendian(codestream_param_t *cs, CI_OFF_T offset)
 {
     return fetch_4bytebigendian(cs->fd, cs->offset + offset);
 }

@@ -58,7 +58,7 @@ targetlist_param_t * gene_targetlist(void)
 {
     targetlist_param_t *targetlist;
 
-    targetlist = (targetlist_param_t *)opj_malloc(sizeof(targetlist_param_t));
+    targetlist = (targetlist_param_t *)ci_malloc(sizeof(targetlist_param_t));
 
     targetlist->first = NULL;
     targetlist->last  = NULL;
@@ -99,7 +99,7 @@ target_param_t * gene_target(targetlist_param_t *targetlist, char *targetpath)
         return NULL;
     }
 
-    target = (target_param_t *)opj_malloc(sizeof(target_param_t));
+    target = (target_param_t *)ci_malloc(sizeof(target_param_t));
     snprintf(target->tid, MAX_LENOFTID, "%x-%x", (unsigned int)time(NULL),
              (unsigned int)rand());
     target->targetname = strdup(targetpath);
@@ -114,7 +114,7 @@ target_param_t * gene_target(targetlist_param_t *targetlist, char *targetpath)
     target->csn = last_csn++;
     target->codeidx = jp2idx;
     target->num_of_use = 0;
-    target->jppstream = OPJ_TRUE;
+    target->jppstream = CI_TRUE;
     target->jptstream = isJPTfeasible(*jp2idx);
     target->next = NULL;
 
@@ -162,9 +162,9 @@ void delete_target(target_param_t **target)
     fprintf(logstream, "local log: target: %s deleted\n", (*target)->targetname);
 #endif
 
-    opj_free((*target)->targetname);
+    ci_free((*target)->targetname);
 
-    opj_free(*target);
+    ci_free(*target);
 }
 
 void delete_target_in_list(target_param_t **target,
@@ -199,7 +199,7 @@ void delete_targetlist(targetlist_param_t **targetlist)
         delete_target(&targetPtr);
         targetPtr = targetNext;
     }
-    opj_free(*targetlist);
+    ci_free(*targetlist);
 }
 
 void print_target(target_param_t *target)
@@ -284,10 +284,10 @@ int open_jp2file(const char filepath[], char tmpfname[])
         return -1;
     }
 
-    data = (char *)opj_malloc(12);  /* size of header*/
+    data = (char *)ci_malloc(12);  /* size of header*/
 
     if (read(fd, data, 12) != 12) {
-        opj_free(data);
+        ci_free(data);
         close(fd);
         fprintf(FCGI_stdout, "Reason: Target %s broken (read error)\r\n", filepath);
         return -1;
@@ -295,14 +295,14 @@ int open_jp2file(const char filepath[], char tmpfname[])
 
     if (*data || *(data + 1) || *(data + 2) ||
             *(data + 3) != 12 || strncmp(data + 4, "jP  \r\n\x87\n", 8)) {
-        opj_free(data);
+        ci_free(data);
         close(fd);
         fprintf(FCGI_stdout, "Reason: No JPEG 2000 Signature box in target %s\r\n",
                 filepath);
         return -1;
     }
 
-    opj_free(data);
+    ci_free(data);
 
     return fd;
 }

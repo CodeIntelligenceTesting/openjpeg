@@ -45,7 +45,7 @@
 #endif /*SERVER*/
 
 
-boxheader_param_t * gene_boxheader(int fd, OPJ_OFF_T offset)
+boxheader_param_t * gene_boxheader(int fd, CI_OFF_T offset)
 {
     Byte8_t boxlen;
     Byte_t headlen;
@@ -71,7 +71,7 @@ boxheader_param_t * gene_boxheader(int fd, OPJ_OFF_T offset)
     return boxheader;
 }
 
-boxheader_param_t * gene_childboxheader(box_param_t *superbox, OPJ_OFF_T offset)
+boxheader_param_t * gene_childboxheader(box_param_t *superbox, CI_OFF_T offset)
 {
     return gene_boxheader(superbox->fd, get_DBoxoff(superbox) + offset);
 }

@@ -52,7 +52,7 @@
 #if wxUSE_LIBOPENJPEG
 
 #include "wx/image.h"
-#include "libopenjpeg/openjpeg.h"
+#include "libopenci/openci.h"
 
 #define wxBITMAP_TYPE_MXF   51
 

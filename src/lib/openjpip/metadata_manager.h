@@ -35,7 +35,7 @@
 #include "placeholder_manager.h"
 
 typedef struct boxcontents_param {
-    OPJ_OFF_T offset; /**< byte position of the box contents in the file*/
+    CI_OFF_T offset; /**< byte position of the box contents in the file*/
     Byte8_t length; /**< length of the box contents*/
 } boxcontents_param_t;
 
@@ -106,7 +106,7 @@ void delete_metadata(metadata_param_t **metadata);
  *
  * @return pointer to the box contents
  */
-boxcontents_param_t * gene_boxcontents(OPJ_OFF_T offset, OPJ_SIZE_T length);
+boxcontents_param_t * gene_boxcontents(CI_OFF_T offset, CI_SIZE_T length);
 
 /**
  * print metadata-bin parameters

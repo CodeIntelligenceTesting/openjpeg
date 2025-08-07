@@ -33,7 +33,7 @@
 
 #include "byte_manager.h"
 #include "sock_manager.h"
-#include "opj_includes.h"
+#include "ci_includes.h"
 
 #define NUM_OF_MSGTYPES 9
 typedef enum eMSGTYPE { JPIPSTREAM, PNMREQ, XMLREQ, TIDREQ, CIDREQ, CIDDST, SIZREQ, JP2SAVE, QUIT, MSGERROR} msgtype_t;
@@ -57,7 +57,7 @@ msgtype_t identify_clientmsg(SOCKET connected_socket);
  * @return                       JPT- JPP- codestream
  */
 Byte_t * receive_JPIPstream(SOCKET connected_socket, char **target, char **tid,
-                            char **cid, OPJ_SIZE_T *streamlen);
+                            char **cid, CI_SIZE_T *streamlen);
 
 /**
  * send PGM/PPM image stream to the client
@@ -80,7 +80,7 @@ void send_PNMstream(SOCKET connected_socket, Byte_t *pnmstream,
  * @param [in]  length           length of the xml data stream
  */
 void send_XMLstream(SOCKET connected_socket, Byte_t *xmlstream,
-                    OPJ_SIZE_T length);
+                    CI_SIZE_T length);
 
 /**
  * send TID data stream to the client
@@ -90,7 +90,7 @@ void send_XMLstream(SOCKET connected_socket, Byte_t *xmlstream,
  * @param [in]  tidlen           length of the tid string
  */
 void send_TIDstream(SOCKET connected_socket, const char *tid,
-                    OPJ_SIZE_T tidlen);
+                    CI_SIZE_T tidlen);
 
 /**
  * send CID data stream to the client
@@ -100,7 +100,7 @@ void send_TIDstream(SOCKET connected_socket, const char *tid,
  * @param [in]  cidlen           length of the cid string
  */
 void send_CIDstream(SOCKET connected_socket, const char *cid,
-                    OPJ_SIZE_T cidlen);
+                    CI_SIZE_T cidlen);
 
 /**
  * send SIZ data stream to the client
@@ -118,12 +118,12 @@ void send_SIZstream(SOCKET connected_socket, unsigned int width,
  * @param [in]  connected_socket file descriptor of the connected socket
  * @param [in]  succeed          whether if the requested process succeeded
  */
-void response_signal(SOCKET connected_socket, OPJ_BOOL succeed);
+void response_signal(SOCKET connected_socket, CI_BOOL succeed);
 
 #endif /* !IMGSOCK_MANAGER_H_ */
 
 /*! \file
- * PROTOCOL specification to communicate with opj_dec_server
+ * PROTOCOL specification to communicate with ci_dec_server
  *
  *\section sec1 JPIP-stream
  * Cache JPT- JPP- stream in server
@@ -174,7 +174,7 @@ void response_signal(SOCKET connected_socket, OPJ_BOOL succeed);
  * server -> client: 1 or 0 (of 1Byte response signal)
  *
  *\section sec9 QUIT
- * Quit the opj_dec_server program
+ * Quit the ci_dec_server program
  *
  * client -> server: quit or QUIT
  */

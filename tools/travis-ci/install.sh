@@ -4,11 +4,11 @@
 
 #if cygwin, check path
 case ${MACHTYPE} in
-	*cygwin*) OPJ_CI_IS_CYGWIN=1;;
+	*cygwin*) CI_CI_IS_CYGWIN=1;;
 	*) ;;
 esac
 
-if [ "${OPJ_CI_IS_CYGWIN:-}" == "1" ]; then
+if [ "${CI_CI_IS_CYGWIN:-}" == "1" ]; then
 	# PATH is not yet set up
 	export PATH=$PATH:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
 fi
@@ -31,30 +31,30 @@ trap exit_handler EXIT
 trap exit ERR
 
 # We don't need anything for coverity scan builds. ABI check is managed in abi-check.sh
-if [ "${COVERITY_SCAN_BRANCH:-}" == "1" ] || [ "${OPJ_CI_ABI_CHECK:-}" == "1" ]; then
+if [ "${COVERITY_SCAN_BRANCH:-}" == "1" ] || [ "${CI_CI_ABI_CHECK:-}" == "1" ]; then
 	exit 0
 fi
 
-if [ "${OPJ_CI_SKIP_TESTS:-}" != "1" ]; then
+if [ "${CI_CI_SKIP_TESTS:-}" != "1" ]; then
 
-	OPJ_SOURCE_DIR=$(cd $(dirname $0)/../.. && pwd)
+	CI_SOURCE_DIR=$(cd $(dirname $0)/../.. && pwd)
 
 	# We need test data
 	if [ "${GITHUB_HEAD_REF:-}" != "" ]; then
-		OPJ_DATA_BRANCH=${GITHUB_HEAD_REF}
+		CI_DATA_BRANCH=${GITHUB_HEAD_REF}
 	elif [ "${TRAVIS_BRANCH:-}" != "" ]; then
-		OPJ_DATA_BRANCH=${TRAVIS_BRANCH}
+		CI_DATA_BRANCH=${TRAVIS_BRANCH}
 	elif [ "${APPVEYOR_REPO_BRANCH:-}" != "" ]; then
-		OPJ_DATA_BRANCH=${APPVEYOR_REPO_BRANCH}
+		CI_DATA_BRANCH=${APPVEYOR_REPO_BRANCH}
 	else
-		OPJ_DATA_BRANCH=$(git -C ${OPJ_SOURCE_DIR} branch | grep '*' | tr -d '*[[:blank:]]') #default to same branch as we're setting up
+		CI_DATA_BRANCH=$(git -C ${CI_SOURCE_DIR} branch | grep '*' | tr -d '*[[:blank:]]') #default to same branch as we're setting up
 	fi
-	OPJ_DATA_HAS_BRANCH=$(git ls-remote --heads https://github.com/uclouvain/openjpeg-data ${OPJ_DATA_BRANCH} | wc -l)
-	if [ ${OPJ_DATA_HAS_BRANCH} -eq 0 ]; then
-		OPJ_DATA_BRANCH=master #default to master
+	CI_DATA_HAS_BRANCH=$(git ls-remote --heads https://github.com/uclouvain/openci-data ${CI_DATA_BRANCH} | wc -l)
+	if [ ${CI_DATA_HAS_BRANCH} -eq 0 ]; then
+		CI_DATA_BRANCH=master #default to master
 	fi
-	echo "Cloning openjpeg-data from ${OPJ_DATA_BRANCH} branch"
-	git clone -v --depth=1 --branch=${OPJ_DATA_BRANCH} https://github.com/uclouvain/openjpeg-data data
+	echo "Cloning openci-data from ${CI_DATA_BRANCH} branch"
+	git clone -v --depth=1 --branch=${CI_DATA_BRANCH} https://github.com/uclouvain/openci-data data
 
 	# We need jpylyzer for the test suite
     JPYLYZER_VERSION="1.17.0"    
@@ -73,12 +73,12 @@ if [ "${OPJ_CI_SKIP_TESTS:-}" != "1" ]; then
 		chmod +x jpylyzer/jpylyzer.py
 	fi
 
-	# When OPJ_NONCOMMERCIAL=1, kakadu trial binaries are used for testing. Here's the copyright notice from kakadu:
+	# When CI_NONCOMMERCIAL=1, kakadu trial binaries are used for testing. Here's the copyright notice from kakadu:
 	# Copyright is owned by NewSouth Innovations Pty Limited, commercial arm of the UNSW Australia in Sydney.
 	# You are free to trial these executables and even to re-distribute them, 
 	# so long as such use or re-distribution is accompanied with this copyright notice and is not for commercial gain.
 	# Note: Binaries can only be used for non-commercial purposes.
-	if [ "${OPJ_NONCOMMERCIAL:-}" == "1" ]; then
+	if [ "${CI_NONCOMMERCIAL:-}" == "1" ]; then
 		if [ "${TRAVIS_OS_NAME:-}" == "linux" -o "${RUNNER_OS:-}" == "Linux" ] || uname -s | grep -i Linux &> /dev/null; then
 			echo "Retrieving Kakadu"
 			wget -q http://kakadusoftware.com/wp-content/uploads/KDU841_Demo_Apps_for_Linux-x86-64_231117.zip
@@ -113,6 +113,6 @@ if [ "${OPJ_CI_SKIP_TESTS:-}" != "1" ]; then
 	fi
 fi
 
-if [ "${OPJ_CI_CHECK_STYLE:-}" == "1" ]; then
+if [ "${CI_CI_CHECK_STYLE:-}" == "1" ]; then
     pip install --user autopep8
 fi

@@ -34,28 +34,28 @@
 #include <assert.h>
 #include <limits.h>
 #include "jp2k_decoder.h"
-#include "openjpeg.h"
+#include "openci.h"
 
 
 static void error_callback(const char *msg, void *client_data);
 static void warning_callback(const char *msg, void *client_data);
 static void info_callback(const char *msg, void *client_data);
 
-static Byte_t * imagetopnm(opj_image_t *image, ihdrbox_param_t **ihdrbox);
+static Byte_t * imagetopnm(ci_image_t *image, ihdrbox_param_t **ihdrbox);
 
 Byte_t * j2k_to_pnm(const char *fn, ihdrbox_param_t **ihdrbox)
 {
     Byte_t *pnmstream = NULL;
-    opj_dparameters_t parameters; /* decompression parameters */
-    opj_image_t *image = NULL;
-    opj_codec_t *l_codec = NULL;  /* handle to a decompressor */
-    opj_stream_t *l_stream = NULL;
+    ci_dparameters_t parameters; /* decompression parameters */
+    ci_image_t *image = NULL;
+    ci_codec_t *l_codec = NULL;  /* handle to a decompressor */
+    ci_stream_t *l_stream = NULL;
 
     /* set decoding parameters to default values */
-    opj_set_default_decoder_parameters(&parameters);
+    ci_set_default_decoder_parameters(&parameters);
 
     /* set a byte stream */
-    l_stream = opj_stream_create_default_file_stream(fn, OPJ_TRUE);
+    l_stream = ci_stream_create_default_file_stream(fn, CI_TRUE);
     if (!l_stream) {
         fprintf(stderr, "ERROR -> failed to create the stream from the file\n");
         return NULL;
@@ -66,55 +66,55 @@ Byte_t * j2k_to_pnm(const char *fn, ihdrbox_param_t **ihdrbox)
 
     /* JPEG-2000 codestream */
     /* get a decoder handle */
-    l_codec = opj_create_decompress(OPJ_CODEC_J2K);
+    l_codec = ci_create_decompress(CI_CODEC_J2K);
 
     /* catch events using our callbacks and give a local context */
-    opj_set_info_handler(l_codec, info_callback, 00);
-    opj_set_warning_handler(l_codec, warning_callback, 00);
-    opj_set_error_handler(l_codec, error_callback, 00);
+    ci_set_info_handler(l_codec, info_callback, 00);
+    ci_set_warning_handler(l_codec, warning_callback, 00);
+    ci_set_error_handler(l_codec, error_callback, 00);
 
     /* setup the decoder decoding parameters using user parameters */
-    if (!opj_setup_decoder(l_codec, &parameters)) {
+    if (!ci_setup_decoder(l_codec, &parameters)) {
         fprintf(stderr, "ERROR -> j2k_dump: failed to setup the decoder\n");
-        opj_stream_destroy(l_stream);
-        opj_destroy_codec(l_codec);
+        ci_stream_destroy(l_stream);
+        ci_destroy_codec(l_codec);
         return NULL;
     }
 
     /* Read the main header of the codestream and if necessary the JP2 boxes*/
-    if (! opj_read_header(l_stream, l_codec, &image)) {
+    if (! ci_read_header(l_stream, l_codec, &image)) {
         fprintf(stderr, "ERROR -> j2k_to_image: failed to read the header\n");
-        opj_stream_destroy(l_stream);
-        opj_destroy_codec(l_codec);
-        opj_image_destroy(image);
+        ci_stream_destroy(l_stream);
+        ci_destroy_codec(l_codec);
+        ci_image_destroy(image);
         return NULL;
     }
 
-#ifdef TODO /*decode area could be set from j2k_to_pnm call, modify the protocol between JPIP viewer and opj_dec_server*/
-    if (! opj_set_decode_area(l_codec, image, parameters.DA_x0, parameters.DA_y0,
+#ifdef TODO /*decode area could be set from j2k_to_pnm call, modify the protocol between JPIP viewer and ci_dec_server*/
+    if (! ci_set_decode_area(l_codec, image, parameters.DA_x0, parameters.DA_y0,
                               parameters.DA_x1, parameters.DA_y1)) {
         fprintf(stderr, "ERROR -> j2k_to_image: failed to set the decoded area\n");
-        opj_stream_destroy(l_stream);
-        opj_destroy_codec(l_codec);
-        opj_image_destroy(image);
+        ci_stream_destroy(l_stream);
+        ci_destroy_codec(l_codec);
+        ci_image_destroy(image);
         return NULL;
     }
 #endif /*TODO*/
 
     /* Get the decoded image */
-    if (!(opj_decode(l_codec, l_stream, image) &&
-            opj_end_decompress(l_codec, l_stream))) {
+    if (!(ci_decode(l_codec, l_stream, image) &&
+            ci_end_decompress(l_codec, l_stream))) {
         fprintf(stderr, "ERROR -> j2k_to_image: failed to decode image!\n");
-        opj_stream_destroy(l_stream);
-        opj_destroy_codec(l_codec);
-        opj_image_destroy(image);
+        ci_stream_destroy(l_stream);
+        ci_destroy_codec(l_codec);
+        ci_image_destroy(image);
         return NULL;
     }
 
     fprintf(stderr, "image is decoded!\n");
 
     /* close the byte stream */
-    opj_stream_destroy(l_stream);
+    ci_stream_destroy(l_stream);
 
     /* create output image */
     /* ------------------- */
@@ -124,11 +124,11 @@ Byte_t * j2k_to_pnm(const char *fn, ihdrbox_param_t **ihdrbox)
 
     /* free remaining structures */
     if (l_codec) {
-        opj_destroy_codec(l_codec);
+        ci_destroy_codec(l_codec);
     }
 
     /* free image data structure */
-    opj_image_destroy(image);
+    ci_image_destroy(image);
 
     return pnmstream;
 }
@@ -161,12 +161,12 @@ static void info_callback(const char *msg, void *client_data)
 }
 
 
-static Byte_t * imagetopnm(opj_image_t *image, ihdrbox_param_t **ihdrbox)
+static Byte_t * imagetopnm(ci_image_t *image, ihdrbox_param_t **ihdrbox)
 {
-    OPJ_UINT32 adjustR, adjustG = 0, adjustB = 0;
-    OPJ_SIZE_T datasize;
+    CI_UINT32 adjustR, adjustG = 0, adjustB = 0;
+    CI_SIZE_T datasize;
     Byte_t *pix = NULL, *ptr = NULL;
-    OPJ_UINT32 i;
+    CI_UINT32 i;
 
     if (*ihdrbox) {
         if ((*ihdrbox)->nc != image->numcomps) {

@@ -66,7 +66,7 @@ SOCKET accept_socket(SOCKET listening_socket);
  * @param [out] buf              string to be stored
  * @return                       red size
  */
-OPJ_SIZE_T receive_line(SOCKET connected_socket, char *buf);
+CI_SIZE_T receive_line(SOCKET connected_socket, char *buf);
 
 /**
  * receive a string line (ending with '\n') from client, return malloc string
@@ -83,7 +83,7 @@ char * receive_string(SOCKET connected_socket);
  * @param [in]  length           length of the receiving stream
  * @return                       pointer to the data stream (memory allocated), NULL if failed
  */
-void * receive_stream(SOCKET connected_socket, OPJ_SIZE_T length);
+void * receive_stream(SOCKET connected_socket, CI_SIZE_T length);
 
 /**
  * send data stream to client
@@ -93,7 +93,7 @@ void * receive_stream(SOCKET connected_socket, OPJ_SIZE_T length);
  * @param [in]  length           length of data stream
  */
 void send_stream(SOCKET connected_socket, const void *stream,
-                 OPJ_SIZE_T length);
+                 CI_SIZE_T length);
 
 /**
  * close socket

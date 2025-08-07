@@ -36,11 +36,11 @@
  * ( For more info about JPIP, check the website: http://www.jpeg.org/jpeg2000/j2kpart9.html)\n
  *
  * This whole documents covers the following six programs.\n
- * - opj_server.c          JPIP server supporting HTTP connection and JPT/JPP-stream
- * - opj_dec_server.c      Server to decode JPT/JPP-stream and communicate locally with JPIP client, which is coded in java
- * - opj_jpip_addxml.c     To Embed metadata into JP2 file
- * - opj_jpip_transcode.c  To Convert JPT/JPP-stream to JP2 or J2K
- * - opj_jpip_test.c       To test index code format of a JP2 file
+ * - ci_server.c          JPIP server supporting HTTP connection and JPT/JPP-stream
+ * - ci_dec_server.c      Server to decode JPT/JPP-stream and communicate locally with JPIP client, which is coded in java
+ * - ci_jpip_addxml.c     To Embed metadata into JP2 file
+ * - ci_jpip_transcode.c  To Convert JPT/JPP-stream to JP2 or J2K
+ * - ci_jpip_test.c       To test index code format of a JP2 file
  *
  * \section License
  * This software is released under the BSD license, anybody can use or modify the library, even for commercial applications.\n
@@ -57,18 +57,18 @@
  *
  *
  * \section compilenotes Compiling Notes
- * When you are making opj_server, set anything (e.g. yes) to the parameter jpipserver to define itself in the Makefile, which enables to make it in server mode.\n
+ * When you are making ci_server, set anything (e.g. yes) to the parameter jpipserver to define itself in the Makefile, which enables to make it in server mode.\n
  * Otherwise do not define (or do not set to) the parameter jpipserver.\n
  * Be sure that any object files and library file libopenjpip.a are not reused to compile in the two different mode (server mode and non server mode).\n
  * In other words, do make clean before making new targets which are in different modes as previous make.\n
  *
  * 
  * \section sysarchtect System Architecture
- * JPIP protocol is implemented between the JPIP server program (opj_server) and the JPIP client java program (opj_viewer).\n
+ * JPIP protocol is implemented between the JPIP server program (ci_server) and the JPIP client java program (ci_viewer).\n
  * Figure below represents the overview of our system architecture.\n
  * The JPIP server parses JPIP query and sends corresponding JPT/JPP-stream.
  * The JPIP client viewer is an image viewer with GUI to publish JPIP requests and receive JPT/JPP-stream.\n
- * Particularly, our system has the image decoding module implemented on a server (opj_dec_server, Image decoding Server). 
+ * Particularly, our system has the image decoding module implemented on a server (ci_dec_server, Image decoding Server). 
  * Image decoding Server and JPIP client viewer communicate closely. 
  * This specific architecture enables sharing cache of image codestream data among all viewers connected to the same Image decoding Server not only locally but also remotely.
  *

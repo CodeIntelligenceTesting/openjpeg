@@ -59,8 +59,8 @@
 // Licence:     wxWindows license
 /////////////////////////////////////////////////////////////////////////////
 
-#ifndef __OPJ_VIEWER_H__
-#define __OPJ_VIEWER_H__
+#ifndef __CI_VIEWER_H__
+#define __CI_VIEWER_H__
 
 // For compilers that support precompilation, includes "wx/wx.h".
 #include "wx/wxprec.h"
@@ -106,7 +106,7 @@
 #include "wx/toolbar.h"
 #include "wx/artprov.h"
 
-#include "openjp2/openjpeg.h"
+#include "oci2/openci.h"
 
 //#include "imagj2k.h"
 //#include "imagjp2.h"
@@ -135,29 +135,29 @@ typedef unsigned long long int8byte;
 #endif
 #endif
 
-#define OPJ_APPLICATION             wxT("OPJViewer")
-#define OPJ_APPLICATION_NAME        wxT("OpenJPEG Viewer")
-#define OPJ_APPLICATION_VERSION     wxT("0.4 beta")
-#define OPJ_APPLICATION_TITLEBAR    OPJ_APPLICATION_NAME wxT(" ") OPJ_APPLICATION_VERSION
-#define OPJ_APPLICATION_COPYRIGHT   wxT("(C) 2007-2008, Giuseppe Baruffa")
-#define OPJ_APPLICATION_VENDOR      wxT("OpenJPEG")
+#define CI_APPLICATION             wxT("CIViewer")
+#define CI_APPLICATION_NAME        wxT("OpenJPEG Viewer")
+#define CI_APPLICATION_VERSION     wxT("0.4 beta")
+#define CI_APPLICATION_TITLEBAR    CI_APPLICATION_NAME wxT(" ") CI_APPLICATION_VERSION
+#define CI_APPLICATION_COPYRIGHT   wxT("(C) 2007-2008, Giuseppe Baruffa")
+#define CI_APPLICATION_VENDOR      wxT("OpenJPEG")
 
 #ifdef __WXMSW__
-#define OPJ_APPLICATION_PLATFORM    wxT("Windows")
+#define CI_APPLICATION_PLATFORM    wxT("Windows")
 #endif
 
 #ifdef __WXGTK__
-#define OPJ_APPLICATION_PLATFORM    wxT("Linux")
+#define CI_APPLICATION_PLATFORM    wxT("Linux")
 #endif
 
-#define OPJ_FRAME_WIDTH   800
-#define OPJ_FRAME_HEIGHT  600
+#define CI_FRAME_WIDTH   800
+#define CI_FRAME_HEIGHT  600
 
-#define OPJ_BROWSER_WIDTH 300
-#define OPJ_PEEKER_HEIGHT 130
+#define CI_BROWSER_WIDTH 300
+#define CI_PEEKER_HEIGHT 130
 
-#define OPJ_CANVAS_BORDER 10
-#define OPJ_CANVAS_COLOUR *wxWHITE
+#define CI_CANVAS_BORDER 10
+#define CI_CANVAS_COLOUR *wxWHITE
 
 
 
@@ -169,22 +169,22 @@ typedef unsigned long long int8byte;
 #endif // USE_JPWL
 
 
-class OPJDecoThread;
-class OPJEncoThread;
-class OPJParseThread;
+class CIDecoThread;
+class CIEncoThread;
+class CIParseThread;
 WX_DEFINE_ARRAY_PTR(wxThread *, wxArrayThread);
-class OPJChildFrame;
+class CIChildFrame;
 
 //////////////////////////////////
 // this is our main application //
 //////////////////////////////////
-class OPJViewerApp: public wxApp
+class CIViewerApp: public wxApp
 {
     // public methods and variables
 public:
 
     // class constructor
-    OPJViewerApp()
+    CIViewerApp()
     {
         m_showImages = true;
         m_showButtons = false;
@@ -210,7 +210,7 @@ public:
     // crit section protects access to all of the arrays below
     wxCriticalSection m_deco_critsect, m_parse_critsect, m_enco_critsect;
 
-    // semaphore used to wait for the threads to exit, see OPJFrame::OnQuit()
+    // semaphore used to wait for the threads to exit, see CIFrame::OnQuit()
     wxSemaphore m_deco_semAllDone, m_parse_semAllDone, m_enco_semAllDone;
 
     // the last exiting thread should post to m_semAllDone if this is true
@@ -255,7 +255,7 @@ public:
     int m_browserwidth, m_peekerheight;
 
     // application configuration
-    wxConfig *OPJconfig;
+    wxConfig *CIconfig;
 
     // private methods and variables
 private:
@@ -263,18 +263,18 @@ private:
 
 };
 
-DECLARE_APP(OPJViewerApp)
+DECLARE_APP(CIViewerApp)
 
 ///////////////////////////////////////////
 // this canvas is used to draw the image //
 ///////////////////////////////////////////
-class OPJCanvas: public wxScrolledWindow
+class CICanvas: public wxScrolledWindow
 {
     // public methods and variables
 public:
 
     // class constructor
-    OPJCanvas(wxFileName fname, wxWindow *parent, const wxPoint& pos,
+    CICanvas(wxFileName fname, wxWindow *parent, const wxPoint& pos,
               const wxSize& size);
 
     virtual void OnDraw(wxDC& dc);
@@ -292,11 +292,11 @@ public:
 
     void OnThreadSignal(wxCommandEvent& event);
 
-    OPJDecoThread *CreateDecoThread(void);
-    OPJEncoThread *CreateEncoThread(void);
+    CIDecoThread *CreateDecoThread(void);
+    CIEncoThread *CreateEncoThread(void);
 
 
-    OPJChildFrame *m_childframe;
+    CIChildFrame *m_childframe;
 
     wxBitmap  m_image, m_image100;
     wxFileName m_fname, m_savename;
@@ -308,13 +308,13 @@ public:
 ///////////////////////////////////////////////////
 // the data associated to each tree leaf or node //
 ///////////////////////////////////////////////////
-class OPJMarkerData : public wxTreeItemData
+class CIMarkerData : public wxTreeItemData
 {
     // public methods and variables
 public:
 
     // class constructor
-    OPJMarkerData(const wxString& desc, const wxString& fname = wxT(""),
+    CIMarkerData(const wxString& desc, const wxString& fname = wxT(""),
                   wxFileOffset start = 0, wxFileOffset length = 0) : m_desc(desc),
         m_filestring(fname)
     {
@@ -340,7 +340,7 @@ private:
 };
 
 
-class OPJMarkerTree : public wxTreeCtrl
+class CIMarkerTree : public wxTreeCtrl
 {
 public:
     enum {
@@ -351,14 +351,14 @@ public:
         TreeCtrlIcon_FolderOpened
     };
 
-    OPJMarkerTree() { };
-    OPJMarkerTree(wxWindow *parent, OPJChildFrame *subframe, wxFileName fname,
+    CIMarkerTree() { };
+    CIMarkerTree(wxWindow *parent, CIChildFrame *subframe, wxFileName fname,
                   wxString name, const wxWindowID id,
                   const wxPoint& pos, const wxSize& size,
                   long style);
-    virtual ~OPJMarkerTree() {};
-    OPJParseThread *CreateParseThread(wxTreeItemId parentid = 0x00,
-                                      OPJChildFrame *subframe = NULL);
+    virtual ~CIMarkerTree() {};
+    CIParseThread *CreateParseThread(wxTreeItemId parentid = 0x00,
+                                      CIChildFrame *subframe = NULL);
     void WriteText(const wxString& text)
     {
         wxMutexGuiEnter();
@@ -368,7 +368,7 @@ public:
 
     wxFileName m_fname;
     wxTextCtrl *m_peektextCtrl;
-    OPJChildFrame *m_childframe;
+    CIChildFrame *m_childframe;
 
     /*void OnBeginDrag(wxTreeEvent& event);
     void OnBeginRDrag(wxTreeEvent& event);
@@ -442,27 +442,27 @@ private:
     //     if you want your overloaded OnCompareItems() to be called.
     //     OTOH, if you don't want it you may omit the next line - this will
     //     make default (alphabetical) sorting much faster under wxMSW.
-    DECLARE_DYNAMIC_CLASS(OPJMarkerTree)
+    DECLARE_DYNAMIC_CLASS(CIMarkerTree)
     DECLARE_EVENT_TABLE()
 };
 
 // this hash map stores all the trees of currently opened images, with an integer key
-WX_DECLARE_HASH_MAP(int, OPJMarkerTree*, wxIntegerHash, wxIntegerEqual,
-                    OPJMarkerTreeHash);
+WX_DECLARE_HASH_MAP(int, CIMarkerTree*, wxIntegerHash, wxIntegerEqual,
+                    CIMarkerTreeHash);
 
 // this hash map stores all the children of currently opened images, with an integer key
-WX_DECLARE_HASH_MAP(int, OPJChildFrame*, wxIntegerHash, wxIntegerEqual,
-                    OPJChildFrameHash);
+WX_DECLARE_HASH_MAP(int, CIChildFrame*, wxIntegerHash, wxIntegerEqual,
+                    CIChildFrameHash);
 
 // Define a new frame
-class OPJFrame: public wxMDIParentFrame
+class CIFrame: public wxMDIParentFrame
 {
 public:
 
-    OPJFrame(wxWindow *parent, const wxWindowID id, const wxString& title,
+    CIFrame(wxWindow *parent, const wxWindowID id, const wxString& title,
              const wxPoint& pos, const wxSize& size, const long style);
 
-    ~OPJFrame(void);
+    ~CIFrame(void);
     void OnSize(wxSizeEvent& WXUNUSED(event));
     void OnAbout(wxCommandEvent& WXUNUSED(event));
     void OnFileOpen(wxCommandEvent& WXUNUSED(event));
@@ -494,11 +494,11 @@ public:
     void OpenFiles(wxArrayString paths, wxArrayString filenames);
     void SaveFile(wxArrayString paths, wxArrayString filenames);
     void OnNotebook(wxNotebookEvent& event);
-    void Rescale(int scale, OPJChildFrame *child);
+    void Rescale(int scale, CIChildFrame *child);
     void OnThreadLogmsg(wxCommandEvent& event);
 
-    OPJMarkerTreeHash m_treehash;
-    OPJChildFrameHash m_childhash;
+    CIMarkerTreeHash m_treehash;
+    CIChildFrameHash m_childhash;
     wxSashLayoutWindow* markerTreeWindow;
     wxSashLayoutWindow* loggingWindow;
     wxToolBar* tool_bar;
@@ -524,20 +524,20 @@ protected:
     DECLARE_EVENT_TABLE()
 };
 
-class OPJChildFrame: public wxMDIChildFrame
+class CIChildFrame: public wxMDIChildFrame
 {
 public:
-    OPJCanvas *m_canvas;
-    OPJChildFrame(OPJFrame *parent, wxFileName fname, int winnumber,
+    CICanvas *m_canvas;
+    CIChildFrame(CIFrame *parent, wxFileName fname, int winnumber,
                   const wxString& title, const wxPoint& pos, const wxSize& size,
                   const long style);
-    ~OPJChildFrame(void);
+    ~CIChildFrame(void);
     void OnActivate(wxActivateEvent& event);
     /*void OnQuit(wxCommandEvent& WXUNUSED(event));*/
     void OnClose(wxCloseEvent& event);
     void OnGotFocus(wxFocusEvent& event);
     void OnLostFocus(wxFocusEvent& event);
-    OPJFrame *m_frame;
+    CIFrame *m_frame;
     wxFileName m_fname;
     int m_winnumber;
 
@@ -548,39 +548,39 @@ public:
 
 // frame and main menu ids
 enum {
-    OPJFRAME_FILEEXIT = wxID_EXIT,
-    OPJFRAME_HELPABOUT = wxID_ABOUT,
-    OPJFRAME_FILEOPEN,
-    OPJFRAME_MEMORYOPEN,
-    OPJFRAME_FILESAVEAS,
-    OPJFRAME_FILETOGGLEB,
-    OPJFRAME_FILETOGGLEP,
-    OPJFRAME_FILETOGGLET,
-    OPJFRAME_VIEWZOOM,
-    OPJFRAME_VIEWFIT,
-    OPJFRAME_VIEWRELOAD,
-    OPJFRAME_VIEWPREVFRAME,
-    OPJFRAME_VIEWHOMEFRAME,
-    OPJFRAME_VIEWNEXTFRAME,
-    OPJFRAME_VIEWLESSLAYERS,
-    OPJFRAME_VIEWALLLAYERS,
-    OPJFRAME_VIEWMORELAYERS,
-    OPJFRAME_VIEWLESSRES,
-    OPJFRAME_VIEWFULLRES,
-    OPJFRAME_VIEWMORERES,
-    OPJFRAME_VIEWPREVCOMP,
-    OPJFRAME_VIEWALLCOMPS,
-    OPJFRAME_VIEWNEXTCOMP,
-    OPJFRAME_FILECLOSE,
-    OPJFRAME_SETSENCO,
-    OPJFRAME_SETSDECO,
+    CIFRAME_FILEEXIT = wxID_EXIT,
+    CIFRAME_HELPABOUT = wxID_ABOUT,
+    CIFRAME_FILEOPEN,
+    CIFRAME_MEMORYOPEN,
+    CIFRAME_FILESAVEAS,
+    CIFRAME_FILETOGGLEB,
+    CIFRAME_FILETOGGLEP,
+    CIFRAME_FILETOGGLET,
+    CIFRAME_VIEWZOOM,
+    CIFRAME_VIEWFIT,
+    CIFRAME_VIEWRELOAD,
+    CIFRAME_VIEWPREVFRAME,
+    CIFRAME_VIEWHOMEFRAME,
+    CIFRAME_VIEWNEXTFRAME,
+    CIFRAME_VIEWLESSLAYERS,
+    CIFRAME_VIEWALLLAYERS,
+    CIFRAME_VIEWMORELAYERS,
+    CIFRAME_VIEWLESSRES,
+    CIFRAME_VIEWFULLRES,
+    CIFRAME_VIEWMORERES,
+    CIFRAME_VIEWPREVCOMP,
+    CIFRAME_VIEWALLCOMPS,
+    CIFRAME_VIEWNEXTCOMP,
+    CIFRAME_FILECLOSE,
+    CIFRAME_SETSENCO,
+    CIFRAME_SETSDECO,
 
-    OPJFRAME_BROWSEWIN = 10000,
-    OPJFRAME_LOGWIN,
-    OPJFRAME_TOOLBAR,
+    CIFRAME_BROWSEWIN = 10000,
+    CIFRAME_LOGWIN,
+    CIFRAME_TOOLBAR,
 
-    OPJFRAME_THREADLOGMSG,
-    OPJCANVAS_THREADSIGNAL
+    CIFRAME_THREADLOGMSG,
+    CICANVAS_THREADSIGNAL
 };
 
 
@@ -634,10 +634,10 @@ enum {
     LEFT_NOTEBOOK_ID
 };
 
-class OPJEncoThread : public wxThread
+class CIEncoThread : public wxThread
 {
 public:
-    OPJEncoThread(OPJCanvas *canvas);
+    CIEncoThread(CICanvas *canvas);
 
     // thread execution starts here
     virtual void *Entry();
@@ -651,13 +651,13 @@ public:
 
 public:
     unsigned m_count;
-    OPJCanvas *m_canvas;
+    CICanvas *m_canvas;
 };
 
-class OPJDecoThread : public wxThread
+class CIDecoThread : public wxThread
 {
 public:
-    OPJDecoThread(OPJCanvas *canvas);
+    CIDecoThread(CICanvas *canvas);
 
     // thread execution starts here
     virtual void *Entry();
@@ -671,13 +671,13 @@ public:
 
 public:
     unsigned m_count;
-    OPJCanvas *m_canvas;
+    CICanvas *m_canvas;
 };
 
-class OPJParseThread : public wxThread
+class CIParseThread : public wxThread
 {
 public:
-    OPJParseThread(OPJMarkerTree *tree, wxTreeItemId parentid = 0x00);
+    CIParseThread(CIMarkerTree *tree, wxTreeItemId parentid = 0x00);
 
     // thread execution starts here
     virtual void *Entry();
@@ -695,7 +695,7 @@ public:
                       wxFileOffset filelimit, wxTreeItemId parentid);
 
     unsigned m_count;
-    OPJMarkerTree *m_tree;
+    CIMarkerTree *m_tree;
     wxTreeItemId m_parentid;
 
 private:
@@ -710,28 +710,28 @@ private:
 
 
 // Drag and drop files target
-class OPJDnDFile: public wxFileDropTarget
+class CIDnDFile: public wxFileDropTarget
 {
 public:
-    OPJDnDFile(OPJFrame *pOwner)
+    CIDnDFile(CIFrame *pOwner)
     {
         m_pOwner = pOwner;
     }
     virtual bool OnDropFiles(wxCoord x, wxCoord y, const wxArrayString& filenames);
 
 private:
-    OPJFrame *m_pOwner;
+    CIFrame *m_pOwner;
 };
 
 
 
 // Property sheet dialog: encoder
-class OPJEncoderDialog: public wxPropertySheetDialog
+class CIEncoderDialog: public wxPropertySheetDialog
 {
-    DECLARE_CLASS(OPJEncoderDialog)
+    DECLARE_CLASS(CIEncoderDialog)
 public:
-    OPJEncoderDialog(wxWindow* parent, int dialogType);
-    ~OPJEncoderDialog();
+    CIEncoderDialog(wxWindow* parent, int dialogType);
+    ~CIEncoderDialog();
 
     wxBookCtrlBase* m_settingsNotebook;
 
@@ -775,56 +775,56 @@ public:
 protected:
 
     enum {
-        OPJENCO_ENABLEJPWL = 100,
-        OPJENCO_RATEFACTOR,
-        OPJENCO_RATERADIO,
-        OPJENCO_QUALITYFACTOR,
-        OPJENCO_QUALITYRADIO,
-        OPJENCO_RESNUMBER,
-        OPJENCO_CODEBLOCKSIZE,
-        OPJENCO_PRECINCTSIZE,
-        OPJENCO_TILESIZE,
-        OPJENCO_PROGRESSION,
-        OPJENCO_SUBSAMPLING,
-        OPJENCO_ENABLESOP,
-        OPJENCO_ENABLEEPH,
-        OPJENCO_ENABLEBYPASS,
-        OPJENCO_ENABLERESET,
-        OPJENCO_ENABLERESTART,
-        OPJENCO_ENABLEVSC,
-        OPJENCO_ENABLEERTERM,
-        OPJENCO_ENABLESEGMARK,
-        OPJENCO_ENABLEPOC,
-        OPJENCO_ROICOMP,
-        OPJENCO_ROISHIFT,
-        OPJENCO_IMORIG,
-        OPJENCO_TILORIG,
-        OPJENCO_ENABLEMCT,
-        OPJENCO_ENABLEIRREV,
-        OPJENCO_ENABLEINDEX,
-        OPJENCO_INDEXNAME,
-        OPJENCO_POCSPEC,
-        OPJENCO_ENABLECOMM,
-        OPJENCO_COMMENTTEXT,
-        OPJENCO_HPROT,
-        OPJENCO_HTILE,
-        OPJENCO_PPROT,
-        OPJENCO_PTILE,
-        OPJENCO_PPACK,
-        OPJENCO_SENSI,
-        OPJENCO_STILE
+        CIENCO_ENABLEJPWL = 100,
+        CIENCO_RATEFACTOR,
+        CIENCO_RATERADIO,
+        CIENCO_QUALITYFACTOR,
+        CIENCO_QUALITYRADIO,
+        CIENCO_RESNUMBER,
+        CIENCO_CODEBLOCKSIZE,
+        CIENCO_PRECINCTSIZE,
+        CIENCO_TILESIZE,
+        CIENCO_PROGRESSION,
+        CIENCO_SUBSAMPLING,
+        CIENCO_ENABLESOP,
+        CIENCO_ENABLEEPH,
+        CIENCO_ENABLEBYPASS,
+        CIENCO_ENABLERESET,
+        CIENCO_ENABLERESTART,
+        CIENCO_ENABLEVSC,
+        CIENCO_ENABLEERTERM,
+        CIENCO_ENABLESEGMARK,
+        CIENCO_ENABLEPOC,
+        CIENCO_ROICOMP,
+        CIENCO_ROISHIFT,
+        CIENCO_IMORIG,
+        CIENCO_TILORIG,
+        CIENCO_ENABLEMCT,
+        CIENCO_ENABLEIRREV,
+        CIENCO_ENABLEINDEX,
+        CIENCO_INDEXNAME,
+        CIENCO_POCSPEC,
+        CIENCO_ENABLECOMM,
+        CIENCO_COMMENTTEXT,
+        CIENCO_HPROT,
+        CIENCO_HTILE,
+        CIENCO_PPROT,
+        CIENCO_PTILE,
+        CIENCO_PPACK,
+        CIENCO_SENSI,
+        CIENCO_STILE
     };
 
     DECLARE_EVENT_TABLE()
 };
 
 // Property sheet dialog: decoder
-class OPJDecoderDialog: public wxPropertySheetDialog
+class CIDecoderDialog: public wxPropertySheetDialog
 {
-    DECLARE_CLASS(OPJDecoderDialog)
+    DECLARE_CLASS(CIDecoderDialog)
 public:
-    OPJDecoderDialog(wxWindow* parent, int dialogType);
-    ~OPJDecoderDialog();
+    CIDecoderDialog(wxWindow* parent, int dialogType);
+    ~CIDecoderDialog();
 
     wxBookCtrlBase* m_settingsNotebook;
     wxCheckBox *m_enabledecoCheck, *m_enableparseCheck;
@@ -848,22 +848,22 @@ public:
 protected:
 
     enum {
-        OPJDECO_RESMETHOD = 100,
-        OPJDECO_REDUCEFACTOR,
-        OPJDECO_QUALITYLAYERS,
-        OPJDECO_NUMCOMPS,
-        OPJDECO_ENABLEDECO,
-        OPJDECO_ENABLEPARSE,
-        OPJDECO_ENABLEJPWL,
-        OPJDECO_EXPCOMPS,
-        OPJDECO_MAXTILES,
-        OPJDECO_FRAMENUM
+        CIDECO_RESMETHOD = 100,
+        CIDECO_REDUCEFACTOR,
+        CIDECO_QUALITYLAYERS,
+        CIDECO_NUMCOMPS,
+        CIDECO_ENABLEDECO,
+        CIDECO_ENABLEPARSE,
+        CIDECO_ENABLEJPWL,
+        CIDECO_EXPCOMPS,
+        CIDECO_MAXTILES,
+        CIDECO_FRAMENUM
     };
 
     DECLARE_EVENT_TABLE()
 };
 
-#endif //__OPJ_VIEWER_H__
+#endif //__CI_VIEWER_H__
 
 
 

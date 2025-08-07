@@ -44,7 +44,7 @@ Write a structured index to a file
 @param index Index filename
 @return Returns 0 if successful, returns 1 otherwise
 */
-int write_index_file(opj_codestream_info_t *cstr_info, char *index);
+int write_index_file(ci_codestream_info_t *cstr_info, char *index);
 
 #ifdef __cplusplus
 }

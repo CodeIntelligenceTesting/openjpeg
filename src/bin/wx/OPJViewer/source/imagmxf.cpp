@@ -83,7 +83,7 @@ bool BuildEssenceInfo(MXFFilePtr &File, EssenceInfoMap &EssenceLookup);
 #endif
 
 
-#include "libopenjpeg/openjpeg.h"
+#include "libopenci/openci.h"
 
 
 #include "wx/filefn.h"
@@ -237,13 +237,13 @@ void mxf_info_callback(const char *msg, void *client_data) {
 // load the mxf file format
 bool wxMXFHandler::LoadFile(wxImage *image, wxInputStream& stream, bool verbose, int index)
 {
-	opj_dparameters_t parameters;	/* decompression parameters */
-	opj_event_mgr_t event_mgr;		/* event manager */
-	opj_image_t *opjimage = NULL;
+	ci_dparameters_t parameters;	/* decompression parameters */
+	ci_event_mgr_t event_mgr;		/* event manager */
+	ci_image_t *ciimage = NULL;
 	unsigned char *src = NULL;
     unsigned char *ptr;
 	int file_length, j2k_point, j2k_len;
-	opj_codestream_info_t cstr_info;  /* Codestream information structure */
+	ci_codestream_info_t cstr_info;  /* Codestream information structure */
 	
 	// simply display the version of the library
 	wxLogMessage(wxT("Version of MXF: %s   "), wxString::FromAscii(LibraryVersion().c_str()));
@@ -275,17 +275,17 @@ bool wxMXFHandler::LoadFile(wxImage *image, wxInputStream& stream, bool verbose,
     image->Destroy();
 
 	/* handle to a decompressor */
-	opj_dinfo_t* dinfo = NULL;	
-	opj_cio_t *cio = NULL;
+	ci_dinfo_t* dinfo = NULL;	
+	ci_cio_t *cio = NULL;
 
 	/* configure the event callbacks (not required) */
-	memset(&event_mgr, 0, sizeof(opj_event_mgr_t));
+	memset(&event_mgr, 0, sizeof(ci_event_mgr_t));
 	event_mgr.error_handler = mxf_error_callback;
 	event_mgr.warning_handler = mxf_warning_callback;
 	event_mgr.info_handler = mxf_info_callback;
 
 	/* set decoding parameters to default values */
-	opj_set_default_decoder_parameters(&parameters);
+	ci_set_default_decoder_parameters(&parameters);
 
 	/* prepare parameters */
 	strncpy(parameters.infile, "", sizeof(parameters.infile)-1);
@@ -307,7 +307,7 @@ bool wxMXFHandler::LoadFile(wxImage *image, wxInputStream& stream, bool verbose,
 #endif /* USE_JPWL */
 
 	/* get a decoder handle */
-	dinfo = opj_create_decompress(CODEC_J2K);
+	dinfo = ci_create_decompress(CODEC_J2K);
 
 	/* find length of the stream */
 	stream.SeekI(0, wxFromEnd);
@@ -327,28 +327,28 @@ bool wxMXFHandler::LoadFile(wxImage *image, wxInputStream& stream, bool verbose,
 	stream.Read(src, j2k_len);
 
 	/* catch events using our callbacks and give a local context */
-	opj_set_event_mgr((opj_common_ptr)dinfo, &event_mgr, stderr);
+	ci_set_event_mgr((ci_common_ptr)dinfo, &event_mgr, stderr);
 
 	/* setup the decoder decoding parameters using user parameters */
-	opj_setup_decoder(dinfo, &parameters);
+	ci_setup_decoder(dinfo, &parameters);
 
 	/* open a byte stream */
-	cio = opj_cio_open((opj_common_ptr)dinfo, src, j2k_len);
+	cio = ci_cio_open((ci_common_ptr)dinfo, src, j2k_len);
 
 	/* decode the stream and fill the image structure */
-	opjimage = opj_decode_with_info(dinfo, cio, &cstr_info);
-	if (!opjimage) {
+	ciimage = ci_decode_with_info(dinfo, cio, &cstr_info);
+	if (!ciimage) {
 		wxMutexGuiEnter();
 		wxLogError(wxT("MXF: failed to decode image!"));
 		wxMutexGuiLeave();
-		opj_destroy_decompress(dinfo);
-		opj_cio_close(cio);
+		ci_destroy_decompress(dinfo);
+		ci_cio_close(cio);
 		free(src);
 		return false;
 	}
 
 	/* close the byte stream */
-	opj_cio_close(cio);
+	ci_cio_close(cio);
 
 	/* common rendering method */
 #include "imagjpeg2000.cpp"
@@ -357,9 +357,9 @@ bool wxMXFHandler::LoadFile(wxImage *image, wxInputStream& stream, bool verbose,
     wxLogMessage(wxT("MXF: image loaded."));
     wxMutexGuiLeave();
 
-	/* close openjpeg structs */
-	opj_destroy_decompress(dinfo);
-	opj_image_destroy(opjimage);
+	/* close openci structs */
+	ci_destroy_decompress(dinfo);
+	ci_image_destroy(ciimage);
 	free(src);
 
 	if (!image->Ok())

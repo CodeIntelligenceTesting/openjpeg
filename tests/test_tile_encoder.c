@@ -29,8 +29,8 @@
 #include <stdlib.h>
 #include <math.h>
 
-#include "opj_config.h"
-#include "openjpeg.h"
+#include "ci_config.h"
+#include "openci.h"
 #include "stdlib.h"
 
 /* -------------------------------------------------------------------------- */
@@ -60,12 +60,12 @@ static void info_callback(const char *msg, void *client_data)
     fprintf(stdout, "[INFO] %s", msg);
 }
 
-static INLINE OPJ_UINT32 opj_uint_max(OPJ_UINT32  a, OPJ_UINT32  b)
+static INLINE CI_UINT32 ci_uint_max(CI_UINT32  a, CI_UINT32  b)
 {
     return (a > b) ? a : b;
 }
 
-static INLINE OPJ_UINT32 opj_uint_min(OPJ_UINT32  a, OPJ_UINT32  b)
+static INLINE CI_UINT32 ci_uint_min(CI_UINT32  a, CI_UINT32  b)
 {
     return (a < b) ? a : b;
 }
@@ -75,32 +75,32 @@ static INLINE OPJ_UINT32 opj_uint_min(OPJ_UINT32  a, OPJ_UINT32  b)
 #define NUM_COMPS_MAX 4
 int main(int argc, char *argv[])
 {
-    opj_cparameters_t l_param;
-    opj_codec_t * l_codec;
-    opj_image_t * l_image;
-    opj_image_cmptparm_t l_params [NUM_COMPS_MAX];
-    opj_stream_t * l_stream;
-    OPJ_UINT32 l_nb_tiles_width, l_nb_tiles_height, l_nb_tiles;
-    OPJ_UINT32 l_data_size;
+    ci_cparameters_t l_param;
+    ci_codec_t * l_codec;
+    ci_image_t * l_image;
+    ci_image_cmptparm_t l_params [NUM_COMPS_MAX];
+    ci_stream_t * l_stream;
+    CI_UINT32 l_nb_tiles_width, l_nb_tiles_height, l_nb_tiles;
+    CI_UINT32 l_data_size;
     size_t len;
 
 #ifdef USING_MCT
-    const OPJ_FLOAT32 l_mct [] = {
+    const CI_FLOAT32 l_mct [] = {
         1, 0, 0,
         0, 1, 0,
         0, 0, 1
     };
 
-    const OPJ_INT32 l_offsets [] = {
+    const CI_INT32 l_offsets [] = {
         128, 128, 128
     };
 #endif
 
-    opj_image_cmptparm_t * l_current_param_ptr;
-    OPJ_UINT32 i;
-    OPJ_BYTE *l_data;
+    ci_image_cmptparm_t * l_current_param_ptr;
+    CI_UINT32 i;
+    CI_BYTE *l_data;
 
-    OPJ_UINT32 num_comps;
+    CI_UINT32 num_comps;
     int image_width;
     int image_height;
     int tile_width;
@@ -111,16 +111,16 @@ int main(int argc, char *argv[])
     int cblockw_init = 64;
     int cblockh_init = 64;
     int numresolution = 6;
-    OPJ_UINT32 offsetx = 0;
-    OPJ_UINT32 offsety = 0;
+    CI_UINT32 offsetx = 0;
+    CI_UINT32 offsety = 0;
     int quality_loss = 1;
     int is_rand = 0;
 
-    opj_set_default_encoder_parameters(&l_param);
+    ci_set_default_encoder_parameters(&l_param);
 
     /* should be test_tile_encoder 3 2000 2000 1000 1000 8 tte1.j2k [64 64] [6] [0 0] [0] [256 256] */
     if (argc >= 9) {
-        num_comps = (OPJ_UINT32)atoi(argv[1]);
+        num_comps = (CI_UINT32)atoi(argv[1]);
         image_width = atoi(argv[2]);
         image_height = atoi(argv[3]);
         tile_width = atoi(argv[4]);
@@ -137,14 +137,14 @@ int main(int argc, char *argv[])
             numresolution = atoi(argv[11]);
         }
         if (argc >= 14) {
-            offsetx = (OPJ_UINT32)atoi(argv[12]);
-            offsety = (OPJ_UINT32)atoi(argv[13]);
+            offsetx = (CI_UINT32)atoi(argv[12]);
+            offsety = (CI_UINT32)atoi(argv[13]);
         }
         if (argc >= 15) {
             is_rand = atoi(argv[14]);
         }
-        for (i = 15; i + 1 < (OPJ_UINT32)argc &&
-                l_param.res_spec < OPJ_J2K_MAXRLVLS; i += 2) {
+        for (i = 15; i + 1 < (CI_UINT32)argc &&
+                l_param.res_spec < CI_J2K_MAXRLVLS; i += 2) {
             l_param.csty |= 0x01;
             l_param.prcw_init[l_param.res_spec] = atoi(argv[i]);
             l_param.prch_init[l_param.res_spec] = atoi(argv[i + 1]);
@@ -163,15 +163,15 @@ int main(int argc, char *argv[])
     if (num_comps > NUM_COMPS_MAX) {
         return 1;
     }
-    l_nb_tiles_width = (offsetx + (OPJ_UINT32)image_width +
-                        (OPJ_UINT32)tile_width - 1) / (OPJ_UINT32)tile_width;
-    l_nb_tiles_height = (offsety + (OPJ_UINT32)image_height +
-                         (OPJ_UINT32)tile_height - 1) / (OPJ_UINT32)tile_height;
+    l_nb_tiles_width = (offsetx + (CI_UINT32)image_width +
+                        (CI_UINT32)tile_width - 1) / (CI_UINT32)tile_width;
+    l_nb_tiles_height = (offsety + (CI_UINT32)image_height +
+                         (CI_UINT32)tile_height - 1) / (CI_UINT32)tile_height;
     l_nb_tiles = l_nb_tiles_width * l_nb_tiles_height;
-    l_data_size = (OPJ_UINT32)tile_width * (OPJ_UINT32)tile_height *
-                  (OPJ_UINT32)num_comps * (OPJ_UINT32)(comp_prec / 8);
+    l_data_size = (CI_UINT32)tile_width * (CI_UINT32)tile_height *
+                  (CI_UINT32)num_comps * (CI_UINT32)(comp_prec / 8);
 
-    l_data = (OPJ_BYTE*) malloc(l_data_size * sizeof(OPJ_BYTE));
+    l_data = (CI_BYTE*) malloc(l_data_size * sizeof(CI_BYTE));
     if (l_data == NULL) {
         return 1;
     }
@@ -179,9 +179,9 @@ int main(int argc, char *argv[])
             "Encoding random values -> keep in mind that this is very hard to compress\n");
     for (i = 0; i < l_data_size; ++i) {
         if (is_rand) {
-            l_data[i] = (OPJ_BYTE)rand();
+            l_data[i] = (CI_BYTE)rand();
         } else {
-            l_data[i] = (OPJ_BYTE)i;
+            l_data[i] = (CI_BYTE)i;
         }
     }
 
@@ -203,7 +203,7 @@ int main(int argc, char *argv[])
     l_param.cp_tx0 = 0;
     l_param.cp_ty0 = 0;
     /* tile size, we are using tile based encoding */
-    l_param.tile_size_on = OPJ_TRUE;
+    l_param.tile_size_on = CI_TRUE;
     l_param.cp_tdx = tile_width;
     l_param.cp_tdy = tile_height;
 
@@ -214,8 +214,8 @@ int main(int argc, char *argv[])
     /* use irreversible encoding ?*/
     l_param.irreversible = irreversible;
 
-    /* do not bother with mct, the rsiz is set when calling opj_set_MCT*/
-    /*l_param.cp_rsiz = OPJ_STD_RSIZ;*/
+    /* do not bother with mct, the rsiz is set when calling ci_set_MCT*/
+    /*l_param.cp_rsiz = CI_STD_RSIZ;*/
 
     /* no cinema */
     /*l_param.cp_cinema = 0;*/
@@ -243,8 +243,8 @@ int main(int argc, char *argv[])
     l_param.numresolution = numresolution;
 
     /** progression order to use*/
-    /** OPJ_LRCP, OPJ_RLCP, OPJ_RPCL, PCRL, CPRL */
-    l_param.prog_order = OPJ_LRCP;
+    /** CI_LRCP, CI_RLCP, CI_RPCL, PCRL, CPRL */
+    l_param.prog_order = CI_LRCP;
 
     /** no "region" of interest, more precisally component */
     /* l_param.roi_compno = -1; */
@@ -256,7 +256,7 @@ int main(int argc, char *argv[])
 
     /* if we are using mct */
 #ifdef USING_MCT
-    opj_set_MCT(&l_param, l_mct, l_offsets, NUM_COMPS);
+    ci_set_MCT(&l_param, l_mct, l_offsets, NUM_COMPS);
 #endif
 
 
@@ -268,11 +268,11 @@ int main(int argc, char *argv[])
         l_current_param_ptr->dx = 1;
         l_current_param_ptr->dy = 1;
 
-        l_current_param_ptr->h = (OPJ_UINT32)image_height;
-        l_current_param_ptr->w = (OPJ_UINT32)image_width;
+        l_current_param_ptr->h = (CI_UINT32)image_height;
+        l_current_param_ptr->w = (CI_UINT32)image_width;
 
         l_current_param_ptr->sgnd = 0;
-        l_current_param_ptr->prec = (OPJ_UINT32)comp_prec;
+        l_current_param_ptr->prec = (CI_UINT32)comp_prec;
 
         l_current_param_ptr->x0 = offsetx;
         l_current_param_ptr->y0 = offsety;
@@ -283,9 +283,9 @@ int main(int argc, char *argv[])
     /* should we do j2k or jp2 ?*/
     len = strlen(output_file);
     if (strcmp(output_file + len - 4, ".jp2") == 0) {
-        l_codec = opj_create_compress(OPJ_CODEC_JP2);
+        l_codec = ci_create_compress(CI_CODEC_JP2);
     } else {
-        l_codec = opj_create_compress(OPJ_CODEC_J2K);
+        l_codec = ci_create_compress(CI_CODEC_J2K);
     }
     if (!l_codec) {
         free(l_data);
@@ -293,86 +293,86 @@ int main(int argc, char *argv[])
     }
 
     /* catch events using our callbacks and give a local context */
-    opj_set_info_handler(l_codec, info_callback, 00);
-    opj_set_warning_handler(l_codec, warning_callback, 00);
-    opj_set_error_handler(l_codec, error_callback, 00);
+    ci_set_info_handler(l_codec, info_callback, 00);
+    ci_set_warning_handler(l_codec, warning_callback, 00);
+    ci_set_error_handler(l_codec, error_callback, 00);
 
-    l_image = opj_image_tile_create(num_comps, l_params, OPJ_CLRSPC_SRGB);
+    l_image = ci_image_tile_create(num_comps, l_params, CI_CLRSPC_SRGB);
     if (! l_image) {
         free(l_data);
-        opj_destroy_codec(l_codec);
+        ci_destroy_codec(l_codec);
         return 1;
     }
 
     l_image->x0 = offsetx;
     l_image->y0 = offsety;
-    l_image->x1 = offsetx + (OPJ_UINT32)image_width;
-    l_image->y1 = offsety + (OPJ_UINT32)image_height;
-    l_image->color_space = OPJ_CLRSPC_SRGB;
+    l_image->x1 = offsetx + (CI_UINT32)image_width;
+    l_image->y1 = offsety + (CI_UINT32)image_height;
+    l_image->color_space = CI_CLRSPC_SRGB;
 
-    if (! opj_setup_encoder(l_codec, &l_param, l_image)) {
+    if (! ci_setup_encoder(l_codec, &l_param, l_image)) {
         fprintf(stderr, "ERROR -> test_tile_encoder: failed to setup the codec!\n");
-        opj_destroy_codec(l_codec);
-        opj_image_destroy(l_image);
+        ci_destroy_codec(l_codec);
+        ci_image_destroy(l_image);
         free(l_data);
         return 1;
     }
 
-    l_stream = opj_stream_create_default_file_stream(output_file, OPJ_FALSE);
+    l_stream = ci_stream_create_default_file_stream(output_file, CI_FALSE);
     if (! l_stream) {
         fprintf(stderr,
                 "ERROR -> test_tile_encoder: failed to create the stream from the output file %s !\n",
                 output_file);
-        opj_destroy_codec(l_codec);
-        opj_image_destroy(l_image);
+        ci_destroy_codec(l_codec);
+        ci_image_destroy(l_image);
         free(l_data);
         return 1;
     }
 
-    if (! opj_start_compress(l_codec, l_image, l_stream)) {
+    if (! ci_start_compress(l_codec, l_image, l_stream)) {
         fprintf(stderr, "ERROR -> test_tile_encoder: failed to start compress!\n");
-        opj_stream_destroy(l_stream);
-        opj_destroy_codec(l_codec);
-        opj_image_destroy(l_image);
+        ci_stream_destroy(l_stream);
+        ci_destroy_codec(l_codec);
+        ci_image_destroy(l_image);
         free(l_data);
         return 1;
     }
 
     for (i = 0; i < l_nb_tiles; ++i) {
-        OPJ_UINT32 tile_y = i / l_nb_tiles_width;
-        OPJ_UINT32 tile_x = i % l_nb_tiles_width;
-        OPJ_UINT32 tile_x0 = opj_uint_max(l_image->x0, tile_x * (OPJ_UINT32)tile_width);
-        OPJ_UINT32 tile_y0 = opj_uint_max(l_image->y0,
-                                          tile_y * (OPJ_UINT32)tile_height);
-        OPJ_UINT32 tile_x1 = opj_uint_min(l_image->x1,
-                                          (tile_x + 1) * (OPJ_UINT32)tile_width);
-        OPJ_UINT32 tile_y1 = opj_uint_min(l_image->y1,
-                                          (tile_y + 1) * (OPJ_UINT32)tile_height);
-        OPJ_UINT32 tilesize = (tile_x1 - tile_x0) * (tile_y1 - tile_y0) *
-                              (OPJ_UINT32)num_comps * (OPJ_UINT32)(comp_prec / 8);
-        if (! opj_write_tile(l_codec, i, l_data, tilesize, l_stream)) {
+        CI_UINT32 tile_y = i / l_nb_tiles_width;
+        CI_UINT32 tile_x = i % l_nb_tiles_width;
+        CI_UINT32 tile_x0 = ci_uint_max(l_image->x0, tile_x * (CI_UINT32)tile_width);
+        CI_UINT32 tile_y0 = ci_uint_max(l_image->y0,
+                                          tile_y * (CI_UINT32)tile_height);
+        CI_UINT32 tile_x1 = ci_uint_min(l_image->x1,
+                                          (tile_x + 1) * (CI_UINT32)tile_width);
+        CI_UINT32 tile_y1 = ci_uint_min(l_image->y1,
+                                          (tile_y + 1) * (CI_UINT32)tile_height);
+        CI_UINT32 tilesize = (tile_x1 - tile_x0) * (tile_y1 - tile_y0) *
+                              (CI_UINT32)num_comps * (CI_UINT32)(comp_prec / 8);
+        if (! ci_write_tile(l_codec, i, l_data, tilesize, l_stream)) {
             fprintf(stderr, "ERROR -> test_tile_encoder: failed to write the tile %d!\n",
                     i);
-            opj_stream_destroy(l_stream);
-            opj_destroy_codec(l_codec);
-            opj_image_destroy(l_image);
+            ci_stream_destroy(l_stream);
+            ci_destroy_codec(l_codec);
+            ci_image_destroy(l_image);
             free(l_data);
             return 1;
         }
     }
 
-    if (! opj_end_compress(l_codec, l_stream)) {
+    if (! ci_end_compress(l_codec, l_stream)) {
         fprintf(stderr, "ERROR -> test_tile_encoder: failed to end compress!\n");
-        opj_stream_destroy(l_stream);
-        opj_destroy_codec(l_codec);
-        opj_image_destroy(l_image);
+        ci_stream_destroy(l_stream);
+        ci_destroy_codec(l_codec);
+        ci_image_destroy(l_image);
         free(l_data);
         return 1;
     }
 
-    opj_stream_destroy(l_stream);
-    opj_destroy_codec(l_codec);
-    opj_image_destroy(l_image);
+    ci_stream_destroy(l_stream);
+    ci_destroy_codec(l_codec);
+    ci_image_destroy(l_image);
 
     free(l_data);
 

@@ -38,16 +38,16 @@
 #include <ctype.h>
 #include <assert.h>
 
-#include "opj_apps_config.h"
-#include "opj_getopt.h"
+#include "ci_apps_config.h"
+#include "ci_getopt.h"
 
-#include "openjpeg.h"
+#include "openci.h"
 #include "format_defs.h"
 #include "convert.h"
 
-#ifdef OPJ_HAVE_LIBTIFF
+#ifdef CI_HAVE_LIBTIFF
 #include <tiffio.h> /* TIFFSetWarningHandler */
-#endif /* OPJ_HAVE_LIBTIFF */
+#endif /* CI_HAVE_LIBTIFF */
 
 /*******************************************************************************
  * Parse MSE and PEAK input values (
@@ -164,14 +164,14 @@ static char* createMultiComponentsFilename(const char* inFilename,
 /*******************************************************************************
  *
  *******************************************************************************/
-static opj_image_t* readImageFromFilePPM(const char* filename,
+static ci_image_t* readImageFromFilePPM(const char* filename,
         int nbFilenamePGX, const char *separator)
 {
     int it_file;
-    opj_image_t* image_read = NULL;
-    opj_image_t* image = NULL;
-    opj_cparameters_t parameters;
-    opj_image_cmptparm_t* param_image_read;
+    ci_image_t* image_read = NULL;
+    ci_image_t* image = NULL;
+    ci_cparameters_t parameters;
+    ci_image_cmptparm_t* param_image_read;
     int** data;
 
     /* If separator is empty => nb file to read is equal to one*/
@@ -180,12 +180,12 @@ static opj_image_t* readImageFromFilePPM(const char* filename,
     }
 
     /* set encoding parameters to default values */
-    opj_set_default_encoder_parameters(&parameters);
+    ci_set_default_encoder_parameters(&parameters);
     parameters.decod_format = PXM_DFMT;
     strcpy(parameters.infile, filename);
 
     /* Allocate memory*/
-    param_image_read = malloc((size_t)nbFilenamePGX * sizeof(opj_image_cmptparm_t));
+    param_image_read = malloc((size_t)nbFilenamePGX * sizeof(ci_image_cmptparm_t));
     data = malloc((size_t)nbFilenamePGX * sizeof(*data));
 
     for (it_file = 0; it_file < nbFilenamePGX; it_file++) {
@@ -235,12 +235,12 @@ static opj_image_t* readImageFromFilePPM(const char* filename,
                image_read->comps->h * image_read->comps->w * sizeof(int));
 
         /* Free memory*/
-        opj_image_destroy(image_read);
+        ci_image_destroy(image_read);
         free(filenameComponentPGX);
     }
 
-    image = opj_image_create((OPJ_UINT32)nbFilenamePGX, param_image_read,
-                             OPJ_CLRSPC_UNSPECIFIED);
+    image = ci_image_create((CI_UINT32)nbFilenamePGX, param_image_read,
+                             CI_CLRSPC_UNSPECIFIED);
     for (it_file = 0; it_file < nbFilenamePGX; it_file++) {
         /* Copy data into output image and free memory*/
         memcpy(image->comps[it_file].data, data[it_file],
@@ -255,12 +255,12 @@ static opj_image_t* readImageFromFilePPM(const char* filename,
     return image;
 }
 
-static opj_image_t* readImageFromFileTIF(const char* filename,
+static ci_image_t* readImageFromFileTIF(const char* filename,
         int nbFilenamePGX, const char *separator)
 {
-    opj_image_t* image_read = NULL;
-    opj_cparameters_t parameters;
-#ifdef OPJ_HAVE_LIBTIFF
+    ci_image_t* image_read = NULL;
+    ci_cparameters_t parameters;
+#ifdef CI_HAVE_LIBTIFF
     const unsigned int target_bitdepth = 0;
 #endif
     (void)nbFilenamePGX;
@@ -268,10 +268,10 @@ static opj_image_t* readImageFromFileTIF(const char* filename,
 
     /* conformance test suite produce annoying warning/error:
      * TIFFReadDirectory: Warning, /.../data/baseline/conformance/jp2_1.tif: unknown field with tag 37724 (0x935c) encountered.
-     * TIFFOpen: /.../data/baseline/nonregression/opj_jp2_1.tif: Cannot open.
+     * TIFFOpen: /.../data/baseline/nonregression/ci_jp2_1.tif: Cannot open.
      * On Win32 this open a message box by default, so remove it from the test suite:
      */
-#ifdef OPJ_HAVE_LIBTIFF
+#ifdef CI_HAVE_LIBTIFF
     TIFFSetWarningHandler(NULL);
     TIFFSetErrorHandler(NULL);
 #endif
@@ -281,12 +281,12 @@ static opj_image_t* readImageFromFileTIF(const char* filename,
     }
 
     /* set encoding parameters to default values */
-    opj_set_default_encoder_parameters(&parameters);
+    ci_set_default_encoder_parameters(&parameters);
     parameters.decod_format = TIF_DFMT;
     strcpy(parameters.infile, filename);
 
     /* Read the tif file corresponding to the component */
-#ifdef OPJ_HAVE_LIBTIFF
+#ifdef CI_HAVE_LIBTIFF
     image_read = tiftoimage(filename, &parameters, target_bitdepth);
 #endif
     if (!image_read) {
@@ -297,14 +297,14 @@ static opj_image_t* readImageFromFileTIF(const char* filename,
     return image_read;
 }
 
-static opj_image_t* readImageFromFilePGX(const char* filename,
+static ci_image_t* readImageFromFilePGX(const char* filename,
         int nbFilenamePGX, const char *separator)
 {
     int it_file;
-    opj_image_t* image_read = NULL;
-    opj_image_t* image = NULL;
-    opj_cparameters_t parameters;
-    opj_image_cmptparm_t* param_image_read;
+    ci_image_t* image_read = NULL;
+    ci_image_t* image = NULL;
+    ci_cparameters_t parameters;
+    ci_image_cmptparm_t* param_image_read;
     int** data;
 
     /* If separator is empty => nb file to read is equal to one*/
@@ -313,12 +313,12 @@ static opj_image_t* readImageFromFilePGX(const char* filename,
     }
 
     /* set encoding parameters to default values */
-    opj_set_default_encoder_parameters(&parameters);
+    ci_set_default_encoder_parameters(&parameters);
     parameters.decod_format = PGX_DFMT;
     strcpy(parameters.infile, filename);
 
     /* Allocate memory*/
-    param_image_read = malloc((size_t)nbFilenamePGX * sizeof(opj_image_cmptparm_t));
+    param_image_read = malloc((size_t)nbFilenamePGX * sizeof(ci_image_cmptparm_t));
     data = malloc((size_t)nbFilenamePGX * sizeof(*data));
 
     for (it_file = 0; it_file < nbFilenamePGX; it_file++) {
@@ -368,12 +368,12 @@ static opj_image_t* readImageFromFilePGX(const char* filename,
                image_read->comps->h * image_read->comps->w * sizeof(int));
 
         /* Free memory*/
-        opj_image_destroy(image_read);
+        ci_image_destroy(image_read);
         free(filenameComponentPGX);
     }
 
-    image = opj_image_create((OPJ_UINT32)nbFilenamePGX, param_image_read,
-                             OPJ_CLRSPC_UNSPECIFIED);
+    image = ci_image_create((CI_UINT32)nbFilenamePGX, param_image_read,
+                             CI_CLRSPC_UNSPECIFIED);
     for (it_file = 0; it_file < nbFilenamePGX; it_file++) {
         /* Copy data into output image and free memory*/
         memcpy(image->comps[it_file].data, data[it_file],
@@ -388,15 +388,15 @@ static opj_image_t* readImageFromFilePGX(const char* filename,
     return image;
 }
 
-#if defined(OPJ_HAVE_LIBPNG) && 0 /* remove for now */
+#if defined(CI_HAVE_LIBPNG) && 0 /* remove for now */
 /*******************************************************************************
  *
  *******************************************************************************/
-static int imageToPNG(const opj_image_t* image, const char* filename,
+static int imageToPNG(const ci_image_t* image, const char* filename,
                       int num_comp_select)
 {
-    opj_image_cmptparm_t param_image_write;
-    opj_image_t* image_write = NULL;
+    ci_image_cmptparm_t param_image_write;
+    ci_image_t* image_write = NULL;
 
     param_image_write.x0 = 0;
     param_image_write.y0 = 0;
@@ -407,13 +407,13 @@ static int imageToPNG(const opj_image_t* image, const char* filename,
     param_image_write.prec = image->comps[num_comp_select].prec;
     param_image_write.sgnd = image->comps[num_comp_select].sgnd;
 
-    image_write = opj_image_create(1u, &param_image_write, OPJ_CLRSPC_GRAY);
+    image_write = ci_image_create(1u, &param_image_write, CI_CLRSPC_GRAY);
     memcpy(image_write->comps->data, image->comps[num_comp_select].data,
            param_image_write.h * param_image_write.w * sizeof(int));
 
     imagetopng(image_write, filename);
 
-    opj_image_destroy(image_write);
+    ci_image_destroy(image_write);
 
     return EXIT_SUCCESS;
 }
@@ -478,61 +478,61 @@ static int parse_cmdline_cmp(int argc, char **argv, test_cmp_parameters* param)
     param->separator_test[0] = 0;
     param->ignore_prec = 0;
 
-    opj_opterr = 0;
+    ci_opterr = 0;
 
-    while ((c = opj_getopt(argc, argv, optlist)) != -1)
+    while ((c = ci_getopt(argc, argv, optlist)) != -1)
         switch (c) {
         case 'b':
-            sizemembasefile = strlen(opj_optarg) + 1;
+            sizemembasefile = strlen(ci_optarg) + 1;
             param->base_filename = (char*) malloc(sizemembasefile);
-            strcpy(param->base_filename, opj_optarg);
+            strcpy(param->base_filename, ci_optarg);
             /*printf("param->base_filename = %s [%d / %d]\n", param->base_filename, strlen(param->base_filename), sizemembasefile );*/
             break;
         case 't':
-            sizememtestfile = strlen(opj_optarg) + 1;
+            sizememtestfile = strlen(ci_optarg) + 1;
             param->test_filename = (char*) malloc(sizememtestfile);
-            strcpy(param->test_filename, opj_optarg);
+            strcpy(param->test_filename, ci_optarg);
             /*printf("param->test_filename = %s [%d / %d]\n", param->test_filename, strlen(param->test_filename), sizememtestfile);*/
             break;
         case 'n':
-            param->nbcomp = atoi(opj_optarg);
+            param->nbcomp = atoi(ci_optarg);
             break;
         case 'm':
-            MSElistvalues = opj_optarg;
+            MSElistvalues = ci_optarg;
             flagM = 1;
             break;
         case 'p':
-            PEAKlistvalues = opj_optarg;
+            PEAKlistvalues = ci_optarg;
             flagP = 1;
             break;
         case 'd':
             param->nr_flag = 1;
             break;
         case 's':
-            separatorList = opj_optarg;
+            separatorList = ci_optarg;
             break;
         case 'i':
-            ignoreList = opj_optarg;
+            ignoreList = ci_optarg;
             break;
         case '?':
-            if ((opj_optopt == 'b') || (opj_optopt == 't') || (opj_optopt == 'n') ||
-                    (opj_optopt == 'p') || (opj_optopt == 'm') || (opj_optopt
+            if ((ci_optopt == 'b') || (ci_optopt == 't') || (ci_optopt == 'n') ||
+                    (ci_optopt == 'p') || (ci_optopt == 'm') || (ci_optopt
                             == 's')) {
-                fprintf(stderr, "Option -%c requires an argument.\n", opj_optopt);
-            } else if (isprint(opj_optopt)) {
-                fprintf(stderr, "Unknown option `-%c'.\n", opj_optopt);
+                fprintf(stderr, "Option -%c requires an argument.\n", ci_optopt);
+            } else if (isprint(ci_optopt)) {
+                fprintf(stderr, "Unknown option `-%c'.\n", ci_optopt);
             } else {
-                fprintf(stderr, "Unknown option character `\\x%x'.\n", opj_optopt);
+                fprintf(stderr, "Unknown option character `\\x%x'.\n", ci_optopt);
             }
             return 1;
         default:
             fprintf(stderr, "WARNING -> this option is not valid \"-%c %s\"\n", c,
-                    opj_optarg);
+                    ci_optarg);
             break;
         }
 
-    if (opj_optind != argc) {
-        for (index = opj_optind; index < argc; index++) {
+    if (ci_optind != argc) {
+        for (index = ci_optind; index < argc; index++) {
             fprintf(stderr, "Non-option argument %s\n", argv[index]);
         }
         return 1;
@@ -656,7 +656,7 @@ static int parse_cmdline_cmp(int argc, char **argv, test_cmp_parameters* param)
 int main(int argc, char **argv)
 {
     test_cmp_parameters inParam;
-    OPJ_UINT32 it_comp, itpxl;
+    CI_UINT32 it_comp, itpxl;
     int failed = 1;
     int nbFilenamePGXbase = 0, nbFilenamePGXtest = 0;
     char *filenamePNGtest = NULL, *filenamePNGbase = NULL, *filenamePNGdiff = NULL;
@@ -665,8 +665,8 @@ int main(int argc, char **argv)
     int nbPixelDiff = 0;
     double sumDiff = 0.0;
     /* Structures to store image parameters and data*/
-    opj_image_t *imageBase = NULL, *imageTest = NULL, *imageDiff = NULL;
-    opj_image_cmptparm_t* param_image_diff = NULL;
+    ci_image_t *imageBase = NULL, *imageTest = NULL, *imageDiff = NULL;
+    ci_image_cmptparm_t* param_image_diff = NULL;
     int decod_format;
 
     /* Get parameters from command line*/
@@ -778,7 +778,7 @@ int main(int argc, char **argv)
     /*----------DIFF IMAGE--------*/
 
     /* Allocate memory*/
-    param_image_diff = malloc(imageBase->numcomps * sizeof(opj_image_cmptparm_t));
+    param_image_diff = malloc(imageBase->numcomps * sizeof(ci_image_cmptparm_t));
 
     /* Comparison of header parameters*/
     printf("Step 1 -> Header comparison\n");
@@ -826,8 +826,8 @@ int main(int argc, char **argv)
         }
     }
 
-    imageDiff = opj_image_create(imageBase->numcomps, param_image_diff,
-                                 OPJ_CLRSPC_UNSPECIFIED);
+    imageDiff = ci_image_create(imageBase->numcomps, param_image_diff,
+                                 CI_CLRSPC_UNSPECIFIED);
     /* Free memory*/
     free(param_image_diff);
     param_image_diff = NULL;
@@ -903,7 +903,7 @@ int main(int argc, char **argv)
                 printf("<DartMeasurement name=\"MSE_%d\" type=\"numeric/double\"> %f </DartMeasurement> \n",
                        it_comp, MSE);
 
-#ifdef OPJ_HAVE_LIBPNG
+#ifdef CI_HAVE_LIBPNG
                 {
                     char *filenamePNGbase_it_comp, *filenamePNGtest_it_comp,
                          *filenamePNGdiff_it_comp;
@@ -961,9 +961,9 @@ cleanup:
     /*-----------------------------*/
     free(param_image_diff);
     /* Free memory */
-    opj_image_destroy(imageBase);
-    opj_image_destroy(imageTest);
-    opj_image_destroy(imageDiff);
+    ci_image_destroy(imageBase);
+    ci_image_destroy(imageTest);
+    ci_image_destroy(imageDiff);
 
     free(filenamePNGbase);
     free(filenamePNGtest);

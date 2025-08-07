@@ -1,7 +1,7 @@
 # Main CMakeLists.txt to build the OpenJPEG project using CMake (www.cmake.org)
 # Written by Mathieu Malaterre
 
-# This CMake project will by default create a library called openjpeg
+# This CMake project will by default create a library called openci
 # But if you want to use this project within your own (CMake) project
 # you will eventually like to prefix the library to avoid linking confusion
 # For this purpose you can define a CMake var: OPENJPEG_NAMESPACE to whatever you like
@@ -15,7 +15,7 @@ if(NOT OPENJPEG_NAMESPACE)
 endif()
 # In all cases:
 #string(TOLOWER ${OPENJPEG_NAMESPACE} OPENJPEG_LIBRARY_NAME)
-set(OPENJPEG_LIBRARY_NAME openjp2)
+set(OPENJPEG_LIBRARY_NAME oci2)
 
 project(${OPENJPEG_NAMESPACE} C)
 
@@ -38,7 +38,7 @@ set(PACKAGE_VERSION
   "${OPENJPEG_VERSION_MAJOR}.${OPENJPEG_VERSION_MINOR}.${OPENJPEG_VERSION_BUILD}")
 
 # Because autotools does not support X.Y notation for SOVERSION, we have to use
-# two numbering, one for the openjpeg version and one for openjpeg soversion
+# two numbering, one for the openci version and one for openci soversion
 # version | soversion
 #   1.0   |  0
 #   1.1   |  1
@@ -60,9 +60,9 @@ set(PACKAGE_VERSION
 #   2.5.1 |  7
 #   2.5.2 |  7
 #   2.5.3 |  7
-# above is the recommendation by the OPJ team. If you really need to override this default,
+# above is the recommendation by the CI team. If you really need to override this default,
 # you can specify your own OPENJPEG_SOVERSION at cmake configuration time:
-# cmake -DOPENJPEG_SOVERSION:STRING=42 /path/to/openjpeg
+# cmake -DOPENJPEG_SOVERSION:STRING=42 /path/to/openci
 if(NOT OPENJPEG_SOVERSION)
   set(OPENJPEG_SOVERSION 7)
 endif(NOT OPENJPEG_SOVERSION)
@@ -127,14 +127,14 @@ if(NOT OPENJPEG_INSTALL_PACKAGE_DIR)
 endif()
 
 if (APPLE)
-	option(OPJ_USE_DSYMUTIL "Call dsymutil on binaries after build." OFF)
+	option(CI_USE_DSYMUTIL "Call dsymutil on binaries after build." OFF)
 endif()
 
 #-----------------------------------------------------------------------------
 # Big endian test:
 if (NOT EMSCRIPTEN)
 include (${CMAKE_ROOT}/Modules/TestBigEndian.cmake)
-TEST_BIG_ENDIAN(OPJ_BIG_ENDIAN)
+TEST_BIG_ENDIAN(CI_BIG_ENDIAN)
 endif()
 
 #-----------------------------------------------------------------------------
@@ -156,17 +156,17 @@ mark_as_advanced(LIBRARY_OUTPUT_PATH EXECUTABLE_OUTPUT_PATH)
 #-----------------------------------------------------------------------------
 # configure name mangling to allow multiple libraries to coexist
 # peacefully
-if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/openjpeg_mangle.h.in)
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/openci_mangle.h.in)
 set(MANGLE_PREFIX ${OPENJPEG_LIBRARY_NAME})
-configure_file(${CMAKE_CURRENT_SOURCE_DIR}/openjpeg_mangle.h.in
-               ${CMAKE_CURRENT_BINARY_DIR}/openjpeg_mangle.h
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/openci_mangle.h.in
+               ${CMAKE_CURRENT_BINARY_DIR}/openci_mangle.h
                @ONLY)
 endif()
 
 #-----------------------------------------------------------------------------
 # Compiler specific flags:
 if(CMAKE_COMPILER_IS_GNUCC)
-  # For all builds, make sure openjpeg is std99 compliant:
+  # For all builds, make sure openci is std99 compliant:
   # set(CMAKE_C_FLAGS "-Wall -std=c99 ${CMAKE_C_FLAGS}") # FIXME: this setting prevented us from setting a coverage build.
   # Do not use ffast-math for all build, it would produce incorrect results, only set for release:
   set(OPENJPEG_LIBRARY_COMPILE_OPTIONS ${OPENJPEG_LIBRARY_COMPILE_OPTIONS} "$<$<CONFIG:Release>:-ffast-math>")
@@ -174,7 +174,7 @@ if(CMAKE_COMPILER_IS_GNUCC)
 endif()
 
 #-----------------------------------------------------------------------------
-# opj_config.h generation (1/2)
+# ci_config.h generation (1/2)
 
 # Check if some include files are provided by the system
 include(EnsureFileInclude)
@@ -201,20 +201,20 @@ CHECK_INCLUDE_FILE("unistd.h"       HAVE_UNISTD_H)
 
 # Enable Large file support
 include(TestLargeFiles)
-OPJ_TEST_LARGE_FILES(OPJ_HAVE_LARGEFILES)
+CI_TEST_LARGE_FILES(CI_HAVE_LARGEFILES)
 
 # Allocating Aligned Memory Blocks
 include(CheckIncludeFiles)
-check_include_files(malloc.h OPJ_HAVE_MALLOC_H)
+check_include_files(malloc.h CI_HAVE_MALLOC_H)
 include(CheckSymbolExists)
 # _aligned_alloc https://msdn.microsoft.com/en-us/library/8z34s9c6.aspx
-check_symbol_exists(_aligned_malloc malloc.h OPJ_HAVE__ALIGNED_MALLOC)
+check_symbol_exists(_aligned_malloc malloc.h CI_HAVE__ALIGNED_MALLOC)
 # posix_memalign (needs _POSIX_C_SOURCE >= 200112L on Linux)
 set(CMAKE_REQUIRED_DEFINITIONS -D_POSIX_C_SOURCE=200112L)
-check_symbol_exists(posix_memalign stdlib.h OPJ_HAVE_POSIX_MEMALIGN)
+check_symbol_exists(posix_memalign stdlib.h CI_HAVE_POSIX_MEMALIGN)
 unset(CMAKE_REQUIRED_DEFINITIONS)
 # memalign (obsolete)
-check_symbol_exists(memalign malloc.h OPJ_HAVE_MEMALIGN)
+check_symbol_exists(memalign malloc.h CI_HAVE_MEMALIGN)
 #-----------------------------------------------------------------------------
 # Build Library
 if(BUILD_JPIP_SERVER)
@@ -238,8 +238,8 @@ option(BUILD_JPIP "Build the JPIP library and executables." OFF)
 if(BUILD_JPIP)
   option(BUILD_JPIP_SERVER "Build the JPIP server." OFF)
 endif()
-option(BUILD_VIEWER "Build the OPJViewer executable (C++)" OFF)
-option(BUILD_JAVA "Build the openjpeg jar (Java)" OFF)
+option(BUILD_VIEWER "Build the CIViewer executable (C++)" OFF)
+option(BUILD_JAVA "Build the openci jar (Java)" OFF)
 mark_as_advanced(BUILD_VIEWER)
 mark_as_advanced(BUILD_JAVA)
 
@@ -253,16 +253,16 @@ endif ()
 add_subdirectory(wrapping)
 
 #-----------------------------------------------------------------------------
-# opj_config.h generation (2/2)
+# ci_config.h generation (2/2)
 configure_file(
- ${CMAKE_CURRENT_SOURCE_DIR}/src/lib/openjp2/opj_config.h.cmake.in
- ${CMAKE_CURRENT_BINARY_DIR}/src/lib/openjp2/opj_config.h
+ ${CMAKE_CURRENT_SOURCE_DIR}/src/lib/oci2/ci_config.h.cmake.in
+ ${CMAKE_CURRENT_BINARY_DIR}/src/lib/oci2/ci_config.h
  @ONLY
  )
 
  configure_file(
- ${CMAKE_CURRENT_SOURCE_DIR}/src/lib/openjp2/opj_config_private.h.cmake.in
- ${CMAKE_CURRENT_BINARY_DIR}/src/lib/openjp2/opj_config_private.h
+ ${CMAKE_CURRENT_SOURCE_DIR}/src/lib/oci2/ci_config_private.h.cmake.in
+ ${CMAKE_CURRENT_BINARY_DIR}/src/lib/oci2/ci_config_private.h
  @ONLY
  )
 
@@ -280,11 +280,11 @@ if(BUILD_TESTING)
     enable_testing()
     include(CTest)
 
-    # Search openjpeg data needed for the tests
+    # Search openci data needed for the tests
     # They could be found via git on the OpenJPEG GitHub code project
-    # git clone https://github.com/uclouvain/openjpeg-data.git
-    find_path(OPJ_DATA_ROOT README-OPJ-Data
-      PATHS $ENV{OPJ_DATA_ROOT} ${CMAKE_SOURCE_DIR}/../data
+    # git clone https://github.com/uclouvain/openci-data.git
+    find_path(CI_DATA_ROOT README-CI-Data
+      PATHS $ENV{CI_DATA_ROOT} ${CMAKE_SOURCE_DIR}/../data
       NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH
       )
 
@@ -334,9 +334,9 @@ set_variable_from_rel_or_absolute_path("libdir" "\\\${prefix}" "${CMAKE_INSTALL_
 set_variable_from_rel_or_absolute_path("includedir" "\\\${prefix}" "${CMAKE_INSTALL_INCLUDEDIR}/${OPENJPEG_INSTALL_SUBDIR}")
 
 # install in lib and not share (CMAKE_INSTALL_LIBDIR takes care of it for multi-arch)
-configure_file(${CMAKE_CURRENT_SOURCE_DIR}/src/lib/openjp2/libopenjp2.pc.cmake.in
-  ${CMAKE_CURRENT_BINARY_DIR}/libopenjp2.pc @ONLY)
-install( FILES  ${CMAKE_CURRENT_BINARY_DIR}/libopenjp2.pc DESTINATION
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/src/lib/oci2/liboci2.pc.cmake.in
+  ${CMAKE_CURRENT_BINARY_DIR}/liboci2.pc @ONLY)
+install( FILES  ${CMAKE_CURRENT_BINARY_DIR}/liboci2.pc DESTINATION
   ${CMAKE_INSTALL_LIBDIR}/pkgconfig )
 #
 if(BUILD_JPIP)

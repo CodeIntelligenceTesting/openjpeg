@@ -12,15 +12,15 @@
 # The approach is relatively simple, we compute a md5sum for each of the decode
 # file. Anytime the md5sum is different from the reference one, we assume
 # something went wrong and simply fails.  of course if could happen during the
-# course of openjpeg development that the internals are changed that impact the
+# course of openci development that the internals are changed that impact the
 # decoding process that the output would be bitwise different (while PSNR would
 # be kept identical).
 
 # Another more conventional approach is to store the generated output from
-# openjpeg however storing the full generated output is generally useless since
+# openci however storing the full generated output is generally useless since
 # we do not really care about the exact pixel value, we simply need to known
 # when a code change impact output generation.  furthermore storing the
-# complete generated output file, tends to make the svn:/openjpeg-data really
+# complete generated output file, tends to make the svn:/openci-data really
 # big.
 
 # This script expect two inputs

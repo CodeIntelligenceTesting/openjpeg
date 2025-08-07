@@ -4,8 +4,8 @@ add_definitions(-DUSE_JPIP)
 
 include_directories(
   ${CMAKE_CURRENT_SOURCE_DIR}
-  ${OPENJPEG_BINARY_DIR}/src/lib/openjp2 # opj_config.h
-  ${OPENJPEG_SOURCE_DIR}/src/lib/openjp2
+  ${OPENJPEG_BINARY_DIR}/src/lib/oci2 # ci_config.h
+  ${OPENJPEG_SOURCE_DIR}/src/lib/oci2
   ${FCGI_INCLUDE_DIRS}
   ${CURL_INCLUDE_DIRS}
 )
@@ -36,7 +36,7 @@ set(OPENJPIP_SRCS
   ${CMAKE_CURRENT_SOURCE_DIR}/session_manager.c
   ${CMAKE_CURRENT_SOURCE_DIR}/jpip_parser.c
   ${CMAKE_CURRENT_SOURCE_DIR}/sock_manager.c
-  ${OPENJPEG_SOURCE_DIR}/src/lib/openjp2/opj_malloc.c
+  ${OPENJPEG_SOURCE_DIR}/src/lib/oci2/ci_malloc.c
   )
 
 set(SERVER_SRCS
@@ -55,9 +55,9 @@ set(LOCAL_SRCS
 add_library(openjpip ${OPENJPIP_SRCS} ${LOCAL_SRCS})
 if(WIN32)
   if(BUILD_SHARED_LIBS)
-    target_compile_definitions(openjpip PRIVATE OPJ_EXPORTS)
+    target_compile_definitions(openjpip PRIVATE CI_EXPORTS)
   else()
-    target_compile_definitions(openjpip PUBLIC OPJ_STATIC)
+    target_compile_definitions(openjpip PUBLIC CI_STATIC)
   endif()
 endif()
 set_target_properties(openjpip

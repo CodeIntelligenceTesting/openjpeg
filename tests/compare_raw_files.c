@@ -38,7 +38,7 @@
 #include <string.h>
 #include <ctype.h>
 
-#include "opj_getopt.h"
+#include "ci_getopt.h"
 
 typedef struct test_cmp_parameters
 {
@@ -73,38 +73,38 @@ static int parse_cmdline_cmp(int argc, char **argv, test_cmp_parameters* param)
   param->base_filename = NULL;
   param->test_filename = NULL;
 
-  opj_opterr = 0;
-  while ((c = opj_getopt(argc, argv, optlist)) != -1)
+  ci_opterr = 0;
+  while ((c = ci_getopt(argc, argv, optlist)) != -1)
     switch (c)
       {
     case 'b':
-      sizemembasefile = strlen(opj_optarg)+1;
+      sizemembasefile = strlen(ci_optarg)+1;
       free(param->base_filename); /* handle dup option */
       param->base_filename = (char*) malloc(sizemembasefile);
-      strcpy(param->base_filename, opj_optarg);
+      strcpy(param->base_filename, ci_optarg);
       /*printf("param->base_filename = %s [%d / %d]\n", param->base_filename, strlen(param->base_filename), sizemembasefile );*/
       break;
     case 't':
-      sizememtestfile = strlen(opj_optarg) + 1;
+      sizememtestfile = strlen(ci_optarg) + 1;
       free(param->test_filename); /* handle dup option */
       param->test_filename = (char*) malloc(sizememtestfile);
-      strcpy(param->test_filename, opj_optarg);
+      strcpy(param->test_filename, ci_optarg);
       /*printf("param->test_filename = %s [%d / %d]\n", param->test_filename, strlen(param->test_filename), sizememtestfile);*/
       break;
     case '?':
-      if ((opj_optopt == 'b') || (opj_optopt == 't'))
-        fprintf(stderr, "Option -%c requires an argument.\n", opj_optopt);
+      if ((ci_optopt == 'b') || (ci_optopt == 't'))
+        fprintf(stderr, "Option -%c requires an argument.\n", ci_optopt);
       else
-        if (isprint(opj_optopt))	fprintf(stderr, "Unknown option `-%c'.\n", opj_optopt);
-        else	fprintf(stderr, "Unknown option character `\\x%x'.\n", opj_optopt);
+        if (isprint(ci_optopt))	fprintf(stderr, "Unknown option `-%c'.\n", ci_optopt);
+        else	fprintf(stderr, "Unknown option character `\\x%x'.\n", ci_optopt);
       return 1;
     default:
-      fprintf(stderr, "WARNING -> this option is not valid \"-%c %s\"\n", c, opj_optarg);
+      fprintf(stderr, "WARNING -> this option is not valid \"-%c %s\"\n", c, ci_optarg);
       break;
       }
 
-  if (opj_optind != argc) {
-    for (index = opj_optind; index < argc; index++)
+  if (ci_optind != argc) {
+    for (index = ci_optind; index < argc; index++)
       fprintf(stderr,"Non-option argument %s\n", argv[index]);
     return 1;
   }

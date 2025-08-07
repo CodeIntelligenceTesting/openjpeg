@@ -85,17 +85,17 @@ void close_aux_transport(auxtrans_param_t auxtrans)
 typedef struct aux_response_param {
     char *cid;            /*!< channel ID */
     unsigned char *data;  /*!< sending data */
-    OPJ_SIZE_T datalen;          /*!< length of data */
-    OPJ_SIZE_T maxlenPerFrame;   /*!< maximum data length to send per frame */
+    CI_SIZE_T datalen;          /*!< length of data */
+    CI_SIZE_T maxlenPerFrame;   /*!< maximum data length to send per frame */
     SOCKET listensock;    /*!< listening socket */
 #ifdef _WIN32
     HANDLE hTh;           /*!< thread handle */
 #endif
 } aux_response_param_t;
 
-aux_response_param_t * gene_auxresponse(OPJ_BOOL istcp,
-                                        auxtrans_param_t auxtrans, const char cid[], void *data, OPJ_SIZE_T datalen,
-                                        OPJ_SIZE_T maxlenPerFrame);
+aux_response_param_t * gene_auxresponse(CI_BOOL istcp,
+                                        auxtrans_param_t auxtrans, const char cid[], void *data, CI_SIZE_T datalen,
+                                        CI_SIZE_T maxlenPerFrame);
 
 void delete_auxresponse(aux_response_param_t **auxresponse);
 
@@ -106,8 +106,8 @@ unsigned __stdcall aux_streaming(void *arg);
 void * aux_streaming(void *arg);
 #endif
 
-void send_responsedata_on_aux(OPJ_BOOL istcp, auxtrans_param_t auxtrans,
-                              const char cid[], void *data, OPJ_SIZE_T datalen, OPJ_SIZE_T maxlenPerFrame)
+void send_responsedata_on_aux(CI_BOOL istcp, auxtrans_param_t auxtrans,
+                              const char cid[], void *data, CI_SIZE_T datalen, CI_SIZE_T maxlenPerFrame)
 {
     aux_response_param_t *auxresponse;
 #ifdef _WIN32
@@ -146,13 +146,13 @@ void send_responsedata_on_aux(OPJ_BOOL istcp, auxtrans_param_t auxtrans,
     }
 }
 
-aux_response_param_t * gene_auxresponse(OPJ_BOOL istcp,
-                                        auxtrans_param_t auxtrans, const char cid[], void *data, OPJ_SIZE_T datalen,
-                                        OPJ_SIZE_T maxlenPerFrame)
+aux_response_param_t * gene_auxresponse(CI_BOOL istcp,
+                                        auxtrans_param_t auxtrans, const char cid[], void *data, CI_SIZE_T datalen,
+                                        CI_SIZE_T maxlenPerFrame)
 {
     aux_response_param_t *auxresponse;
 
-    auxresponse = (aux_response_param_t *)opj_malloc(sizeof(aux_response_param_t));
+    auxresponse = (aux_response_param_t *)ci_malloc(sizeof(aux_response_param_t));
 
     auxresponse->cid = strdup(cid);
     auxresponse->data = data;
@@ -166,9 +166,9 @@ aux_response_param_t * gene_auxresponse(OPJ_BOOL istcp,
 
 void delete_auxresponse(aux_response_param_t **auxresponse)
 {
-    opj_free((*auxresponse)->cid);
-    opj_free((*auxresponse)->data);
-    opj_free(*auxresponse);
+    ci_free((*auxresponse)->cid);
+    ci_free((*auxresponse)->data);
+    ci_free(*auxresponse);
 }
 
 /**
@@ -179,9 +179,9 @@ void delete_auxresponse(aux_response_param_t **auxresponse)
  * @param [in] fp               file pointer for log of aux stream
  * @return                      true if identified, false otherwise
  */
-OPJ_BOOL identify_cid(SOCKET connected_socket, char refcid[], FILE *fp);
+CI_BOOL identify_cid(SOCKET connected_socket, char refcid[], FILE *fp);
 
-OPJ_BOOL recv_ack(SOCKET connected_socket, void *data);
+CI_BOOL recv_ack(SOCKET connected_socket, void *data);
 
 #ifdef _WIN32
 unsigned __stdcall aux_streaming(void *arg)
@@ -191,8 +191,8 @@ void * aux_streaming(void *arg)
 {
     SOCKET connected_socket;
     unsigned char *chunk, *ptr;
-    OPJ_SIZE_T maxLenOfBody, remlen, chunklen;
-    const OPJ_SIZE_T headlen = 8;
+    CI_SIZE_T maxLenOfBody, remlen, chunklen;
+    const CI_SIZE_T headlen = 8;
 
     aux_response_param_t *auxresponse = (aux_response_param_t *)arg;
 
@@ -202,7 +202,7 @@ void * aux_streaming(void *arg)
     pthread_detach(pthread_self());
 #endif
 
-    chunk = (unsigned char *)opj_malloc(auxresponse->maxlenPerFrame);
+    chunk = (unsigned char *)ci_malloc(auxresponse->maxlenPerFrame);
     maxLenOfBody = auxresponse->maxlenPerFrame - headlen;
     remlen = auxresponse->datalen;
 
@@ -236,7 +236,7 @@ void * aux_streaming(void *arg)
             perror("close");
         }
     }
-    opj_free(chunk);
+    ci_free(chunk);
 
     delete_auxresponse(&auxresponse);
 
@@ -250,41 +250,41 @@ void * aux_streaming(void *arg)
 }
 
 
-OPJ_BOOL identify_cid(SOCKET connected_socket, char refcid[], FILE *fp)
+CI_BOOL identify_cid(SOCKET connected_socket, char refcid[], FILE *fp)
 {
     char *cid;
-    OPJ_BOOL succeed;
+    CI_BOOL succeed;
 
     if (!(cid = receive_string(connected_socket))) {
         fprintf(fp,
                 "Error: error in identify_cid(), while receiving cid from client\n");
-        return OPJ_FALSE;
+        return CI_FALSE;
     }
 
-    succeed = OPJ_FALSE;
+    succeed = CI_FALSE;
     if (strncmp(refcid, cid, strlen(refcid)) == 0) {
-        succeed = OPJ_TRUE;
+        succeed = CI_TRUE;
     }
 
-    opj_free(cid);
+    ci_free(cid);
 
     return succeed;
 }
 
-OPJ_BOOL recv_ack(SOCKET connected_socket, void *data)
+CI_BOOL recv_ack(SOCKET connected_socket, void *data)
 {
     char *header;
-    OPJ_BOOL succeed;
+    CI_BOOL succeed;
 
     header = receive_stream(connected_socket, 8);
 
     if (memcmp(header, data, 8) != 0) {
-        succeed = OPJ_FALSE;
+        succeed = CI_FALSE;
     } else {
-        succeed = OPJ_TRUE;
+        succeed = CI_TRUE;
     }
 
-    opj_free(header);
+    ci_free(header);
 
     return succeed;
 }

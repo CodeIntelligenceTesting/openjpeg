@@ -38,10 +38,10 @@
 #include "ihdrbox_manager.h"
 #include "j2kheader_manager.h"
 
-Byte_t * update_JPIPstream(Byte_t *newstream, OPJ_SIZE_T newstreamlen,
-                           Byte_t *cache_stream, OPJ_SIZE_T *streamlen)
+Byte_t * update_JPIPstream(Byte_t *newstream, CI_SIZE_T newstreamlen,
+                           Byte_t *cache_stream, CI_SIZE_T *streamlen)
 {
-    Byte_t *stream = (Byte_t *)opj_malloc((*streamlen) + newstreamlen);
+    Byte_t *stream = (Byte_t *)ci_malloc((*streamlen) + newstreamlen);
     if (*streamlen > 0) {
         memcpy(stream, cache_stream, *streamlen);
     }
@@ -49,13 +49,13 @@ Byte_t * update_JPIPstream(Byte_t *newstream, OPJ_SIZE_T newstreamlen,
     *streamlen += newstreamlen;
 
     if (cache_stream) {
-        opj_free(cache_stream);
+        ci_free(cache_stream);
     }
 
     return stream;
 }
 
-void save_codestream(Byte_t *codestream, OPJ_SIZE_T streamlen, const char *fmt)
+void save_codestream(Byte_t *codestream, CI_SIZE_T streamlen, const char *fmt)
 {
     time_t timer;
     struct tm *t_st;
@@ -99,7 +99,7 @@ Byte_t * jpipstream_to_pnm(Byte_t *jpipstream, msgqueue_param_t *msgqueue,
     }
 
     retlen = fwrite(j2kstream, 1, j2klen, fp);
-    opj_free(j2kstream);
+    ci_free(j2kstream);
     fclose(fp);
     if (retlen != j2klen) {
         remove(j2kfname);
@@ -123,18 +123,18 @@ ihdrbox_param_t * get_SIZ_from_jpipstream(Byte_t *jpipstream,
 
     j2kstream = recons_j2kmainhead(msgqueue, jpipstream, csn, &j2klen);
     if (!get_mainheader_from_j2kstream(j2kstream, &SIZ, NULL)) {
-        opj_free(j2kstream);
+        ci_free(j2kstream);
         return NULL;
     }
 
-    ihdrbox = (ihdrbox_param_t *)opj_malloc(sizeof(ihdrbox_param_t));
+    ihdrbox = (ihdrbox_param_t *)ci_malloc(sizeof(ihdrbox_param_t));
 
     ihdrbox->width = SIZ.Xsiz;
     ihdrbox->height = SIZ.Ysiz;
     ihdrbox->nc = SIZ.Csiz;
     ihdrbox->bpc = SIZ.Ssiz[0];
 
-    opj_free(j2kstream);
+    ci_free(j2kstream);
 
     return ihdrbox;
 }

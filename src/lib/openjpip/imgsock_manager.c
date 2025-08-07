@@ -38,7 +38,7 @@
 
 msgtype_t identify_clientmsg(SOCKET connected_socket)
 {
-    OPJ_SIZE_T receive_size;
+    CI_SIZE_T receive_size;
     char buf[BUF_LEN];
     static const char *magicid[] = { "JPIP-stream", "PNM request", "XML request",
                                      "TID request", "CID request", "CID destroy", "SIZ request", "JP2 save",
@@ -65,12 +65,12 @@ msgtype_t identify_clientmsg(SOCKET connected_socket)
 }
 
 Byte_t * receive_JPIPstream(SOCKET connected_socket, char **target, char **tid,
-                            char **cid, OPJ_SIZE_T *streamlen)
+                            char **cid, CI_SIZE_T *streamlen)
 {
     char buf[BUF_LEN];
     const char versionstring[] = "version 1.2";
     int idatalen;
-    OPJ_SIZE_T linelen, datalen;
+    CI_SIZE_T linelen, datalen;
     Byte_t *jpipstream;
 
     *target = *cid = *tid = NULL;
@@ -115,7 +115,7 @@ Byte_t * receive_JPIPstream(SOCKET connected_socket, char **target, char **tid,
         fprintf(stderr, "Receive Data: %d Bytes\n", idatalen);
         return NULL;
     }
-    datalen = (OPJ_SIZE_T)idatalen;
+    datalen = (CI_SIZE_T)idatalen;
     fprintf(stdout, "Receive Data: %lu Bytes\n", datalen);
 
     jpipstream = receive_stream(connected_socket, datalen);
@@ -132,7 +132,7 @@ Byte_t * receive_JPIPstream(SOCKET connected_socket, char **target, char **tid,
 }
 
 void send_XMLstream(SOCKET connected_socket, Byte_t *xmlstream,
-                    OPJ_SIZE_T length)
+                    CI_SIZE_T length)
 {
     Byte_t header[5];
 
@@ -146,20 +146,20 @@ void send_XMLstream(SOCKET connected_socket, Byte_t *xmlstream,
     send_stream(connected_socket, xmlstream, length);
 }
 
-void send_IDstream(SOCKET connected_socket, const char *id, OPJ_SIZE_T idlen,
+void send_IDstream(SOCKET connected_socket, const char *id, CI_SIZE_T idlen,
                    const char *label);
 
-void send_CIDstream(SOCKET connected_socket, const char *cid, OPJ_SIZE_T cidlen)
+void send_CIDstream(SOCKET connected_socket, const char *cid, CI_SIZE_T cidlen)
 {
     send_IDstream(connected_socket, cid, cidlen, "CID");
 }
 
-void send_TIDstream(SOCKET connected_socket, const char *tid, OPJ_SIZE_T tidlen)
+void send_TIDstream(SOCKET connected_socket, const char *tid, CI_SIZE_T tidlen)
 {
     send_IDstream(connected_socket, tid, tidlen, "TID");
 }
 
-void send_IDstream(SOCKET connected_socket, const char *id, OPJ_SIZE_T idlen,
+void send_IDstream(SOCKET connected_socket, const char *id, CI_SIZE_T idlen,
                    const char *label)
 {
     char header[4];
@@ -176,7 +176,7 @@ void send_IDstream(SOCKET connected_socket, const char *id, OPJ_SIZE_T idlen,
 void send_PNMstream(SOCKET connected_socket, Byte_t *pnmstream,
                     unsigned int width, unsigned int height, unsigned int numofcomp, Byte_t maxval)
 {
-    OPJ_SIZE_T pnmlen = 0;
+    CI_SIZE_T pnmlen = 0;
     Byte_t header[7];
 
     pnmlen = width * height * numofcomp;
@@ -211,7 +211,7 @@ void send_SIZstream(SOCKET connected_socket, unsigned int width,
     send_stream(connected_socket, response, 9);
 }
 
-void response_signal(SOCKET connected_socket, OPJ_BOOL succeed)
+void response_signal(SOCKET connected_socket, CI_BOOL succeed)
 {
     Byte_t code;
 

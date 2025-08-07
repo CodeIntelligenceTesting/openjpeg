@@ -1,8 +1,8 @@
 # Tests
 include_directories(
-  ${OPENJPEG_BINARY_DIR}/src/lib/openjp2 # opj_config.h
-  ${OPENJPEG_BINARY_DIR}/src/bin/common # opj_apps_config.h
-  ${OPENJPEG_SOURCE_DIR}/src/lib/openjp2
+  ${OPENJPEG_BINARY_DIR}/src/lib/oci2 # ci_config.h
+  ${OPENJPEG_BINARY_DIR}/src/bin/common # ci_apps_config.h
+  ${OPENJPEG_SOURCE_DIR}/src/lib/oci2
   ${OPENJPEG_SOURCE_DIR}/src/bin/jp2
   ${OPENJPEG_SOURCE_DIR}/src/bin/common
   ${Z_INCLUDE_DIRNAME}
@@ -14,14 +14,14 @@ include_directories(
 set(compare_images_SRCS compare_images.c
   ${OPENJPEG_SOURCE_DIR}/src/bin/jp2/convert.c
   ${OPENJPEG_SOURCE_DIR}/src/bin/jp2/converttif.c
-  ${OPENJPEG_SOURCE_DIR}/src/bin/common/opj_getopt.c
+  ${OPENJPEG_SOURCE_DIR}/src/bin/common/ci_getopt.c
   )
 
 set(compare_dump_files_SRCS compare_dump_files.c
-  ${OPENJPEG_SOURCE_DIR}/src/bin/common/opj_getopt.c)
+  ${OPENJPEG_SOURCE_DIR}/src/bin/common/ci_getopt.c)
 
 set(compare_raw_files_SRCS compare_raw_files.c
-  ${OPENJPEG_SOURCE_DIR}/src/bin/common/opj_getopt.c)
+  ${OPENJPEG_SOURCE_DIR}/src/bin/common/ci_getopt.c)
 
 add_executable(compare_images ${compare_images_SRCS})
 target_link_libraries(compare_images
@@ -107,10 +107,10 @@ add_test(NAME tda_prep_strip COMMAND test_tile_encoder 1 256 256 256 256 8 0 tda
 add_test(NAME tda_strip COMMAND test_decode_area -q -strip_height 3 -strip_check tda_single_tile.j2k)
 set_property(TEST tda_strip APPEND PROPERTY DEPENDS tda_prep_strip)
 
-add_executable(include_openjpeg include_openjpeg.c)
+add_executable(include_openci include_openci.c)
 
 # No image send to the dashboard if lib PNG is not available.
-if(NOT OPJ_HAVE_LIBPNG)
+if(NOT CI_HAVE_LIBPNG)
   message(WARNING "Lib PNG seems to be not available: if you want run the non-regression tests with images reported to the dashboard, you need it (try BUILD_THIRDPARTY)")
 endif()
 

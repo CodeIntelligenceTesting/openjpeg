@@ -28,22 +28,22 @@
  * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
  * POSSIBILITY OF SUCH DAMAGE.
  */
-#include "OPJViewer.h"
+#include "CIViewer.h"
 
 // ----------------------------------------------------------------------------
-// OPJDecoderDialog
+// CIDecoderDialog
 // ----------------------------------------------------------------------------
 
-IMPLEMENT_CLASS(OPJDecoderDialog, wxPropertySheetDialog)
+IMPLEMENT_CLASS(CIDecoderDialog, wxPropertySheetDialog)
 
-BEGIN_EVENT_TABLE(OPJDecoderDialog, wxPropertySheetDialog)
-	EVT_CHECKBOX(OPJDECO_ENABLEDECO, OPJDecoderDialog::OnEnableDeco)
+BEGIN_EVENT_TABLE(CIDecoderDialog, wxPropertySheetDialog)
+	EVT_CHECKBOX(CIDECO_ENABLEDECO, CIDecoderDialog::OnEnableDeco)
 #ifdef USE_JPWL
-	EVT_CHECKBOX(OPJDECO_ENABLEJPWL, OPJDecoderDialog::OnEnableJPWL)
+	EVT_CHECKBOX(CIDECO_ENABLEJPWL, CIDecoderDialog::OnEnableJPWL)
 #endif // USE_JPWL
 END_EVENT_TABLE()
 
-OPJDecoderDialog::OPJDecoderDialog(wxWindow* win, int dialogType)
+CIDecoderDialog::CIDecoderDialog(wxWindow* win, int dialogType)
 {
 	SetExtraStyle(wxDIALOG_EX_CONTEXTHELP|wxWS_EX_VALIDATE_RECURSIVELY);
 
@@ -79,11 +79,11 @@ OPJDecoderDialog::OPJDecoderDialog(wxWindow* win, int dialogType)
 	LayoutDialog();
 }
 
-OPJDecoderDialog::~OPJDecoderDialog()
+CIDecoderDialog::~CIDecoderDialog()
 {
 }
 
-wxPanel* OPJDecoderDialog::CreateMainSettingsPage(wxWindow* parent)
+wxPanel* CIDecoderDialog::CreateMainSettingsPage(wxWindow* parent)
 {
     wxPanel* panel = new wxPanel(parent, wxID_ANY);
 
@@ -95,19 +95,19 @@ wxPanel* OPJDecoderDialog::CreateMainSettingsPage(wxWindow* parent)
 
 		// add decoding enabling check box
 		subtopSizer->Add(
-			m_enabledecoCheck = new wxCheckBox(panel, OPJDECO_ENABLEDECO, wxT("Enable decoding"), wxDefaultPosition, wxDefaultSize),
+			m_enabledecoCheck = new wxCheckBox(panel, CIDECO_ENABLEDECO, wxT("Enable decoding"), wxDefaultPosition, wxDefaultSize),
 			0, wxGROW | wxALL, 5);
 		m_enabledecoCheck->SetValue(wxGetApp().m_enabledeco);
 
 		// add parsing enabling check box
 		subtopSizer->Add(
-			m_enableparseCheck = new wxCheckBox(panel, OPJDECO_ENABLEPARSE, wxT("Enable parsing"), wxDefaultPosition, wxDefaultSize),
+			m_enableparseCheck = new wxCheckBox(panel, CIDECO_ENABLEPARSE, wxT("Enable parsing"), wxDefaultPosition, wxDefaultSize),
 			0, wxGROW | wxALL, 5);
 		m_enableparseCheck->SetValue(wxGetApp().m_enableparse);
 
 			// resize settings, column
 			wxString choices[] = {wxT("Don't resize"), wxT("Low quality"), wxT("High quality")};
-			m_resizeBox = new wxRadioBox(panel, OPJDECO_RESMETHOD,
+			m_resizeBox = new wxRadioBox(panel, CIDECO_RESMETHOD,
 				wxT("Resize method"),
 				wxDefaultPosition, wxDefaultSize,
 				WXSIZEOF(choices),
@@ -127,7 +127,7 @@ wxPanel* OPJDecoderDialog::CreateMainSettingsPage(wxWindow* parent)
     return panel;
 }
 
-wxPanel* OPJDecoderDialog::CreatePart3SettingsPage(wxWindow* parent)
+wxPanel* CIDecoderDialog::CreatePart3SettingsPage(wxWindow* parent)
 {
     wxPanel* panel = new wxPanel(parent, wxID_ANY);
 
@@ -156,7 +156,7 @@ wxPanel* OPJDecoderDialog::CreatePart3SettingsPage(wxWindow* parent)
 
 				// add the value control
 				framenumSizer->Add(
-					m_framenumCtrl = new wxSpinCtrl(panel, OPJDECO_FRAMENUM,
+					m_framenumCtrl = new wxSpinCtrl(panel, CIDECO_FRAMENUM,
 								wxString::Format(wxT("%d"), wxGetApp().m_framenum),
 								wxDefaultPosition, wxSize(80, wxDefaultCoord),
 								wxSP_ARROW_KEYS,
@@ -176,7 +176,7 @@ wxPanel* OPJDecoderDialog::CreatePart3SettingsPage(wxWindow* parent)
     return panel;
 }
 
-wxPanel* OPJDecoderDialog::CreatePart1SettingsPage(wxWindow* parent)
+wxPanel* CIDecoderDialog::CreatePart1SettingsPage(wxWindow* parent)
 {
     wxPanel* panel = new wxPanel(parent, wxID_ANY);
 
@@ -205,7 +205,7 @@ wxPanel* OPJDecoderDialog::CreatePart1SettingsPage(wxWindow* parent)
 
 				// add the value control
 				reduceSizer->Add(
-					m_reduceCtrl = new wxSpinCtrl(panel, OPJDECO_REDUCEFACTOR,
+					m_reduceCtrl = new wxSpinCtrl(panel, CIDECO_REDUCEFACTOR,
 					wxString::Format(wxT("%d"), wxGetApp().m_reducefactor),
 								wxDefaultPosition, wxSize(80, wxDefaultCoord),
 								wxSP_ARROW_KEYS,
@@ -232,7 +232,7 @@ wxPanel* OPJDecoderDialog::CreatePart1SettingsPage(wxWindow* parent)
 
 				// add the value control
 				qualitySizer->Add(
-					m_layerCtrl = new wxSpinCtrl(panel, OPJDECO_QUALITYLAYERS,
+					m_layerCtrl = new wxSpinCtrl(panel, CIDECO_QUALITYLAYERS,
 								wxString::Format(wxT("%d"), wxGetApp().m_qualitylayers),
 								wxDefaultPosition, wxSize(80, wxDefaultCoord),
 								wxSP_ARROW_KEYS,
@@ -259,7 +259,7 @@ wxPanel* OPJDecoderDialog::CreatePart1SettingsPage(wxWindow* parent)
 
 				// add the value control
 				numcompsSizer->Add(
-					m_numcompsCtrl = new wxSpinCtrl(panel, OPJDECO_NUMCOMPS,
+					m_numcompsCtrl = new wxSpinCtrl(panel, CIDECO_NUMCOMPS,
 								wxString::Format(wxT("%d"), wxGetApp().m_components),
 								wxDefaultPosition, wxSize(80, wxDefaultCoord),
 								wxSP_ARROW_KEYS,
@@ -281,7 +281,7 @@ wxPanel* OPJDecoderDialog::CreatePart1SettingsPage(wxWindow* parent)
 }
 
 #ifdef USE_JPWL
-wxPanel* OPJDecoderDialog::CreatePart11SettingsPage(wxWindow* parent)
+wxPanel* CIDecoderDialog::CreatePart11SettingsPage(wxWindow* parent)
 {
     wxPanel* panel = new wxPanel(parent, wxID_ANY);
 
@@ -296,7 +296,7 @@ wxPanel* OPJDecoderDialog::CreatePart11SettingsPage(wxWindow* parent)
 
 		// add JPWL enabling check box
 		subtopSizer->Add(
-			m_enablejpwlCheck = new wxCheckBox(panel, OPJDECO_ENABLEJPWL, wxT("Enable JPWL"), wxDefaultPosition, wxDefaultSize),
+			m_enablejpwlCheck = new wxCheckBox(panel, CIDECO_ENABLEJPWL, wxT("Enable JPWL"), wxDefaultPosition, wxDefaultSize),
 			0, wxGROW | wxALL, 5);
 		m_enablejpwlCheck->SetValue(wxGetApp().m_enablejpwl);
 
@@ -316,7 +316,7 @@ wxPanel* OPJDecoderDialog::CreatePart11SettingsPage(wxWindow* parent)
 
 				// add the value control
 				expcompsSizer->Add(
-					m_expcompsCtrl = new wxSpinCtrl(panel, OPJDECO_EXPCOMPS,
+					m_expcompsCtrl = new wxSpinCtrl(panel, CIDECO_EXPCOMPS,
 								wxString::Format(wxT("%d"), wxGetApp().m_expcomps),
 								wxDefaultPosition, wxSize(80, wxDefaultCoord),
 								wxSP_ARROW_KEYS,
@@ -344,7 +344,7 @@ wxPanel* OPJDecoderDialog::CreatePart11SettingsPage(wxWindow* parent)
 
 				// add the value control
 				maxtileSizer->Add(
-					m_maxtilesCtrl = new wxSpinCtrl(panel, OPJDECO_MAXTILES,
+					m_maxtilesCtrl = new wxSpinCtrl(panel, CIDECO_MAXTILES,
 								wxString::Format(wxT("%d"), wxGetApp().m_maxtiles),
 								wxDefaultPosition, wxSize(80, wxDefaultCoord),
 								wxSP_ARROW_KEYS,
@@ -365,7 +365,7 @@ wxPanel* OPJDecoderDialog::CreatePart11SettingsPage(wxWindow* parent)
     return panel;
 }
 
-void OPJDecoderDialog::OnEnableJPWL(wxCommandEvent& event)
+void CIDecoderDialog::OnEnableJPWL(wxCommandEvent& event)
 {
 	if (event.IsChecked()) {
 		wxLogMessage(wxT("JPWL enabled"));
@@ -381,7 +381,7 @@ void OPJDecoderDialog::OnEnableJPWL(wxCommandEvent& event)
 
 #endif // USE_JPWL
 
-void OPJDecoderDialog::OnEnableDeco(wxCommandEvent& event)
+void CIDecoderDialog::OnEnableDeco(wxCommandEvent& event)
 {
 	size_t pp;
 
@@ -409,26 +409,26 @@ void OPJDecoderDialog::OnEnableDeco(wxCommandEvent& event)
 
 
 // ----------------------------------------------------------------------------
-// OPJEncoderDialog
+// CIEncoderDialog
 // ----------------------------------------------------------------------------
 
-IMPLEMENT_CLASS(OPJEncoderDialog, wxPropertySheetDialog)
+IMPLEMENT_CLASS(CIEncoderDialog, wxPropertySheetDialog)
 
-BEGIN_EVENT_TABLE(OPJEncoderDialog, wxPropertySheetDialog)
-	EVT_CHECKBOX(OPJENCO_ENABLECOMM, OPJEncoderDialog::OnEnableComm)
-	EVT_CHECKBOX(OPJENCO_ENABLEINDEX, OPJEncoderDialog::OnEnableIdx)
-	EVT_CHECKBOX(OPJENCO_ENABLEPOC, OPJEncoderDialog::OnEnablePoc)
-	EVT_RADIOBUTTON(OPJENCO_RATERADIO, OPJEncoderDialog::OnRadioQualityRate)
-	EVT_RADIOBUTTON(OPJENCO_QUALITYRADIO, OPJEncoderDialog::OnRadioQualityRate)
+BEGIN_EVENT_TABLE(CIEncoderDialog, wxPropertySheetDialog)
+	EVT_CHECKBOX(CIENCO_ENABLECOMM, CIEncoderDialog::OnEnableComm)
+	EVT_CHECKBOX(CIENCO_ENABLEINDEX, CIEncoderDialog::OnEnableIdx)
+	EVT_CHECKBOX(CIENCO_ENABLEPOC, CIEncoderDialog::OnEnablePoc)
+	EVT_RADIOBUTTON(CIENCO_RATERADIO, CIEncoderDialog::OnRadioQualityRate)
+	EVT_RADIOBUTTON(CIENCO_QUALITYRADIO, CIEncoderDialog::OnRadioQualityRate)
 #ifdef USE_JPWL
-	EVT_CHECKBOX(OPJENCO_ENABLEJPWL, OPJEncoderDialog::OnEnableJPWL)
-	EVT_CHOICE(OPJENCO_HPROT, OPJEncoderDialog::OnHprotSelect)
-	EVT_CHOICE(OPJENCO_PPROT, OPJEncoderDialog::OnPprotSelect)
-	EVT_CHOICE(OPJENCO_SENSI, OPJEncoderDialog::OnSensiSelect)
+	EVT_CHECKBOX(CIENCO_ENABLEJPWL, CIEncoderDialog::OnEnableJPWL)
+	EVT_CHOICE(CIENCO_HPROT, CIEncoderDialog::OnHprotSelect)
+	EVT_CHOICE(CIENCO_PPROT, CIEncoderDialog::OnPprotSelect)
+	EVT_CHOICE(CIENCO_SENSI, CIEncoderDialog::OnSensiSelect)
 #endif // USE_JPWL
 END_EVENT_TABLE()
 
-OPJEncoderDialog::OPJEncoderDialog(wxWindow* win, int dialogType)
+CIEncoderDialog::CIEncoderDialog(wxWindow* win, int dialogType)
 {
 	SetExtraStyle(wxDIALOG_EX_CONTEXTHELP|wxWS_EX_VALIDATE_RECURSIVELY);
 
@@ -458,11 +458,11 @@ OPJEncoderDialog::OPJEncoderDialog(wxWindow* win, int dialogType)
 	LayoutDialog();
 }
 
-OPJEncoderDialog::~OPJEncoderDialog()
+CIEncoderDialog::~CIEncoderDialog()
 {
 }
 
-wxPanel* OPJEncoderDialog::CreateMainSettingsPage(wxWindow* parent)
+wxPanel* CIEncoderDialog::CreateMainSettingsPage(wxWindow* parent)
 {
     wxPanel* panel = new wxPanel(parent, wxID_ANY);
 
@@ -482,7 +482,7 @@ wxPanel* OPJEncoderDialog::CreateMainSettingsPage(wxWindow* parent)
 }
 
 #ifdef USE_JPWL
-wxPanel* OPJEncoderDialog::CreatePart11SettingsPage(wxWindow* parent)
+wxPanel* CIEncoderDialog::CreatePart11SettingsPage(wxWindow* parent)
 {
     wxPanel* panel = new wxPanel(parent, wxID_ANY);
 	int specno;
@@ -492,7 +492,7 @@ wxPanel* OPJEncoderDialog::CreatePart11SettingsPage(wxWindow* parent)
 
 		// add JPWL enabling check box
 		topSizer->Add(
-			m_enablejpwlCheck = new wxCheckBox(panel, OPJENCO_ENABLEJPWL, wxT("Enable JPWL"),
+			m_enablejpwlCheck = new wxCheckBox(panel, CIENCO_ENABLEJPWL, wxT("Enable JPWL"),
 			wxDefaultPosition, wxDefaultSize),
 			0, wxGROW | wxALL | wxALIGN_CENTER, 5);
 		m_enablejpwlCheck->SetValue(wxGetApp().m_enablejpwle);
@@ -534,7 +534,7 @@ wxPanel* OPJEncoderDialog::CreatePart11SettingsPage(wxWindow* parent)
 
 					// add the value selection
 					tilehprotSizer->Add(
-						m_hprotChoice[specno] = new wxChoice(panel, OPJENCO_HPROT,
+						m_hprotChoice[specno] = new wxChoice(panel, CIENCO_HPROT,
 							wxDefaultPosition, wxSize(60, wxDefaultCoord),
 							WXSIZEOF(hprotvalues), hprotvalues),
 						0, wxALL | wxALIGN_CENTER_HORIZONTAL | wxALIGN_CENTER_VERTICAL, 1);
@@ -545,7 +545,7 @@ wxPanel* OPJEncoderDialog::CreatePart11SettingsPage(wxWindow* parent)
 
 					// add the value control
 					tilehprotSizer->Add(
-						m_htileCtrl[specno] = new wxSpinCtrl(panel, OPJENCO_HTILE,
+						m_htileCtrl[specno] = new wxSpinCtrl(panel, CIENCO_HTILE,
 							wxString::Format(wxT("%d"), wxGetApp().m_htileval[specno]),
 							wxDefaultPosition, wxSize(45, wxDefaultCoord),
 							wxSP_ARROW_KEYS,
@@ -602,7 +602,7 @@ wxPanel* OPJEncoderDialog::CreatePart11SettingsPage(wxWindow* parent)
 
 					// add the value selection
 					tilepprotSizer->Add(
-						m_pprotChoice[specno] = new wxChoice(panel, OPJENCO_PPROT,
+						m_pprotChoice[specno] = new wxChoice(panel, CIENCO_PPROT,
 							wxDefaultPosition, wxSize(60, wxDefaultCoord),
 							WXSIZEOF(pprotvalues), pprotvalues),
 						0, wxALL | wxALIGN_CENTER_HORIZONTAL | wxALIGN_CENTER_VERTICAL, 1);
@@ -613,7 +613,7 @@ wxPanel* OPJEncoderDialog::CreatePart11SettingsPage(wxWindow* parent)
 
 					// add the value control
 					tilepprotSizer->Add(
-						m_ptileCtrl[specno] = new wxSpinCtrl(panel, OPJENCO_PTILE,
+						m_ptileCtrl[specno] = new wxSpinCtrl(panel, CIENCO_PTILE,
 							wxString::Format(wxT("%d"), wxGetApp().m_ptileval[specno]),
 							wxDefaultPosition, wxSize(45, wxDefaultCoord),
 							wxSP_ARROW_KEYS,
@@ -625,7 +625,7 @@ wxPanel* OPJEncoderDialog::CreatePart11SettingsPage(wxWindow* parent)
 
 					// add the value control
 					tilepprotSizer->Add(
-						m_ppackCtrl[specno] = new wxSpinCtrl(panel, OPJENCO_PPACK,
+						m_ppackCtrl[specno] = new wxSpinCtrl(panel, CIENCO_PPACK,
 							wxString::Format(wxT("%d"), wxGetApp().m_ppackval[specno]),
 							wxDefaultPosition, wxSize(50, wxDefaultCoord),
 							wxSP_ARROW_KEYS,
@@ -672,7 +672,7 @@ wxPanel* OPJEncoderDialog::CreatePart11SettingsPage(wxWindow* parent)
 
 					// add the value selection
 					tilesensiSizer->Add(
-						m_sensiChoice[specno] = new wxChoice(panel, OPJENCO_SENSI,
+						m_sensiChoice[specno] = new wxChoice(panel, CIENCO_SENSI,
 							wxDefaultPosition, wxSize(110, wxDefaultCoord),
 							WXSIZEOF(sensivalues), sensivalues),
 						0, wxALL | wxALIGN_CENTER_HORIZONTAL | wxALIGN_CENTER_VERTICAL, 1);
@@ -683,7 +683,7 @@ wxPanel* OPJEncoderDialog::CreatePart11SettingsPage(wxWindow* parent)
 
 					// add the value control
 					tilesensiSizer->Add(
-						m_stileCtrl[specno] = new wxSpinCtrl(panel, OPJENCO_STILE,
+						m_stileCtrl[specno] = new wxSpinCtrl(panel, CIENCO_STILE,
 							wxString::Format(wxT("%d"), wxGetApp().m_stileval[specno]),
 							wxDefaultPosition, wxSize(45, wxDefaultCoord),
 							wxSP_ARROW_KEYS,
@@ -708,7 +708,7 @@ wxPanel* OPJEncoderDialog::CreatePart11SettingsPage(wxWindow* parent)
 }
 #endif // USE_JPWL
 
-wxPanel* OPJEncoderDialog::CreatePart1_1SettingsPage(wxWindow* parent)
+wxPanel* CIEncoderDialog::CreatePart1_1SettingsPage(wxWindow* parent)
 {
     wxPanel* panel = new wxPanel(parent, wxID_ANY);
 
@@ -737,7 +737,7 @@ wxPanel* OPJEncoderDialog::CreatePart1_1SettingsPage(wxWindow* parent)
 
 				// add the value control
 				subsSizer->Add(
-					m_subsamplingCtrl = new wxTextCtrl(panel, OPJENCO_SUBSAMPLING,
+					m_subsamplingCtrl = new wxTextCtrl(panel, CIENCO_SUBSAMPLING,
 								wxGetApp().m_subsampling,
 								wxDefaultPosition, wxSize(80, wxDefaultCoord),
 								wxTE_LEFT),
@@ -757,7 +757,7 @@ wxPanel* OPJEncoderDialog::CreatePart1_1SettingsPage(wxWindow* parent)
 
 				// add the value control
 				imorigSizer->Add(
-					m_originCtrl = new wxTextCtrl(panel, OPJENCO_IMORIG,
+					m_originCtrl = new wxTextCtrl(panel, CIENCO_IMORIG,
 								wxGetApp().m_origin,
 								wxDefaultPosition, wxSize(80, wxDefaultCoord),
 								wxTE_LEFT),
@@ -780,7 +780,7 @@ wxPanel* OPJEncoderDialog::CreatePart1_1SettingsPage(wxWindow* parent)
 
 				// add the radio button
 				rateSizer->Add(
-					m_rateRadio = new wxRadioButton(panel, OPJENCO_RATERADIO, wxT("&Rate values"),
+					m_rateRadio = new wxRadioButton(panel, CIENCO_RATERADIO, wxT("&Rate values"),
 								wxDefaultPosition, wxDefaultSize,
 								wxRB_GROUP),
 								0, wxALL | wxALIGN_LEFT | wxALIGN_CENTER_VERTICAL
@@ -792,7 +792,7 @@ wxPanel* OPJEncoderDialog::CreatePart1_1SettingsPage(wxWindow* parent)
 
 				// add the value control
 				rateSizer->Add(
-					m_rateCtrl = new wxTextCtrl(panel, OPJENCO_RATEFACTOR,
+					m_rateCtrl = new wxTextCtrl(panel, CIENCO_RATEFACTOR,
 								wxGetApp().m_rates,
 								wxDefaultPosition, wxSize(100, wxDefaultCoord),
 								wxTE_LEFT),
@@ -811,7 +811,7 @@ wxPanel* OPJEncoderDialog::CreatePart1_1SettingsPage(wxWindow* parent)
 
 				// add the radio button
 				qualitySizer->Add(
-					m_qualityRadio = new wxRadioButton(panel, OPJENCO_QUALITYRADIO, wxT("&Quality values"),
+					m_qualityRadio = new wxRadioButton(panel, CIENCO_QUALITYRADIO, wxT("&Quality values"),
 								wxDefaultPosition, wxDefaultSize),
 								0, wxALL | wxALIGN_LEFT | wxALIGN_CENTER_VERTICAL
 								);
@@ -822,7 +822,7 @@ wxPanel* OPJEncoderDialog::CreatePart1_1SettingsPage(wxWindow* parent)
 
 				// add the value control
 				qualitySizer->Add(
-					m_qualityCtrl = new wxTextCtrl(panel, OPJENCO_QUALITYFACTOR,
+					m_qualityCtrl = new wxTextCtrl(panel, CIENCO_QUALITYFACTOR,
 								wxGetApp().m_quality,
 								wxDefaultPosition, wxSize(100, wxDefaultCoord),
 								wxTE_LEFT),
@@ -840,14 +840,14 @@ wxPanel* OPJEncoderDialog::CreatePart1_1SettingsPage(wxWindow* parent)
 
 			// multiple component check box
 			transformSizer->Add(
-				m_mctCheck = new wxCheckBox(panel, OPJENCO_ENABLEMCT, wxT("Multiple component"),
+				m_mctCheck = new wxCheckBox(panel, CIENCO_ENABLEMCT, wxT("Multiple component"),
 				wxDefaultPosition, wxDefaultSize),
 				0, wxGROW | wxALL, 3);
 			m_mctCheck->SetValue(wxGetApp().m_multicomp);
 
 			// irreversible wavelet check box
 			transformSizer->Add(
-				m_irrevCheck = new wxCheckBox(panel, OPJENCO_ENABLEIRREV, wxT("Irreversible wavelet"),
+				m_irrevCheck = new wxCheckBox(panel, CIENCO_ENABLEIRREV, wxT("Irreversible wavelet"),
 				wxDefaultPosition, wxDefaultSize),
 				0, wxGROW | wxALL, 3);
 			m_irrevCheck->SetValue(wxGetApp().m_irreversible);
@@ -864,7 +864,7 @@ wxPanel* OPJEncoderDialog::CreatePart1_1SettingsPage(wxWindow* parent)
 
 				// add the value control
 				resnumSizer->Add(
-					m_resolutionsCtrl = new wxSpinCtrl(panel, OPJENCO_RESNUMBER,
+					m_resolutionsCtrl = new wxSpinCtrl(panel, CIENCO_RESNUMBER,
 								wxString::Format(wxT("%d"), wxGetApp().m_resolutions),
 								wxDefaultPosition, wxSize(80, wxDefaultCoord),
 								wxSP_ARROW_KEYS,
@@ -891,7 +891,7 @@ wxPanel* OPJEncoderDialog::CreatePart1_1SettingsPage(wxWindow* parent)
 
 				// add the value control
 				codeblockSizer->Add(
-					m_cbsizeCtrl = new wxTextCtrl(panel, OPJENCO_CODEBLOCKSIZE,
+					m_cbsizeCtrl = new wxTextCtrl(panel, CIENCO_CODEBLOCKSIZE,
 								wxGetApp().m_cbsize,
 								wxDefaultPosition, wxSize(100, wxDefaultCoord),
 								wxTE_LEFT),
@@ -911,7 +911,7 @@ wxPanel* OPJEncoderDialog::CreatePart1_1SettingsPage(wxWindow* parent)
 
 				// add the value control
 				precinctSizer->Add(
-					m_prsizeCtrl = new wxTextCtrl(panel, OPJENCO_PRECINCTSIZE,
+					m_prsizeCtrl = new wxTextCtrl(panel, CIENCO_PRECINCTSIZE,
 								wxGetApp().m_prsize,
 								wxDefaultPosition, wxSize(100, wxDefaultCoord),
 								wxTE_LEFT),
@@ -937,7 +937,7 @@ wxPanel* OPJEncoderDialog::CreatePart1_1SettingsPage(wxWindow* parent)
 
 				// add the value control
 				tilesizeSizer->Add(
-					m_tsizeCtrl = new wxTextCtrl(panel, OPJENCO_TILESIZE,
+					m_tsizeCtrl = new wxTextCtrl(panel, CIENCO_TILESIZE,
 								wxGetApp().m_tsize,
 								wxDefaultPosition, wxSize(80, wxDefaultCoord),
 								wxTE_LEFT),
@@ -957,7 +957,7 @@ wxPanel* OPJEncoderDialog::CreatePart1_1SettingsPage(wxWindow* parent)
 
 				// add the value control
 				tilorigSizer->Add(
-					m_toriginCtrl = new wxTextCtrl(panel, OPJENCO_TILORIG,
+					m_toriginCtrl = new wxTextCtrl(panel, CIENCO_TILORIG,
 								wxGetApp().m_torigin,
 								wxDefaultPosition, wxSize(80, wxDefaultCoord),
 								wxTE_LEFT),
@@ -970,7 +970,7 @@ wxPanel* OPJEncoderDialog::CreatePart1_1SettingsPage(wxWindow* parent)
 			// progression and profile settings, column
 			wxString choices[] = {wxT("LRCP"), wxT("RLCP"), wxT("RPCL"), wxT("PCRL"), wxT("CPRL"),
 				wxT("DCI2K24"), wxT("DCI2K48"), wxT("DCI4K")};
-			progressionBox = new wxRadioBox(panel, OPJENCO_PROGRESSION,
+			progressionBox = new wxRadioBox(panel, CIENCO_PROGRESSION,
 				wxT("Progression order/profile"),
 				wxDefaultPosition, wxDefaultSize,
 				WXSIZEOF(choices),
@@ -990,7 +990,7 @@ wxPanel* OPJEncoderDialog::CreatePart1_1SettingsPage(wxWindow* parent)
     return panel;
 }
 
-wxPanel* OPJEncoderDialog::CreatePart1_2SettingsPage(wxWindow* parent)
+wxPanel* CIEncoderDialog::CreatePart1_2SettingsPage(wxWindow* parent)
 {
     wxPanel* panel = new wxPanel(parent, wxID_ANY);
 
@@ -1012,14 +1012,14 @@ wxPanel* OPJEncoderDialog::CreatePart1_2SettingsPage(wxWindow* parent)
 
 				// SOP check box
 				resil2Sizer->Add(
-					m_sopCheck = new wxCheckBox(panel, OPJENCO_ENABLESOP, wxT("SOP"),
+					m_sopCheck = new wxCheckBox(panel, CIENCO_ENABLESOP, wxT("SOP"),
 						wxDefaultPosition, wxDefaultSize),
 						0, wxGROW | wxALL, 3);
 				m_sopCheck->SetValue(wxGetApp().m_enablesop);
 
 				// EPH check box
 				resil2Sizer->Add(
-					m_ephCheck = new wxCheckBox(panel, OPJENCO_ENABLEEPH, wxT("EPH"),
+					m_ephCheck = new wxCheckBox(panel, CIENCO_ENABLEEPH, wxT("EPH"),
 						wxDefaultPosition, wxDefaultSize),
 						0, wxGROW | wxALL, 3);
 				m_ephCheck->SetValue(wxGetApp().m_enableeph);
@@ -1034,42 +1034,42 @@ wxPanel* OPJEncoderDialog::CreatePart1_2SettingsPage(wxWindow* parent)
 
 				// BYPASS check box
 				resil3Sizer->Add(
-					m_enablebypassCheck = new wxCheckBox(panel, OPJENCO_ENABLEBYPASS, wxT("BYPASS"),
+					m_enablebypassCheck = new wxCheckBox(panel, CIENCO_ENABLEBYPASS, wxT("BYPASS"),
 					wxDefaultPosition, wxDefaultSize),
 					0, wxGROW | wxALL, 3);
 				m_enablebypassCheck->SetValue(wxGetApp().m_enablebypass);
 
 				// RESET check box
 				resil3Sizer->Add(
-					m_enableresetCheck = new wxCheckBox(panel, OPJENCO_ENABLERESET, wxT("RESET"),
+					m_enableresetCheck = new wxCheckBox(panel, CIENCO_ENABLERESET, wxT("RESET"),
 					wxDefaultPosition, wxDefaultSize),
 					0, wxGROW | wxALL, 3);
 				m_enableresetCheck->SetValue(wxGetApp().m_enablereset);
 
 				// RESTART check box
 				resil3Sizer->Add(
-					m_enablerestartCheck = new wxCheckBox(panel, OPJENCO_ENABLERESTART, wxT("RESTART"),
+					m_enablerestartCheck = new wxCheckBox(panel, CIENCO_ENABLERESTART, wxT("RESTART"),
 					wxDefaultPosition, wxDefaultSize),
 					0, wxGROW | wxALL, 3);
 				m_enablerestartCheck->SetValue(wxGetApp().m_enablerestart);
 
 				// VSC check box
 				resil3Sizer->Add(
-					m_enablevscCheck = new wxCheckBox(panel, OPJENCO_ENABLEVSC, wxT("VSC"),
+					m_enablevscCheck = new wxCheckBox(panel, CIENCO_ENABLEVSC, wxT("VSC"),
 					wxDefaultPosition, wxDefaultSize),
 					0, wxGROW | wxALL, 3);
 				m_enablevscCheck->SetValue(wxGetApp().m_enablevsc);
 
 				// ERTERM check box
 				resil3Sizer->Add(
-					m_enableertermCheck = new wxCheckBox(panel, OPJENCO_ENABLEERTERM, wxT("ERTERM"),
+					m_enableertermCheck = new wxCheckBox(panel, CIENCO_ENABLEERTERM, wxT("ERTERM"),
 					wxDefaultPosition, wxDefaultSize),
 					0, wxGROW | wxALL, 3);
 				m_enableertermCheck->SetValue(wxGetApp().m_enableerterm);
 
 				// SEGMARK check box
 				resil3Sizer->Add(
-					m_enablesegmarkCheck = new wxCheckBox(panel, OPJENCO_ENABLESEGMARK, wxT("SEGMARK"),
+					m_enablesegmarkCheck = new wxCheckBox(panel, CIENCO_ENABLESEGMARK, wxT("SEGMARK"),
 					wxDefaultPosition, wxDefaultSize),
 					0, wxGROW | wxALL, 3);
 				m_enablesegmarkCheck->SetValue(wxGetApp().m_enablesegmark);
@@ -1094,7 +1094,7 @@ wxPanel* OPJEncoderDialog::CreatePart1_2SettingsPage(wxWindow* parent)
 
 				// add the value control
 				roicompSizer->Add(
-					/*m_layerCtrl =*/ new wxSpinCtrl(panel, OPJENCO_ROICOMP,
+					/*m_layerCtrl =*/ new wxSpinCtrl(panel, CIENCO_ROICOMP,
 								wxT("0"),
 								wxDefaultPosition, wxSize(80, wxDefaultCoord),
 								wxSP_ARROW_KEYS,
@@ -1115,7 +1115,7 @@ wxPanel* OPJEncoderDialog::CreatePart1_2SettingsPage(wxWindow* parent)
 
 				// add the value control
 				roishiftSizer->Add(
-					/*m_layerCtrl =*/ new wxSpinCtrl(panel, OPJENCO_ROISHIFT,
+					/*m_layerCtrl =*/ new wxSpinCtrl(panel, CIENCO_ROISHIFT,
 								wxT("0"),
 								wxDefaultPosition, wxSize(80, wxDefaultCoord),
 								wxSP_ARROW_KEYS,
@@ -1132,7 +1132,7 @@ wxPanel* OPJEncoderDialog::CreatePart1_2SettingsPage(wxWindow* parent)
 
 			// POC check box
 			pocSizer->Add(
-				m_enablepocCheck = new wxCheckBox(panel, OPJENCO_ENABLEPOC, wxT("Enabled (tn=rs,cs,le,re,ce,pr)"),
+				m_enablepocCheck = new wxCheckBox(panel, CIENCO_ENABLEPOC, wxT("Enabled (tn=rs,cs,le,re,ce,pr)"),
 				wxDefaultPosition, wxDefaultSize),
 				0, wxGROW | wxALL, 3);
 			m_enablepocCheck->SetValue(wxGetApp().m_enablepoc);
@@ -1149,7 +1149,7 @@ wxPanel* OPJEncoderDialog::CreatePart1_2SettingsPage(wxWindow* parent)
 
 				// add the value control
 				pocspecSizer->Add(
-					m_pocCtrl = new wxTextCtrl(panel, OPJENCO_POCSPEC,
+					m_pocCtrl = new wxTextCtrl(panel, CIENCO_POCSPEC,
 								wxGetApp().m_poc,
 								wxDefaultPosition, wxSize(140, 60),
 								wxTE_LEFT | wxTE_MULTILINE),
@@ -1166,7 +1166,7 @@ wxPanel* OPJEncoderDialog::CreatePart1_2SettingsPage(wxWindow* parent)
 
 			// commenting check box
 			commentSizer->Add(
-				m_enablecommCheck = new wxCheckBox(panel, OPJENCO_ENABLECOMM, wxT("Enabled (empty to reset)"),
+				m_enablecommCheck = new wxCheckBox(panel, CIENCO_ENABLECOMM, wxT("Enabled (empty to reset)"),
 				wxDefaultPosition, wxDefaultSize),
 				0, wxGROW | wxALL, 3);
 			m_enablecommCheck->SetValue(wxGetApp().m_enablecomm);
@@ -1176,7 +1176,7 @@ wxPanel* OPJEncoderDialog::CreatePart1_2SettingsPage(wxWindow* parent)
 
 			// add the value control
 			commentSizer->Add(
-				m_commentCtrl = new wxTextCtrl(panel, OPJENCO_COMMENTTEXT,
+				m_commentCtrl = new wxTextCtrl(panel, CIENCO_COMMENTTEXT,
 							wxGetApp().m_comment,
 							wxDefaultPosition, wxSize(wxDefaultCoord, 60),
 							wxTE_LEFT | wxTE_MULTILINE),
@@ -1191,7 +1191,7 @@ wxPanel* OPJEncoderDialog::CreatePart1_2SettingsPage(wxWindow* parent)
 
 			// indexing check box
 			indexSizer->Add(
-				m_enableidxCheck = new wxCheckBox(panel, OPJENCO_ENABLEINDEX, wxT("Enabled"),
+				m_enableidxCheck = new wxCheckBox(panel, CIENCO_ENABLEINDEX, wxT("Enabled"),
 				wxDefaultPosition, wxDefaultSize),
 				0, wxGROW | wxALL, 3);
 			m_enableidxCheck->SetValue(wxGetApp().m_enableidx);
@@ -1208,7 +1208,7 @@ wxPanel* OPJEncoderDialog::CreatePart1_2SettingsPage(wxWindow* parent)
 
 				// add the value control
 				indexnameSizer->Add(
-					m_indexCtrl = new wxTextCtrl(panel, OPJENCO_INDEXNAME,
+					m_indexCtrl = new wxTextCtrl(panel, CIENCO_INDEXNAME,
 								wxGetApp().m_index,
 								wxDefaultPosition, wxSize(120, wxDefaultCoord),
 								wxTE_LEFT),
@@ -1228,7 +1228,7 @@ wxPanel* OPJEncoderDialog::CreatePart1_2SettingsPage(wxWindow* parent)
     return panel;
 }
 
-void OPJEncoderDialog::OnEnableComm(wxCommandEvent& event)
+void CIEncoderDialog::OnEnableComm(wxCommandEvent& event)
 {
 	if (event.IsChecked()) {
 		wxLogMessage(wxT("Comment enabled"));
@@ -1240,7 +1240,7 @@ void OPJEncoderDialog::OnEnableComm(wxCommandEvent& event)
 
 }
 
-void OPJEncoderDialog::OnEnableIdx(wxCommandEvent& event)
+void CIEncoderDialog::OnEnableIdx(wxCommandEvent& event)
 {
 	if (event.IsChecked()) {
 		wxLogMessage(wxT("Index enabled"));
@@ -1252,7 +1252,7 @@ void OPJEncoderDialog::OnEnableIdx(wxCommandEvent& event)
 
 }
 
-void OPJEncoderDialog::OnEnablePoc(wxCommandEvent& event)
+void CIEncoderDialog::OnEnablePoc(wxCommandEvent& event)
 {
 	if (event.IsChecked()) {
 		wxLogMessage(wxT("POC enabled"));
@@ -1264,9 +1264,9 @@ void OPJEncoderDialog::OnEnablePoc(wxCommandEvent& event)
 
 }
 
-void OPJEncoderDialog::OnRadioQualityRate(wxCommandEvent& event)
+void CIEncoderDialog::OnRadioQualityRate(wxCommandEvent& event)
 {
-	if (event.GetId() == OPJENCO_QUALITYRADIO) {
+	if (event.GetId() == CIENCO_QUALITYRADIO) {
 		wxLogMessage(wxT("Quality selected"));
 		m_rateCtrl->Enable(false);
 		m_qualityCtrl->Enable(true);
@@ -1278,7 +1278,7 @@ void OPJEncoderDialog::OnRadioQualityRate(wxCommandEvent& event)
 }
 
 #ifdef USE_JPWL
-void OPJEncoderDialog::OnEnableJPWL(wxCommandEvent& event)
+void CIEncoderDialog::OnEnableJPWL(wxCommandEvent& event)
 {
 	int specno;
 
@@ -1311,7 +1311,7 @@ void OPJEncoderDialog::OnEnableJPWL(wxCommandEvent& event)
 
 }
 
-void OPJEncoderDialog::OnHprotSelect(wxCommandEvent& event)
+void CIEncoderDialog::OnHprotSelect(wxCommandEvent& event)
 {
 	int specno;
 
@@ -1331,7 +1331,7 @@ void OPJEncoderDialog::OnHprotSelect(wxCommandEvent& event)
 	//wxLogMessage(wxT("hprot changed: %d"), specno);
 }
 
-void OPJEncoderDialog::OnPprotSelect(wxCommandEvent& event)
+void CIEncoderDialog::OnPprotSelect(wxCommandEvent& event)
 {
 	int specno;
 
@@ -1353,7 +1353,7 @@ void OPJEncoderDialog::OnPprotSelect(wxCommandEvent& event)
 	//wxLogMessage(wxT("pprot changed: %d"), specno);
 }
 
-void OPJEncoderDialog::OnSensiSelect(wxCommandEvent& event)
+void CIEncoderDialog::OnSensiSelect(wxCommandEvent& event)
 {
 	int specno;
 

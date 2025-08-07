@@ -23,8 +23,8 @@ if(DOXYGEN_FOUND)
     ${CMAKE_BINARY_DIR}/doc/html/jpip_protocol.png COPYONLY)
 
   file(GLOB headers
-    ${OPENJPEG_SOURCE_DIR}/src/lib/openjp2/*.h
-    ${OPENJPEG_SOURCE_DIR}/src/lib/openjp2/*.c
+    ${OPENJPEG_SOURCE_DIR}/src/lib/oci2/*.h
+    ${OPENJPEG_SOURCE_DIR}/src/lib/oci2/*.c
     ${OPENJPEG_SOURCE_DIR}/src/lib/openjpip/*.h
     ${OPENJPEG_SOURCE_DIR}/src/lib/openjpip/*.c
   )

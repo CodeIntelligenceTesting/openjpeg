@@ -48,7 +48,7 @@ sessionlist_param_t * gene_sessionlist(void)
 {
     sessionlist_param_t *sessionlist;
 
-    sessionlist = (sessionlist_param_t *)opj_malloc(sizeof(sessionlist_param_t));
+    sessionlist = (sessionlist_param_t *)ci_malloc(sizeof(sessionlist_param_t));
 
     sessionlist->first = NULL;
     sessionlist->last  = NULL;
@@ -60,7 +60,7 @@ session_param_t * gene_session(sessionlist_param_t *sessionlist)
 {
     session_param_t *session;
 
-    session = (session_param_t *)opj_malloc(sizeof(session_param_t));
+    session = (session_param_t *)ci_malloc(sizeof(session_param_t));
 
     session->channellist = gene_channellist();
     session->cachemodellist = gene_cachemodellist();
@@ -77,7 +77,7 @@ session_param_t * gene_session(sessionlist_param_t *sessionlist)
     return session;
 }
 
-OPJ_BOOL search_session_and_channel(char cid[],
+CI_BOOL search_session_and_channel(char cid[],
                                     sessionlist_param_t *sessionlist,
                                     session_param_t **foundsession,
                                     channel_param_t **foundchannel)
@@ -91,7 +91,7 @@ OPJ_BOOL search_session_and_channel(char cid[],
         while (*foundchannel != NULL) {
 
             if (strcmp(cid, (*foundchannel)->cid) == 0) {
-                return OPJ_TRUE;
+                return CI_TRUE;
             }
 
             *foundchannel = (*foundchannel)->next;
@@ -102,7 +102,7 @@ OPJ_BOOL search_session_and_channel(char cid[],
     fprintf(FCGI_stdout, "Status: 503\r\n");
     fprintf(FCGI_stdout, "Reason: Channel %s not found\r\n", cid);
 
-    return OPJ_FALSE;
+    return CI_FALSE;
 }
 
 void insert_cachemodel_into_session(session_param_t *session,
@@ -123,13 +123,13 @@ void insert_cachemodel_into_session(session_param_t *session,
     session->cachemodellist->last = cachemodel;
 }
 
-OPJ_BOOL delete_session(session_param_t **session,
+CI_BOOL delete_session(session_param_t **session,
                         sessionlist_param_t *sessionlist)
 {
     session_param_t *ptr;
 
     if (*session == NULL) {
-        return OPJ_FALSE;
+        return CI_FALSE;
     }
 
 
@@ -153,9 +153,9 @@ OPJ_BOOL delete_session(session_param_t **session,
 #ifndef SERVER
     fprintf(logstream, "local log: session: %p deleted!\n", (void *)(*session));
 #endif
-    opj_free(*session);
+    ci_free(*session);
 
-    return OPJ_TRUE;
+    return CI_TRUE;
 }
 
 void delete_sessionlist(sessionlist_param_t **sessionlist)
@@ -172,7 +172,7 @@ void delete_sessionlist(sessionlist_param_t **sessionlist)
 #ifndef SERVER
         fprintf(logstream, "local log: session: %p deleted!\n", (void *)sessionPtr);
 #endif
-        opj_free(sessionPtr);
+        ci_free(sessionPtr);
 
         sessionPtr = sessionNext;
     }
@@ -180,7 +180,7 @@ void delete_sessionlist(sessionlist_param_t **sessionlist)
     (*sessionlist)->first = NULL;
     (*sessionlist)->last  = NULL;
 
-    opj_free(*sessionlist);
+    ci_free(*sessionlist);
 }
 
 void print_allsession(sessionlist_param_t *sessionlist)

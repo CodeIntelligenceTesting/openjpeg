@@ -132,12 +132,12 @@ Byte_t * recons_jp2(msgqueue_param_t *msgqueue, Byte_t *jpipstream, Byte8_t csn,
         memcpy(jp2stream + jp2cDBoxOffset, codestream, codelen);
     }
 
-    opj_free(codestream);
+    ci_free(codestream);
 
     return jp2stream;
 }
 
-OPJ_BOOL isJPPstream(Byte8_t csn, msgqueue_param_t *msgqueue);
+CI_BOOL isJPPstream(Byte8_t csn, msgqueue_param_t *msgqueue);
 
 Byte_t * recons_codestream_from_JPTstream(msgqueue_param_t *msgqueue,
         Byte_t *jpipstream, Byte8_t csn, int fw, int fh,  Byte8_t *j2klen);
@@ -158,7 +158,7 @@ Byte_t * recons_codestream(msgqueue_param_t *msgqueue, Byte_t *jpipstream,
     }
 }
 
-OPJ_BOOL isJPPstream(Byte8_t csn, msgqueue_param_t *msgqueue)
+CI_BOOL isJPPstream(Byte8_t csn, msgqueue_param_t *msgqueue)
 {
     message_param_t *msg;
 
@@ -166,9 +166,9 @@ OPJ_BOOL isJPPstream(Byte8_t csn, msgqueue_param_t *msgqueue)
     while (msg) {
         if (msg->csn == csn) {
             if (msg->class_id <= 2) {
-                return OPJ_TRUE;
+                return CI_TRUE;
             } else if (msg->class_id == 4 || msg->class_id == 5) {
-                return OPJ_FALSE;
+                return CI_FALSE;
             }
         }
         msg = msg->next;
@@ -176,13 +176,13 @@ OPJ_BOOL isJPPstream(Byte8_t csn, msgqueue_param_t *msgqueue)
 
     fprintf(FCGI_stderr, "Error, message of csn %" PRId64 " not found\n", csn);
 
-    return OPJ_FALSE;
+    return CI_FALSE;
 }
 
 Byte_t * add_mainhead_msgstream(msgqueue_param_t *msgqueue, Byte_t *origstream,
                                 Byte_t *j2kstream, Byte8_t csn, Byte8_t *j2klen);
 Byte8_t get_last_tileID(msgqueue_param_t *msgqueue, Byte8_t csn,
-                        OPJ_BOOL isJPPstream);
+                        CI_BOOL isJPPstream);
 Byte_t * add_emptytilestream(const Byte8_t tileID, Byte_t *j2kstream,
                              Byte8_t *j2klen);
 
@@ -191,11 +191,11 @@ Byte_t * recons_codestream_from_JPTstream(msgqueue_param_t *msgqueue,
 {
     Byte_t *j2kstream = NULL;
     Byte8_t last_tileID, tileID;
-    OPJ_BOOL found;
+    CI_BOOL found;
     Byte8_t binOffset;
     message_param_t *ptr;
     SIZmarker_param_t SIZ;
-    OPJ_SIZE_T mindeclev;
+    CI_SIZE_T mindeclev;
 
     *j2klen = 0;
     j2kstream = add_mainhead_msgstream(msgqueue, jpipstream, j2kstream, csn,
@@ -208,19 +208,19 @@ Byte_t * recons_codestream_from_JPTstream(msgqueue_param_t *msgqueue,
     if (fw <= 0 || fh <= 0) {
         mindeclev = 0;
     } else {
-        mindeclev = (OPJ_SIZE_T)comp_decomplev(fw, fh, (int)SIZ.Xsiz, (int)SIZ.Ysiz);
+        mindeclev = (CI_SIZE_T)comp_decomplev(fw, fh, (int)SIZ.Xsiz, (int)SIZ.Ysiz);
     }
 
-    last_tileID = get_last_tileID(msgqueue, csn, OPJ_FALSE);
+    last_tileID = get_last_tileID(msgqueue, csn, CI_FALSE);
 
     for (tileID = 0; tileID <= last_tileID; tileID++) {
-        found = OPJ_FALSE;
+        found = CI_FALSE;
         binOffset = 0;
 
         ptr = msgqueue->first;
         while ((ptr = search_message(TILE_MSG, tileID, csn, ptr)) != NULL) {
             if (ptr->bin_offset == binOffset) {
-                found = OPJ_TRUE;
+                found = CI_TRUE;
                 j2kstream = add_msgstream(ptr, jpipstream, j2kstream, j2klen);
                 binOffset += ptr->length;
             }
@@ -230,7 +230,7 @@ Byte_t * recons_codestream_from_JPTstream(msgqueue_param_t *msgqueue,
         while ((ptr = search_message(EXT_TILE_MSG, tileID, csn, ptr)) != NULL) {
             if (ptr->aux > mindeclev) { /* FIXME: pointer comparison ? */
                 if (ptr->bin_offset == binOffset) {
-                    found = OPJ_TRUE;
+                    found = CI_TRUE;
                     j2kstream = add_msgstream(ptr, jpipstream, j2kstream, j2klen);
                     binOffset += ptr->length;
                 }
@@ -260,7 +260,7 @@ Byte_t * recons_codestream_from_JPPstream(msgqueue_param_t *msgqueue,
     Byte_t *j2kstream = NULL;
     Byte8_t tileID, last_tileID;
     Byte8_t SOToffset;
-    OPJ_BOOL foundTH;
+    CI_BOOL foundTH;
     Byte8_t binOffset;
     message_param_t *ptr;
     SIZmarker_param_t SIZ;
@@ -282,19 +282,19 @@ Byte_t * recons_codestream_from_JPPstream(msgqueue_param_t *msgqueue,
     }
 
     max_reslev = -1;
-    last_tileID = get_last_tileID(msgqueue, csn, OPJ_TRUE);
+    last_tileID = get_last_tileID(msgqueue, csn, CI_TRUE);
 
     for (tileID = 0; tileID <= last_tileID; tileID++) {
 
         ptr = msgqueue->first;
         binOffset = 0;
-        foundTH = OPJ_FALSE;
+        foundTH = CI_FALSE;
         SOToffset = *j2klen;
         while ((ptr = search_message(TILE_HEADER_MSG, tileID, csn, ptr)) != NULL) {
             if (ptr->bin_offset == binOffset) {
                 j2kstream = add_SOTmkr(j2kstream, j2klen);
                 j2kstream = add_msgstream(ptr, jpipstream, j2kstream, j2klen);
-                foundTH = OPJ_TRUE;
+                foundTH = CI_TRUE;
                 binOffset += ptr->length;
             }
             ptr = ptr->next;
@@ -347,7 +347,7 @@ Byte_t * add_SOTmkr(Byte_t *j2kstream, Byte8_t *j2klen)
     Byte_t *buf;
     const Byte2_t SOT = 0x90ff;
 
-    buf = (Byte_t *)opj_malloc((*j2klen) + 2);
+    buf = (Byte_t *)ci_malloc((*j2klen) + 2);
 
     memcpy(buf, j2kstream, *j2klen);
     memcpy(buf + (*j2klen), &SOT, 2);
@@ -355,7 +355,7 @@ Byte_t * add_SOTmkr(Byte_t *j2kstream, Byte8_t *j2klen)
     *j2klen += 2;
 
     if (j2kstream) {
-        opj_free(j2kstream);
+        ci_free(j2kstream);
     }
 
     return buf;
@@ -392,19 +392,19 @@ Byte_t * recons_bitstream(msgqueue_param_t *msgqueue, Byte_t *jpipstream,
                           int *max_reslev, Byte8_t *j2klen)
 {
     switch (COD.prog_order) {
-    case OPJ_LRCP:
+    case CI_LRCP:
         return recons_LRCPbitstream(msgqueue, jpipstream, j2kstream, csn, tileID, SIZ,
                                     COD, mindeclev, max_reslev, j2klen);
-    case OPJ_RLCP:
+    case CI_RLCP:
         return recons_RLCPbitstream(msgqueue, jpipstream, j2kstream, csn, tileID, SIZ,
                                     COD, mindeclev, max_reslev, j2klen);
-    case OPJ_RPCL:
+    case CI_RPCL:
         return recons_RPCLbitstream(msgqueue, jpipstream, j2kstream, csn, tileID, SIZ,
                                     COD, mindeclev, max_reslev, j2klen);
-    case OPJ_PCRL:
+    case CI_PCRL:
         return recons_PCRLbitstream(msgqueue, jpipstream, j2kstream, csn, tileID, SIZ,
                                     COD, mindeclev, max_reslev, j2klen);
-    case OPJ_CPRL:
+    case CI_CPRL:
         return recons_CPRLbitstream(msgqueue, jpipstream, j2kstream, csn, tileID, SIZ,
                                     COD, mindeclev, max_reslev, j2klen);
     default:
@@ -597,7 +597,7 @@ Byte_t * recons_packet(msgqueue_param_t *msgqueue, Byte_t *jpipstream,
 {
     Byte8_t seqID, precID, binOffset;
     message_param_t *ptr;
-    OPJ_BOOL foundPrec;
+    CI_BOOL foundPrec;
     int l;
 
     seqID = comp_seqID(tileID, SIZ, COD, res_idx, prct_idx);
@@ -606,14 +606,14 @@ Byte_t * recons_packet(msgqueue_param_t *msgqueue, Byte_t *jpipstream,
 
     ptr = msgqueue->first;
     binOffset = 0;
-    foundPrec = OPJ_FALSE;
+    foundPrec = CI_FALSE;
     l = 0;
 
     while ((ptr = search_message(PRECINCT_MSG, precID, csn, ptr)) != NULL) {
         if (ptr->bin_offset == binOffset) {
             if (lay_idx == l) {
                 j2kstream = add_msgstream(ptr, jpipstream, j2kstream, j2klen);
-                foundPrec = OPJ_TRUE;
+                foundPrec = CI_TRUE;
                 if (*max_reslev < res_idx) {
                     *max_reslev = res_idx;
                 }
@@ -640,20 +640,20 @@ Byte_t * recons_precinct(msgqueue_param_t *msgqueue, Byte_t *jpipstream,
 {
     Byte8_t precID, binOffset;
     message_param_t *ptr;
-    OPJ_BOOL foundPrec;
+    CI_BOOL foundPrec;
 
     precID = comp_precinct_id((int)tileID, comp_idx, (int)seqID, (int)SIZ.Csiz,
                               (int)SIZ.XTnum * (int)SIZ.YTnum);
 
     ptr = msgqueue->first;
     binOffset = 0;
-    foundPrec = OPJ_FALSE;
+    foundPrec = CI_FALSE;
 
     while ((ptr = search_message(PRECINCT_MSG, precID, csn, ptr)) != NULL) {
         if (ptr->bin_offset == binOffset) {
             j2kstream = add_msgstream(ptr, jpipstream, j2kstream, j2klen);
 
-            foundPrec = OPJ_TRUE;
+            foundPrec = CI_TRUE;
             binOffset += ptr->length;
             if (*max_reslev < res_idx) {
                 *max_reslev = res_idx;
@@ -690,7 +690,7 @@ Byte8_t comp_seqID(Byte8_t tileID, SIZmarker_param_t SIZ, CODmarker_param_t COD,
 }
 
 Byte8_t get_last_tileID(msgqueue_param_t *msgqueue, Byte8_t csn,
-                        OPJ_BOOL isjppstream)
+                        CI_BOOL isjppstream)
 {
     Byte8_t last_tileID = 0;
     message_param_t *msg;
@@ -751,16 +751,16 @@ Byte_t * add_msgstream(message_param_t *message, Byte_t *origstream,
 
     newstream = gene_msgstream(message, origstream, &newlen);
 
-    buf = (Byte_t *)opj_malloc((*j2klen) + newlen);
+    buf = (Byte_t *)ci_malloc((*j2klen) + newlen);
 
     memcpy(buf, j2kstream, *j2klen);
     memcpy(buf + (*j2klen), newstream, newlen);
 
     *j2klen += newlen;
 
-    opj_free(newstream);
+    ci_free(newstream);
     if (j2kstream) {
-        opj_free(j2kstream);
+        ci_free(j2kstream);
     }
 
     return buf;
@@ -780,20 +780,20 @@ Byte_t * add_emptyboxstream(placeholder_param_t *phld, Byte_t *jp2stream,
         newlen = big8(phld->OrigBH + 8);
     }
 
-    newstream = (Byte_t *)opj_malloc(newlen);
+    newstream = (Byte_t *)ci_malloc(newlen);
     memset(newstream, 0, newlen);
     memcpy(newstream, phld->OrigBH, phld->OrigBHlen);
 
-    buf = (Byte_t *)opj_malloc((*jp2len) + newlen);
+    buf = (Byte_t *)ci_malloc((*jp2len) + newlen);
 
     memcpy(buf, jp2stream, *jp2len);
     memcpy(buf + (*jp2len), newstream, newlen);
 
     *jp2len += newlen;
 
-    opj_free(newstream);
+    ci_free(newstream);
     if (jp2stream) {
-        opj_free(jp2stream);
+        ci_free(jp2stream);
     }
 
     return buf;
@@ -808,16 +808,16 @@ Byte_t * add_emptytilestream(const Byte8_t tileID, Byte_t *j2kstream,
 
     newstream = gene_emptytilestream(tileID, &newlen);
 
-    buf = (Byte_t *)opj_malloc((*j2klen) + newlen);
+    buf = (Byte_t *)ci_malloc((*j2klen) + newlen);
 
     memcpy(buf, j2kstream, *j2klen);
     memcpy(buf + (*j2klen), newstream, newlen);
 
     *j2klen += newlen;
 
-    opj_free(newstream);
+    ci_free(newstream);
     if (j2kstream) {
-        opj_free(j2kstream);
+        ci_free(j2kstream);
     }
 
     return buf;
@@ -827,7 +827,7 @@ Byte_t * add_padding(Byte8_t padding, Byte_t *j2kstream, Byte8_t *j2klen)
 {
     Byte_t *buf;
 
-    buf = (Byte_t *)opj_malloc((*j2klen) + padding);
+    buf = (Byte_t *)ci_malloc((*j2klen) + padding);
 
     memcpy(buf, j2kstream, *j2klen);
     memset(buf + (*j2klen), 0, padding);
@@ -835,7 +835,7 @@ Byte_t * add_padding(Byte8_t padding, Byte_t *j2kstream, Byte8_t *j2klen)
     *j2klen += padding;
 
     if (j2kstream) {
-        opj_free(j2kstream);
+        ci_free(j2kstream);
     }
 
     return buf;
@@ -847,7 +847,7 @@ Byte_t * add_EOC(Byte_t *j2kstream, Byte8_t *j2klen)
 
     Byte_t *buf;
 
-    buf = (Byte_t *)opj_malloc((*j2klen) + 2);
+    buf = (Byte_t *)ci_malloc((*j2klen) + 2);
 
     memcpy(buf, j2kstream, *j2klen);
     memcpy(buf + (*j2klen), &EOC, 2);
@@ -855,7 +855,7 @@ Byte_t * add_EOC(Byte_t *j2kstream, Byte8_t *j2klen)
     *j2klen += 2;
 
     if (j2kstream) {
-        opj_free(j2kstream);
+        ci_free(j2kstream);
     }
 
     return buf;
@@ -871,7 +871,7 @@ Byte_t * gene_msgstream(message_param_t *message, Byte_t *stream,
     }
 
     *length = message->length;
-    buf = (Byte_t *)opj_malloc(*length);
+    buf = (Byte_t *)ci_malloc(*length);
     memcpy(buf, stream + message->res_offset,  *length);
 
     return buf;
@@ -888,7 +888,7 @@ Byte_t * gene_emptytilestream(const Byte8_t tileID, Byte8_t *length)
     const Byte2_t SOD = 0x93ff;
 
     *length = 14;
-    buf = (Byte_t *)opj_malloc(*length);
+    buf = (Byte_t *)ci_malloc(*length);
 
     Isot = (Byte2_t)((((Byte2_t)tileID) << 8) | ((((Byte2_t)tileID) & 0xf0) >> 8));
 

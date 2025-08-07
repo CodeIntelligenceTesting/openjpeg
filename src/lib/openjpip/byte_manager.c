@@ -49,7 +49,7 @@
 #endif /*SERVER*/
 
 
-Byte_t * fetch_bytes(int fd, OPJ_OFF_T offset, OPJ_SIZE_T size)
+Byte_t * fetch_bytes(int fd, CI_OFF_T offset, CI_SIZE_T size)
 {
     Byte_t *data;
 
@@ -62,7 +62,7 @@ Byte_t * fetch_bytes(int fd, OPJ_OFF_T offset, OPJ_SIZE_T size)
 
     data = (Byte_t *)malloc(size);
 
-    if ((OPJ_SIZE_T)read(fd, data, size) != size) {
+    if ((CI_SIZE_T)read(fd, data, size) != size) {
         free(data);
         fprintf(FCGI_stdout, "Reason: Target broken (read error)\r\n");
         fprintf(FCGI_stderr, "Error: error in fetch_bytes( %d, %ld, %lu)\n", fd, offset,
@@ -72,7 +72,7 @@ Byte_t * fetch_bytes(int fd, OPJ_OFF_T offset, OPJ_SIZE_T size)
     return data;
 }
 
-Byte_t fetch_1byte(int fd, OPJ_OFF_T offset)
+Byte_t fetch_1byte(int fd, CI_OFF_T offset)
 {
     Byte_t code;
 
@@ -90,7 +90,7 @@ Byte_t fetch_1byte(int fd, OPJ_OFF_T offset)
     return code;
 }
 
-Byte2_t fetch_2bytebigendian(int fd, OPJ_OFF_T offset)
+Byte2_t fetch_2bytebigendian(int fd, CI_OFF_T offset)
 {
     Byte_t *data;
     Byte2_t code;
@@ -106,7 +106,7 @@ Byte2_t fetch_2bytebigendian(int fd, OPJ_OFF_T offset)
     return code;
 }
 
-Byte4_t fetch_4bytebigendian(int fd, OPJ_OFF_T offset)
+Byte4_t fetch_4bytebigendian(int fd, CI_OFF_T offset)
 {
     Byte_t *data;
     Byte4_t code;
@@ -122,7 +122,7 @@ Byte4_t fetch_4bytebigendian(int fd, OPJ_OFF_T offset)
     return code;
 }
 
-Byte8_t fetch_8bytebigendian(int fd, OPJ_OFF_T offset)
+Byte8_t fetch_8bytebigendian(int fd, CI_OFF_T offset)
 {
     Byte_t *data;
     Byte8_t code;
@@ -164,7 +164,7 @@ void modify_4Bytecode(Byte4_t code, Byte_t *stream)
     *(stream + 3) = (Byte_t)(code & 0x000000ff);
 }
 
-OPJ_OFF_T get_filesize(int fd)
+CI_OFF_T get_filesize(int fd)
 {
     struct stat sb;
 

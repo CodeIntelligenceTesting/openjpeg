@@ -49,7 +49,7 @@
 #if wxUSE_LIBOPENJPEG
 
 #include "wx/image.h"
-#include "openjp2/openjpeg.h"
+#include "oci2/openci.h"
 #include "jp2/index.h"
 
 #define wxBITMAP_TYPE_JPEG2000  50
@@ -108,17 +108,17 @@ public:
         m_enablecomm = true;
 
 #if defined __WXMSW__
-        m_comment = wxT("Created by OPJViewer Win32 - OpenJPEG  version ");
+        m_comment = wxT("Created by CIViewer Win32 - OpenJPEG  version ");
 #elif defined __WXGTK__
-        m_comment = wxT("Created by OPJViewer Lin32 - OpenJPEG version ");
+        m_comment = wxT("Created by CIViewer Lin32 - OpenJPEG version ");
 #else
-        m_comment = wxT("Created by OPJViewer - OpenJPEG version ");
+        m_comment = wxT("Created by CIViewer - OpenJPEG version ");
 #endif
 
 #ifdef USE_JPWL
-        m_comment += wxString::Format(wxT("%s with JPWL"), (char *) opj_version());
+        m_comment += wxString::Format(wxT("%s with JPWL"), (char *) ci_version());
 #else
-        m_comment += wxString::Format(wxT("%s"), (char *) opj_version());
+        m_comment += wxString::Format(wxT("%s"), (char *) ci_version());
 #endif
 
     }
@@ -174,7 +174,7 @@ protected:
 #endif
 
 private:
-    OPJ_PROG_ORDER give_progression(char progression[4]);
+    CI_PROG_ORDER give_progression(char progression[4]);
     DECLARE_DYNAMIC_CLASS(wxJPEG2000Handler)
 };
 

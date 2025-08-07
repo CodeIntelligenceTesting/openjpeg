@@ -48,7 +48,7 @@ cachemodellist_param_t * gene_cachemodellist(void)
 {
     cachemodellist_param_t *cachemodellist;
 
-    cachemodellist = (cachemodellist_param_t *)opj_malloc(sizeof(
+    cachemodellist = (cachemodellist_param_t *)ci_malloc(sizeof(
                          cachemodellist_param_t));
 
     cachemodellist->first = NULL;
@@ -58,7 +58,7 @@ cachemodellist_param_t * gene_cachemodellist(void)
 }
 
 cachemodel_param_t * gene_cachemodel(cachemodellist_param_t *cachemodellist,
-                                     target_param_t *target, OPJ_BOOL reqJPP)
+                                     target_param_t *target, CI_BOOL reqJPP)
 {
     cachemodel_param_t *cachemodel;
     faixbox_param_t *tilepart;
@@ -67,37 +67,37 @@ cachemodel_param_t * gene_cachemodel(cachemodellist_param_t *cachemodellist,
     Byte8_t numOftiles;
     int i;
 
-    cachemodel = (cachemodel_param_t *)opj_malloc(sizeof(cachemodel_param_t));
+    cachemodel = (cachemodel_param_t *)ci_malloc(sizeof(cachemodel_param_t));
 
     refer_target(target, &cachemodel->target);
 
     if (reqJPP) {
         if (target->jppstream) {
-            cachemodel->jppstream = OPJ_TRUE;
+            cachemodel->jppstream = CI_TRUE;
         } else {
-            cachemodel->jppstream = OPJ_FALSE;
+            cachemodel->jppstream = CI_FALSE;
         }
     } else { /* reqJPT */
         if (target->jptstream) {
-            cachemodel->jppstream = OPJ_FALSE;
+            cachemodel->jppstream = CI_FALSE;
         } else {
-            cachemodel->jppstream = OPJ_TRUE;
+            cachemodel->jppstream = CI_TRUE;
         }
     }
 
-    cachemodel->mhead_model = OPJ_FALSE;
+    cachemodel->mhead_model = CI_FALSE;
 
     tilepart = target->codeidx->tilepart;
     numOftiles = get_m(tilepart);
     numOfelem = get_nmax(tilepart) * numOftiles;
-    cachemodel->tp_model = (OPJ_BOOL *)opj_calloc(1, numOfelem * sizeof(OPJ_BOOL));
-    cachemodel->th_model = (OPJ_BOOL *)opj_calloc(1, numOftiles * sizeof(OPJ_BOOL));
-    cachemodel->pp_model = (OPJ_BOOL **)opj_malloc(target->codeidx->SIZ.Csiz *
-                           sizeof(OPJ_BOOL *));
+    cachemodel->tp_model = (CI_BOOL *)ci_calloc(1, numOfelem * sizeof(CI_BOOL));
+    cachemodel->th_model = (CI_BOOL *)ci_calloc(1, numOftiles * sizeof(CI_BOOL));
+    cachemodel->pp_model = (CI_BOOL **)ci_malloc(target->codeidx->SIZ.Csiz *
+                           sizeof(CI_BOOL *));
     for (i = 0; i < target->codeidx->SIZ.Csiz; i++) {
         precpacket = target->codeidx->precpacket[i];
-        cachemodel->pp_model[i] = (OPJ_BOOL *)opj_calloc(1,
-                                  get_nmax(precpacket) * get_m(precpacket) * sizeof(OPJ_BOOL));
+        cachemodel->pp_model[i] = (CI_BOOL *)ci_calloc(1,
+                                  get_nmax(precpacket) * get_m(precpacket) * sizeof(CI_BOOL));
     }
     cachemodel->next = NULL;
 
@@ -185,7 +185,7 @@ void delete_cachemodellist(cachemodellist_param_t **cachemodellist)
         delete_cachemodel(&cachemodelPtr);
         cachemodelPtr = cachemodelNext;
     }
-    opj_free(*cachemodellist);
+    ci_free(*cachemodellist);
 }
 
 void delete_cachemodel(cachemodel_param_t **cachemodel)
@@ -194,21 +194,21 @@ void delete_cachemodel(cachemodel_param_t **cachemodel)
 
     unrefer_target((*cachemodel)->target);
 
-    opj_free((*cachemodel)->tp_model);
-    opj_free((*cachemodel)->th_model);
+    ci_free((*cachemodel)->tp_model);
+    ci_free((*cachemodel)->th_model);
 
     for (i = 0; i < (*cachemodel)->target->codeidx->SIZ.Csiz; i++) {
-        opj_free((*cachemodel)->pp_model[i]);
+        ci_free((*cachemodel)->pp_model[i]);
     }
-    opj_free((*cachemodel)->pp_model);
+    ci_free((*cachemodel)->pp_model);
 
 #ifndef SERVER
     fprintf(logstream, "local log: cachemodel deleted\n");
 #endif
-    opj_free(*cachemodel);
+    ci_free(*cachemodel);
 }
 
-OPJ_BOOL is_allsent(cachemodel_param_t cachemodel)
+CI_BOOL is_allsent(cachemodel_param_t cachemodel)
 {
     target_param_t *target;
     Byte8_t TPnum; /* num of tile parts in each tile */
@@ -219,7 +219,7 @@ OPJ_BOOL is_allsent(cachemodel_param_t cachemodel)
     target = cachemodel.target;
 
     if (!cachemodel.mhead_model) {
-        return OPJ_FALSE;
+        return CI_FALSE;
     }
 
     TPnum = get_nmax(target->codeidx->tilepart);
@@ -227,25 +227,25 @@ OPJ_BOOL is_allsent(cachemodel_param_t cachemodel)
     if (cachemodel.jppstream) {
         for (i = 0; i < target->codeidx->SIZ.XTnum * target->codeidx->SIZ.YTnum; i++) {
             if (!cachemodel.th_model[i]) {
-                return OPJ_FALSE;
+                return CI_FALSE;
             }
 
             for (j = 0; j < target->codeidx->SIZ.Csiz; j++) {
                 Pmax = get_nmax(target->codeidx->precpacket[j]);
                 for (k = 0; k < Pmax; k++)
                     if (!cachemodel.pp_model[j][i * Pmax + k]) {
-                        return OPJ_FALSE;
+                        return CI_FALSE;
                     }
             }
         }
-        return OPJ_TRUE;
+        return CI_TRUE;
     } else {
         for (i = 0, n = 0; i < target->codeidx->SIZ.YTnum; i++)
             for (j = 0; j < target->codeidx->SIZ.XTnum; j++)
                 for (k = 0; k < TPnum; k++)
                     if (!cachemodel.tp_model[n++]) {
-                        return OPJ_FALSE;
+                        return CI_FALSE;
                     }
-        return OPJ_TRUE;
+        return CI_TRUE;
     }
 }

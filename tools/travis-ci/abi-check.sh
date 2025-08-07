@@ -9,49 +9,49 @@ set -o pipefail  ## Fail on error in pipe
 set -o xtrace    ## set -x : Print a trace of simple commands and their arguments after they are expanded and before they are executed.
 
 # Exit if not ABI check
-if [ "${OPJ_CI_ABI_CHECK:-}" != "1" ]; then
+if [ "${CI_CI_ABI_CHECK:-}" != "1" ]; then
 	exit 0
 fi
 
-if [ "${OPJ_CI_CC:-}" != "" ]; then
-    export CC=${OPJ_CI_CC}
+if [ "${CI_CI_CC:-}" != "" ]; then
+    export CC=${CI_CI_CC}
     echo "Using ${CC}"
 fi
 
-if [ "${OPJ_CI_CXX:-}" != "" ]; then
-    export CXX=${OPJ_CI_CXX}
+if [ "${CI_CI_CXX:-}" != "" ]; then
+    export CXX=${CI_CI_CXX}
     echo "Using ${CXX}"
 fi
 
-OPJ_UPLOAD_ABI_REPORT=0
-#OPJ_PREVIOUS_VERSION="2.5.1"
-OPJ_LATEST_VERSION="2.5.3"
-if [ "${OPJ_PREVIOUS_VERSION:-}" != "" ]; then
-	OPJ_LIMIT_ABI_BUILDS="-limit 3"
+CI_UPLOAD_ABI_REPORT=0
+#CI_PREVIOUS_VERSION="2.5.1"
+CI_LATEST_VERSION="2.5.3"
+if [ "${CI_PREVIOUS_VERSION:-}" != "" ]; then
+	CI_LIMIT_ABI_BUILDS="-limit 3"
 else
-	OPJ_LIMIT_ABI_BUILDS="-limit 2"
+	CI_LIMIT_ABI_BUILDS="-limit 2"
 fi
-OPJ_REPO="https://github.com/uclouvain/openjpeg.git"
-OPJ_SSH_REPO=${OPJ_REPO/https:\/\/github.com\//git@github.com:}
-OPJ_UPLOAD_BRANCH="gh-pages"
-OPJ_UPLOAD_DIR="abi-check"
-OPJ_SOURCE_DIR=$(cd $(dirname $0)/../.. && pwd)
+CI_REPO="https://github.com/uclouvain/openci.git"
+CI_SSH_REPO=${CI_REPO/https:\/\/github.com\//git@github.com:}
+CI_UPLOAD_BRANCH="gh-pages"
+CI_UPLOAD_DIR="abi-check"
+CI_SOURCE_DIR=$(cd $(dirname $0)/../.. && pwd)
 
 if [ "${GITHUB_REPOSITORY:-}" != "" ]; then
-    BRANCH=$(git -C ${OPJ_SOURCE_DIR} branch | grep '*' | tr -d '*[[:blank:]]')
+    BRANCH=$(git -C ${CI_SOURCE_DIR} branch | grep '*' | tr -d '*[[:blank:]]')
 	if [ "$(echo "${GITHUB_REPOSITORY}" | sed 's/\(^.*\)\/.*/\1/')" == "uclouvain" ] && [ "${GITHUB_EVENT_NAME:-}" != "pull_request" ] && [ "$BRANCH" == "master" ]; then
 		# Upload updated report to gh-pages
 		echo "FIXME. We aren't yet ready to upload ABI report due to lack of keys to push to the gh-pages branch"
-		# OPJ_UPLOAD_ABI_REPORT=1
+		# CI_UPLOAD_ABI_REPORT=1
 		# Build full report
-		#OPJ_LIMIT_ABI_BUILDS=
+		#CI_LIMIT_ABI_BUILDS=
 	fi
 elif [ "${TRAVIS_REPO_SLUG:-}" != "" ]; then
 	if [ "$(echo "${TRAVIS_REPO_SLUG}" | sed 's/\(^.*\)\/.*/\1/')" == "uclouvain" ] && [ "${TRAVIS_PULL_REQUEST:-}" == "false" ] && [ "${TRAVIS_BRANCH:-}" == "master" ]; then
 		# Upload updated report to gh-pages
-		OPJ_UPLOAD_ABI_REPORT=1
+		CI_UPLOAD_ABI_REPORT=1
 		# Build full report
-		#OPJ_LIMIT_ABI_BUILDS=
+		#CI_LIMIT_ABI_BUILDS=
 	fi
 fi
 
@@ -89,74 +89,74 @@ mkdir work
 cd work
 
 # Clone the gh-pages branch and work from there
-git clone -b $OPJ_UPLOAD_BRANCH --single-branch $OPJ_REPO .
-cd $OPJ_UPLOAD_DIR
-rm -rf installed/openjpeg/current/*
+git clone -b $CI_UPLOAD_BRANCH --single-branch $CI_REPO .
+cd $CI_UPLOAD_DIR
+rm -rf installed/openci/current/*
 
 # Let's create all we need
-grep -v Git ${OPJ_SOURCE_DIR}/tools/abi-tracker/openjpeg.json > ./openjpeg.json
-abi-monitor ${OPJ_LIMIT_ABI_BUILDS} -get openjpeg.json
-if [ "${OPJ_LIMIT_ABI_BUILDS}" != "" ]; then
-	cp -f ${OPJ_SOURCE_DIR}/tools/abi-tracker/openjpeg.json ./openjpeg.json
+grep -v Git ${CI_SOURCE_DIR}/tools/abi-tracker/openci.json > ./openci.json
+abi-monitor ${CI_LIMIT_ABI_BUILDS} -get openci.json
+if [ "${CI_LIMIT_ABI_BUILDS}" != "" ]; then
+	cp -f ${CI_SOURCE_DIR}/tools/abi-tracker/openci.json ./openci.json
 else
-	# Old versions of openjpeg don't like -fvisibility=hidden...
-	grep -v Configure ${OPJ_SOURCE_DIR}/tools/abi-tracker/openjpeg.json > ./openjpeg.json
+	# Old versions of openci don't like -fvisibility=hidden...
+	grep -v Configure ${CI_SOURCE_DIR}/tools/abi-tracker/openci.json > ./openci.json
 fi
-cp -rf ${OPJ_SOURCE_DIR} src/openjpeg/current
-rm -f src/openjpeg/current/build/CMakeCache.txt
-abi-monitor -v current -build openjpeg.json
-cat build_logs/openjpeg/current/make
+cp -rf ${CI_SOURCE_DIR} src/openci/current
+rm -f src/openci/current/build/CMakeCache.txt
+abi-monitor -v current -build openci.json
+cat build_logs/openci/current/make
 
-rm -rf ./installed/openjpeg/${OPJ_LATEST_VERSION}
-rm -rf ./compat_report/openjpeg/${OPJ_LATEST_VERSION}
-rm -rf ./abi_dump/openjpeg/${OPJ_LATEST_VERSION}
-rm -rf ./headers_diff/openjpeg/${OPJ_LATEST_VERSION}
-rm -rf ./objects_report/openjpeg/${OPJ_LATEST_VERSION}
-abi-monitor -v ${OPJ_LATEST_VERSION} -build openjpeg.json
-if [ "${OPJ_PREVIOUS_VERSION:-}" != "" ]; then
-	abi-monitor -v ${OPJ_PREVIOUS_VERSION} -build openjpeg.json
+rm -rf ./installed/openci/${CI_LATEST_VERSION}
+rm -rf ./compat_report/openci/${CI_LATEST_VERSION}
+rm -rf ./abi_dump/openci/${CI_LATEST_VERSION}
+rm -rf ./headers_diff/openci/${CI_LATEST_VERSION}
+rm -rf ./objects_report/openci/${CI_LATEST_VERSION}
+abi-monitor -v ${CI_LATEST_VERSION} -build openci.json
+if [ "${CI_PREVIOUS_VERSION:-}" != "" ]; then
+	abi-monitor -v ${CI_PREVIOUS_VERSION} -build openci.json
 fi
-abi-tracker -build openjpeg.json
+abi-tracker -build openci.json
 
 EXIT_CODE=0
 
 # Check API
-abi-compliance-checker -l openjpeg -old $(find ./abi_dump/openjpeg/$OPJ_LATEST_VERSION -name '*.dump') -new $(find ./abi_dump/openjpeg/current -name '*.dump') -header openjpeg.h -api -s || EXIT_CODE=1
-if [ "${OPJ_PREVIOUS_VERSION:-}" != "" ]; then
-	abi-compliance-checker -l openjpeg -old $(find ./abi_dump/openjpeg/$OPJ_PREVIOUS_VERSION -name '*.dump') -new $(find ./abi_dump/openjpeg/$OPJ_LATEST_VERSION -name '*.dump') -header openjpeg.h -api -s || EXIT_CODE=1
+abi-compliance-checker -l openci -old $(find ./abi_dump/openci/$CI_LATEST_VERSION -name '*.dump') -new $(find ./abi_dump/openci/current -name '*.dump') -header openci.h -api -s || EXIT_CODE=1
+if [ "${CI_PREVIOUS_VERSION:-}" != "" ]; then
+	abi-compliance-checker -l openci -old $(find ./abi_dump/openci/$CI_PREVIOUS_VERSION -name '*.dump') -new $(find ./abi_dump/openci/$CI_LATEST_VERSION -name '*.dump') -header openci.h -api -s || EXIT_CODE=1
 fi
 
 # Check ABI
-if [ "${OPJ_LIMIT_ABI_BUILDS}" != "" ]; then
-	abi-compliance-checker -l openjpeg -old $(find ./abi_dump/openjpeg/$OPJ_LATEST_VERSION -name '*.dump') -new $(find ./abi_dump/openjpeg/current -name '*.dump') -header openjpeg.h -abi -s || EXIT_CODE=1
+if [ "${CI_LIMIT_ABI_BUILDS}" != "" ]; then
+	abi-compliance-checker -l openci -old $(find ./abi_dump/openci/$CI_LATEST_VERSION -name '*.dump') -new $(find ./abi_dump/openci/current -name '*.dump') -header openci.h -abi -s || EXIT_CODE=1
         if [ ${EXIT_CODE} -eq 1 ]; then
-            cat "compat_reports/openjpeg/${OPJ_LATEST_VERSION}_to_current/abi_compat_report.html"
+            cat "compat_reports/openci/${CI_LATEST_VERSION}_to_current/abi_compat_report.html"
         fi
-	if [ "${OPJ_PREVIOUS_VERSION:-}" != "" ]; then
-		abi-compliance-checker -l openjpeg -old $(find ./abi_dump/openjpeg/$OPJ_PREVIOUS_VERSION -name '*.dump') -new $(find ./abi_dump/openjpeg/$OPJ_LATEST_VERSION -name '*.dump') -header openjpeg.h -abi -s || EXIT_CODE=1
+	if [ "${CI_PREVIOUS_VERSION:-}" != "" ]; then
+		abi-compliance-checker -l openci -old $(find ./abi_dump/openci/$CI_PREVIOUS_VERSION -name '*.dump') -new $(find ./abi_dump/openci/$CI_LATEST_VERSION -name '*.dump') -header openci.h -abi -s || EXIT_CODE=1
 	fi
 else
 	echo "Disable ABI check for now, problems with symbol visibility..."
 fi
 
-rm -rf src/openjpeg/current
+rm -rf src/openci/current
 rm -rf build_logs
 
-if [ ${OPJ_UPLOAD_ABI_REPORT} -eq 1 ]; then
+if [ ${CI_UPLOAD_ABI_REPORT} -eq 1 ]; then
 	git config user.name "OpenJPEG Travis CI"
-	git config user.email "info@openjpeg.org"
+	git config user.email "info@openci.org"
 
 	git add --all .
 	git commit -m "Update ABI/API compatibility reports after commit ${TRAVIS_COMMIT:-}"
 
 	# Get the deploy key by using Travis's stored variables to decrypt travis_rsa.enc
-	openssl aes-256-cbc -K $encrypted_99d63218f67a_key -iv $encrypted_99d63218f67a_iv -in ${OPJ_SOURCE_DIR}/tools/travis-ci/travis_rsa.enc -out travis_rsa -d
+	openssl aes-256-cbc -K $encrypted_99d63218f67a_key -iv $encrypted_99d63218f67a_iv -in ${CI_SOURCE_DIR}/tools/travis-ci/travis_rsa.enc -out travis_rsa -d
 	chmod 600 travis_rsa
 	eval `ssh-agent -s`
 	ssh-add travis_rsa
 
 	# Now that we're all set up, we can push.
-	git push $OPJ_SSH_REPO $OPJ_UPLOAD_BRANCH
+	git push $CI_SSH_REPO $CI_UPLOAD_BRANCH
 fi
 
 rm -rf src installed

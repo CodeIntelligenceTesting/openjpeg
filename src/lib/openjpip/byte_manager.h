@@ -33,7 +33,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
-#include "openjpeg.h"
+#include "openci.h"
 typedef uint8_t Byte_t;
 typedef uint16_t Byte2_t;
 typedef uint32_t Byte4_t;
@@ -47,7 +47,7 @@ typedef uint64_t Byte8_t;
  * @param[in] size   Byte length
  * @return           pointer to the fetched data
  */
-Byte_t * fetch_bytes(int fd, OPJ_OFF_T offset, OPJ_SIZE_T size);
+Byte_t * fetch_bytes(int fd, CI_OFF_T offset, CI_SIZE_T size);
 
 
 /**
@@ -57,7 +57,7 @@ Byte_t * fetch_bytes(int fd, OPJ_OFF_T offset, OPJ_SIZE_T size);
  * @param[in] offset start Byte position
  * @return           fetched codes
  */
-Byte_t fetch_1byte(int fd, OPJ_OFF_T offset);
+Byte_t fetch_1byte(int fd, CI_OFF_T offset);
 
 /**
  * fetch a 2-byte big endian Byte codes in file stream
@@ -66,7 +66,7 @@ Byte_t fetch_1byte(int fd, OPJ_OFF_T offset);
  * @param[in] offset start Byte position
  * @return           fetched codes
  */
-Byte2_t fetch_2bytebigendian(int fd, OPJ_OFF_T offset);
+Byte2_t fetch_2bytebigendian(int fd, CI_OFF_T offset);
 
 /**
  * fetch a 4-byte big endian Byte codes in file stream
@@ -75,7 +75,7 @@ Byte2_t fetch_2bytebigendian(int fd, OPJ_OFF_T offset);
  * @param[in] offset start Byte position
  * @return           fetched codes
  */
-Byte4_t fetch_4bytebigendian(int fd, OPJ_OFF_T offset);
+Byte4_t fetch_4bytebigendian(int fd, CI_OFF_T offset);
 
 /**
  * fetch a 8-byte big endian Byte codes in file stream
@@ -84,7 +84,7 @@ Byte4_t fetch_4bytebigendian(int fd, OPJ_OFF_T offset);
  * @param[in] offset start Byte position
  * @return           fetched codes
  */
-Byte8_t fetch_8bytebigendian(int fd, OPJ_OFF_T offset);
+Byte8_t fetch_8bytebigendian(int fd, CI_OFF_T offset);
 
 
 /**
@@ -125,6 +125,6 @@ void modify_4Bytecode(Byte4_t code, Byte_t *stream);
  * @param[in] fd file descriptor
  * @return       file size
  */
-OPJ_OFF_T get_filesize(int fd);
+CI_OFF_T get_filesize(int fd);
 
 #endif      /* !BYTE_MANAGER_H_ */

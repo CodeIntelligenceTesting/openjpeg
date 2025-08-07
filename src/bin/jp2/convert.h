@@ -59,69 +59,69 @@ typedef struct raw_cparameters {
     /** bit depth of the raw image */
     int rawBitDepth;
     /** signed/unsigned raw image */
-    OPJ_BOOL rawSigned;
+    CI_BOOL rawSigned;
     /** raw components parameters */
     raw_comp_cparameters_t *rawComps;
     /*@}*/
 } raw_cparameters_t;
 
 /* Component precision clipping */
-void clip_component(opj_image_comp_t* component, OPJ_UINT32 precision);
+void clip_component(ci_image_comp_t* component, CI_UINT32 precision);
 /* Component precision scaling */
-void scale_component(opj_image_comp_t* component, OPJ_UINT32 precision);
+void scale_component(ci_image_comp_t* component, CI_UINT32 precision);
 
 /* planar / interleaved conversions */
-typedef void (* convert_32s_CXPX)(const OPJ_INT32* pSrc, OPJ_INT32* const* pDst,
-                                  OPJ_SIZE_T length);
+typedef void (* convert_32s_CXPX)(const CI_INT32* pSrc, CI_INT32* const* pDst,
+                                  CI_SIZE_T length);
 extern const convert_32s_CXPX convert_32s_CXPX_LUT[5];
-typedef void (* convert_32s_PXCX)(OPJ_INT32 const* const* pSrc, OPJ_INT32* pDst,
-                                  OPJ_SIZE_T length, OPJ_INT32 adjust);
+typedef void (* convert_32s_PXCX)(CI_INT32 const* const* pSrc, CI_INT32* pDst,
+                                  CI_SIZE_T length, CI_INT32 adjust);
 extern const convert_32s_PXCX convert_32s_PXCX_LUT[5];
 /* bit depth conversions */
-typedef void (* convert_XXx32s_C1R)(const OPJ_BYTE* pSrc, OPJ_INT32* pDst,
-                                    OPJ_SIZE_T length);
+typedef void (* convert_XXx32s_C1R)(const CI_BYTE* pSrc, CI_INT32* pDst,
+                                    CI_SIZE_T length);
 extern const convert_XXx32s_C1R convert_XXu32s_C1R_LUT[9]; /* up to 8bpp */
-typedef void (* convert_32sXXx_C1R)(const OPJ_INT32* pSrc, OPJ_BYTE* pDst,
-                                    OPJ_SIZE_T length);
+typedef void (* convert_32sXXx_C1R)(const CI_INT32* pSrc, CI_BYTE* pDst,
+                                    CI_SIZE_T length);
 extern const convert_32sXXx_C1R convert_32sXXu_C1R_LUT[9]; /* up to 8bpp */
 
 
 /* TGA conversion */
-opj_image_t* tgatoimage(const char *filename, opj_cparameters_t *parameters);
-int imagetotga(opj_image_t * image, const char *outfile);
+ci_image_t* tgatoimage(const char *filename, ci_cparameters_t *parameters);
+int imagetotga(ci_image_t * image, const char *outfile);
 
 /* BMP conversion */
-opj_image_t* bmptoimage(const char *filename, opj_cparameters_t *parameters);
-int imagetobmp(opj_image_t *image, const char *outfile);
+ci_image_t* bmptoimage(const char *filename, ci_cparameters_t *parameters);
+int imagetobmp(ci_image_t *image, const char *outfile);
 
 /* TIFF conversion*/
-opj_image_t* tiftoimage(const char *filename, opj_cparameters_t *parameters,
+ci_image_t* tiftoimage(const char *filename, ci_cparameters_t *parameters,
                         const unsigned int target_bitdepth);
-int imagetotif(opj_image_t *image, const char *outfile);
+int imagetotif(ci_image_t *image, const char *outfile);
 /**
 Load a single image component encoded in PGX file format
 @param filename Name of the PGX file to load
 @param parameters *List ?*
 @return Returns a greyscale image if successful, returns NULL otherwise
 */
-opj_image_t* pgxtoimage(const char *filename, opj_cparameters_t *parameters);
-int imagetopgx(opj_image_t *image, const char *outfile);
+ci_image_t* pgxtoimage(const char *filename, ci_cparameters_t *parameters);
+int imagetopgx(ci_image_t *image, const char *outfile);
 
-opj_image_t* pnmtoimage(const char *filename, opj_cparameters_t *parameters);
-int imagetopnm(opj_image_t *image, const char *outfile, int force_split);
+ci_image_t* pnmtoimage(const char *filename, ci_cparameters_t *parameters);
+int imagetopnm(ci_image_t *image, const char *outfile, int force_split);
 
 /* RAW conversion */
-int imagetoraw(opj_image_t * image, const char *outfile);
-int imagetorawl(opj_image_t * image, const char *outfile);
-opj_image_t* rawtoimage(const char *filename, opj_cparameters_t *parameters,
+int imagetoraw(ci_image_t * image, const char *outfile);
+int imagetorawl(ci_image_t * image, const char *outfile);
+ci_image_t* rawtoimage(const char *filename, ci_cparameters_t *parameters,
                         raw_cparameters_t *raw_cp);
-opj_image_t* rawltoimage(const char *filename, opj_cparameters_t *parameters,
+ci_image_t* rawltoimage(const char *filename, ci_cparameters_t *parameters,
                          raw_cparameters_t *raw_cp);
 
 /* PNG conversion*/
-extern int imagetopng(opj_image_t *image, const char *write_idf);
-extern opj_image_t* pngtoimage(const char *filename,
-                               opj_cparameters_t *parameters);
+extern int imagetopng(ci_image_t *image, const char *write_idf);
+extern ci_image_t* pngtoimage(const char *filename,
+                               ci_cparameters_t *parameters);
 
 #endif /* __J2K_CONVERT_H */
 

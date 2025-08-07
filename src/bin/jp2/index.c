@@ -35,7 +35,7 @@
 #include <math.h>
 #include <string.h>
 #include <inttypes.h>
-#include "openjpeg.h"
+#include "openci.h"
 #include "index.h"
 
 /* ------------------------------------------------------------------------------------ */
@@ -46,7 +46,7 @@ Write a structured index to a file
 @param index Index filename
 @return Returns 0 if successful, returns 1 otherwise
 */
-int write_index_file(opj_codestream_info_t *cstr_info, char *index)
+int write_index_file(ci_codestream_info_t *cstr_info, char *index)
 {
     int tileno, compno, layno, resno, precno, pack_nb, x, y;
     FILE *stream = NULL;
@@ -139,7 +139,7 @@ int write_index_file(opj_codestream_info_t *cstr_info, char *index)
     }
 
     for (tileno = 0; tileno < cstr_info->tw * cstr_info->th; tileno++) {
-        OPJ_OFF_T start_pos, end_ph_pos, end_pos;
+        CI_OFF_T start_pos, end_ph_pos, end_pos;
         double disto = 0;
         int max_numdecompos = 0;
         pack_nb = 0;
@@ -163,7 +163,7 @@ int write_index_file(opj_codestream_info_t *cstr_info, char *index)
                     cstr_info->tile[tileno].tp[tilepartno].tp_end_pos
                    );
 
-        if (cstr_info->prog == OPJ_LRCP) {  /* LRCP */
+        if (cstr_info->prog == CI_LRCP) {  /* LRCP */
             fprintf(stream,
                     "LRCP\npack_nb tileno layno resno compno precno start_pos end_ph_pos end_pos");
             if (disto_on) {
@@ -200,7 +200,7 @@ int write_index_file(opj_codestream_info_t *cstr_info, char *index)
             }
         } /* LRCP */
 
-        else if (cstr_info->prog == OPJ_RLCP) { /* RLCP */
+        else if (cstr_info->prog == CI_RLCP) { /* RLCP */
             fprintf(stream,
                     "RLCP\npack_nb tileno resno layno compno precno start_pos end_ph_pos end_pos\n");
             if (disto_on) {
@@ -236,7 +236,7 @@ int write_index_file(opj_codestream_info_t *cstr_info, char *index)
             }
         } /* RLCP */
 
-        else if (cstr_info->prog == OPJ_RPCL) { /* RPCL */
+        else if (cstr_info->prog == CI_RPCL) { /* RPCL */
 
             fprintf(stream,
                     "RPCL\npack_nb tileno resno precno compno layno start_pos end_ph_pos end_pos");
@@ -294,7 +294,7 @@ int write_index_file(opj_codestream_info_t *cstr_info, char *index)
             } /* resno */
         } /* RPCL */
 
-        else if (cstr_info->prog == OPJ_PCRL) { /* PCRL */
+        else if (cstr_info->prog == CI_PCRL) { /* PCRL */
             /* I suppose components have same XRsiz, YRsiz */
             int x0 = cstr_info->tile_Ox + tileno - (int)floor((float)tileno /
                      (float)cstr_info->tw) * cstr_info->tw * cstr_info->tile_x;

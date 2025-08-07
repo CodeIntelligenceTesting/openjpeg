@@ -28,21 +28,21 @@
  * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
  * POSSIBILITY OF SUCH DAMAGE.
  */
-#include "OPJViewer.h"
+#include "CIViewer.h"
 
 
 /////////////////////////////////////////////////////////////////////
 // Encoding thread class
 /////////////////////////////////////////////////////////////////////
 
-OPJEncoThread::OPJEncoThread(OPJCanvas *canvas)
+CIEncoThread::CIEncoThread(CICanvas *canvas)
     : wxThread()
 {
     m_count = 0;
     m_canvas = canvas;
 }
 
-void OPJEncoThread::WriteText(const wxString& text)
+void CIEncoThread::WriteText(const wxString& text)
 {
     wxString msg;
 
@@ -61,7 +61,7 @@ void OPJEncoThread::WriteText(const wxString& text)
 #endif // __WXGTK__
 }
 
-void OPJEncoThread::OnExit()
+void CIEncoThread::OnExit()
 {
     wxCriticalSectionLocker locker(wxGetApp().m_enco_critsect);
 
@@ -78,7 +78,7 @@ void OPJEncoThread::OnExit()
     }
 }
 
-void *OPJEncoThread::Entry()
+void *CIEncoThread::Entry()
 {
     wxString text;
 
@@ -138,19 +138,19 @@ void *OPJEncoThread::Entry()
 /////////////////////////////////////////////////////////////////////
 // Decoding thread class
 /////////////////////////////////////////////////////////////////////
-OPJDecoThread::OPJDecoThread(OPJCanvas *canvas)
+CIDecoThread::CIDecoThread(CICanvas *canvas)
     : wxThread()
 {
     m_count = 0;
     m_canvas = canvas;
 }
 
-void OPJDecoThread::WriteText(const wxString& text)
+void CIDecoThread::WriteText(const wxString& text)
 {
     wxString msg;
 
     // we use a fake event and post it for inter-thread gui communication
-    wxCommandEvent event(wxEVT_COMMAND_MENU_SELECTED, OPJFRAME_THREADLOGMSG);
+    wxCommandEvent event(wxEVT_COMMAND_MENU_SELECTED, CIFRAME_THREADLOGMSG);
     event.SetInt(-1);
     msg << text;
     event.SetString(msg);
@@ -173,7 +173,7 @@ void OPJDecoThread::WriteText(const wxString& text)
     */
 }
 
-void OPJDecoThread::OnExit()
+void CIDecoThread::OnExit()
 {
     wxCriticalSectionLocker locker(wxGetApp().m_deco_critsect);
 
@@ -190,7 +190,7 @@ void OPJDecoThread::OnExit()
     }
 }
 
-void *OPJDecoThread::Entry()
+void *CIDecoThread::Entry()
 {
 
     wxString text;
@@ -263,7 +263,7 @@ void *OPJDecoThread::Entry()
     m_canvas->m_image100 = wxBitmap(image);
 
     // signal the frame to refresh the canvas
-    wxCommandEvent event(wxEVT_COMMAND_MENU_SELECTED, OPJFRAME_VIEWFIT);
+    wxCommandEvent event(wxEVT_COMMAND_MENU_SELECTED, CIFRAME_VIEWFIT);
     event.SetString(wxT("Fit me"));
     event.SetInt(m_canvas->m_childframe->m_winnumber);
     wxPostEvent(m_canvas->m_childframe->m_frame, event);
@@ -271,8 +271,8 @@ void *OPJDecoThread::Entry()
     // find a fit-to-width zoom
     /*int zooml, wzooml, hzooml;
     wxSize clientsize = m_canvas->GetClientSize();
-    wzooml = (int) floor(100.0 * (double) clientsize.GetWidth() / (double) (2 * OPJ_CANVAS_BORDER + image.GetWidth()));
-    hzooml = (int) floor(100.0 * (double) clientsize.GetHeight() / (double) (2 * OPJ_CANVAS_BORDER + image.GetHeight()));
+    wzooml = (int) floor(100.0 * (double) clientsize.GetWidth() / (double) (2 * CI_CANVAS_BORDER + image.GetWidth()));
+    hzooml = (int) floor(100.0 * (double) clientsize.GetHeight() / (double) (2 * CI_CANVAS_BORDER + image.GetHeight()));
     zooml = wxMin(100, wxMin(wzooml, hzooml));*/
 
     // fit to width
@@ -296,7 +296,7 @@ void *OPJDecoThread::Entry()
 // Parsing thread class
 /////////////////////////////////////////////////////////////////////
 
-OPJParseThread::OPJParseThread(OPJMarkerTree *tree, wxTreeItemId parentid)
+CIParseThread::CIParseThread(CIMarkerTree *tree, wxTreeItemId parentid)
     : wxThread()
 {
     m_count = 0;
@@ -304,12 +304,12 @@ OPJParseThread::OPJParseThread(OPJMarkerTree *tree, wxTreeItemId parentid)
     m_parentid = parentid;
 }
 
-void OPJParseThread::WriteText(const wxString& text)
+void CIParseThread::WriteText(const wxString& text)
 {
     wxString msg;
 
     // we use a fake event and post it for inter-thread gui communication
-    wxCommandEvent event(wxEVT_COMMAND_MENU_SELECTED, OPJFRAME_THREADLOGMSG);
+    wxCommandEvent event(wxEVT_COMMAND_MENU_SELECTED, CIFRAME_THREADLOGMSG);
     event.SetInt(-1);
     msg << text;
     event.SetString(msg);
@@ -330,7 +330,7 @@ void OPJParseThread::WriteText(const wxString& text)
     #endif // __WXGTK*/
 }
 
-void OPJParseThread::OnExit()
+void CIParseThread::OnExit()
 {
     wxCriticalSectionLocker locker(wxGetApp().m_parse_critsect);
 
@@ -347,7 +347,7 @@ void OPJParseThread::OnExit()
     }
 }
 
-void *OPJParseThread::Entry()
+void *CIParseThread::Entry()
 {
 
     printf("Entering\n\n");
@@ -396,51 +396,51 @@ void *OPJParseThread::Entry()
 ///////////////////////////////////////////
 
 #if USE_GENERIC_TREECTRL
-BEGIN_EVENT_TABLE(OPJMarkerTree, wxGenericTreeCtrl)
+BEGIN_EVENT_TABLE(CIMarkerTree, wxGenericTreeCtrl)
 #else
-    BEGIN_EVENT_TABLE(OPJMarkerTree, wxTreeCtrl)
+    BEGIN_EVENT_TABLE(CIMarkerTree, wxTreeCtrl)
 #endif
-    /*EVT_TREE_BEGIN_DRAG(TreeTest_Ctrl, OPJMarkerTree::OnBeginDrag)
-    EVT_TREE_BEGIN_RDRAG(TreeTest_Ctrl, OPJMarkerTree::OnBeginRDrag)
-    EVT_TREE_END_DRAG(TreeTest_Ctrl, OPJMarkerTree::OnEndDrag)*/
-    /*EVT_TREE_BEGIN_LABEL_EDIT(TreeTest_Ctrl, OPJMarkerTree::OnBeginLabelEdit)
-    EVT_TREE_END_LABEL_EDIT(TreeTest_Ctrl, OPJMarkerTree::OnEndLabelEdit)*/
-    /*EVT_TREE_DELETE_ITEM(TreeTest_Ctrl, OPJMarkerTree::OnDeleteItem)*/
+    /*EVT_TREE_BEGIN_DRAG(TreeTest_Ctrl, CIMarkerTree::OnBeginDrag)
+    EVT_TREE_BEGIN_RDRAG(TreeTest_Ctrl, CIMarkerTree::OnBeginRDrag)
+    EVT_TREE_END_DRAG(TreeTest_Ctrl, CIMarkerTree::OnEndDrag)*/
+    /*EVT_TREE_BEGIN_LABEL_EDIT(TreeTest_Ctrl, CIMarkerTree::OnBeginLabelEdit)
+    EVT_TREE_END_LABEL_EDIT(TreeTest_Ctrl, CIMarkerTree::OnEndLabelEdit)*/
+    /*EVT_TREE_DELETE_ITEM(TreeTest_Ctrl, CIMarkerTree::OnDeleteItem)*/
 #if 0       // there are so many of those that logging them causes flicker
-    /*EVT_TREE_GET_INFO(TreeTest_Ctrl, OPJMarkerTree::OnGetInfo)*/
+    /*EVT_TREE_GET_INFO(TreeTest_Ctrl, CIMarkerTree::OnGetInfo)*/
 #endif
-    /*EVT_TREE_SET_INFO(TreeTest_Ctrl, OPJMarkerTree::OnSetInfo)
-    EVT_TREE_ITEM_EXPANDED(TreeTest_Ctrl, OPJMarkerTree::OnItemExpanded)*/
-    EVT_TREE_ITEM_EXPANDING(TreeTest_Ctrl, OPJMarkerTree::OnItemExpanding)
-    /*EVT_TREE_ITEM_COLLAPSED(TreeTest_Ctrl, OPJMarkerTree::OnItemCollapsed)
-    EVT_TREE_ITEM_COLLAPSING(TreeTest_Ctrl, OPJMarkerTree::OnItemCollapsing)*/
+    /*EVT_TREE_SET_INFO(TreeTest_Ctrl, CIMarkerTree::OnSetInfo)
+    EVT_TREE_ITEM_EXPANDED(TreeTest_Ctrl, CIMarkerTree::OnItemExpanded)*/
+    EVT_TREE_ITEM_EXPANDING(TreeTest_Ctrl, CIMarkerTree::OnItemExpanding)
+    /*EVT_TREE_ITEM_COLLAPSED(TreeTest_Ctrl, CIMarkerTree::OnItemCollapsed)
+    EVT_TREE_ITEM_COLLAPSING(TreeTest_Ctrl, CIMarkerTree::OnItemCollapsing)*/
 
-    EVT_TREE_SEL_CHANGED(TreeTest_Ctrl, OPJMarkerTree::OnSelChanged)
-    /*EVT_TREE_SEL_CHANGING(TreeTest_Ctrl, OPJMarkerTree::OnSelChanging)*/
-    /*EVT_TREE_KEY_DOWN(TreeTest_Ctrl, OPJMarkerTree::OnTreeKeyDown)*/
-    /*EVT_TREE_ITEM_ACTIVATED(TreeTest_Ctrl, OPJMarkerTree::OnItemActivated)*/
+    EVT_TREE_SEL_CHANGED(TreeTest_Ctrl, CIMarkerTree::OnSelChanged)
+    /*EVT_TREE_SEL_CHANGING(TreeTest_Ctrl, CIMarkerTree::OnSelChanging)*/
+    /*EVT_TREE_KEY_DOWN(TreeTest_Ctrl, CIMarkerTree::OnTreeKeyDown)*/
+    /*EVT_TREE_ITEM_ACTIVATED(TreeTest_Ctrl, CIMarkerTree::OnItemActivated)*/
 
     // so many different ways to handle right mouse button clicks...
-    /*EVT_CONTEXT_MENU(OPJMarkerTree::OnContextMenu)*/
+    /*EVT_CONTEXT_MENU(CIMarkerTree::OnContextMenu)*/
     // EVT_TREE_ITEM_MENU is the preferred event for creating context menus
     // on a tree control, because it includes the point of the click or item,
     // meaning that no additional placement calculations are required.
-    EVT_TREE_ITEM_MENU(TreeTest_Ctrl, OPJMarkerTree::OnItemMenu)
-    /*EVT_TREE_ITEM_RIGHT_CLICK(TreeTest_Ctrl, OPJMarkerTree::OnItemRClick)*/
+    EVT_TREE_ITEM_MENU(TreeTest_Ctrl, CIMarkerTree::OnItemMenu)
+    /*EVT_TREE_ITEM_RIGHT_CLICK(TreeTest_Ctrl, CIMarkerTree::OnItemRClick)*/
 
-    /*EVT_RIGHT_DOWN(OPJMarkerTree::OnRMouseDown)
-    EVT_RIGHT_UP(OPJMarkerTree::OnRMouseUp)
-    EVT_RIGHT_DCLICK(OPJMarkerTree::OnRMouseDClick)*/
+    /*EVT_RIGHT_DOWN(CIMarkerTree::OnRMouseDown)
+    EVT_RIGHT_UP(CIMarkerTree::OnRMouseUp)
+    EVT_RIGHT_DCLICK(CIMarkerTree::OnRMouseDClick)*/
 END_EVENT_TABLE()
 
-// OPJMarkerTree implementation
+// CIMarkerTree implementation
 #if USE_GENERIC_TREECTRL
-IMPLEMENT_DYNAMIC_CLASS(OPJMarkerTree, wxGenericTreeCtrl)
+IMPLEMENT_DYNAMIC_CLASS(CIMarkerTree, wxGenericTreeCtrl)
 #else
-IMPLEMENT_DYNAMIC_CLASS(OPJMarkerTree, wxTreeCtrl)
+IMPLEMENT_DYNAMIC_CLASS(CIMarkerTree, wxTreeCtrl)
 #endif
 
-OPJMarkerTree::OPJMarkerTree(wxWindow *parent, OPJChildFrame *subframe,
+CIMarkerTree::CIMarkerTree(wxWindow *parent, CIChildFrame *subframe,
                              wxFileName fname, wxString name, const wxWindowID id,
                              const wxPoint& pos, const wxSize& size, long style)
     : wxTreeCtrl(parent, id, pos, size, style)
@@ -448,18 +448,18 @@ OPJMarkerTree::OPJMarkerTree(wxWindow *parent, OPJChildFrame *subframe,
     m_reverseSort = false;
     m_fname = fname;
 
-    m_peektextCtrl = ((OPJFrame *)(
+    m_peektextCtrl = ((CIFrame *)(
                           parent->GetParent()->GetParent()))->m_textCtrlbrowse;
     CreateImageList();
 
     // Add some items to the tree
     //AddTestItemsToTree(5, 5);
-    int image = wxGetApp().ShowImages() ? OPJMarkerTree::TreeCtrlIcon_Folder : -1;
+    int image = wxGetApp().ShowImages() ? CIMarkerTree::TreeCtrlIcon_Folder : -1;
     wxTreeItemId rootId = AddRoot(name,
                                   image, image,
-                                  new OPJMarkerData(name));
+                                  new CIMarkerData(name));
 
-    OPJParseThread *pthread = CreateParseThread(0x00, subframe);
+    CIParseThread *pthread = CreateParseThread(0x00, subframe);
     if (pthread->Run() != wxTHREAD_NO_ERROR) {
         wxLogMessage(wxT("Can't start parse thread!"));
     } else {
@@ -469,7 +469,7 @@ OPJMarkerTree::OPJMarkerTree(wxWindow *parent, OPJChildFrame *subframe,
     m_childframe = subframe;
 }
 
-void OPJMarkerTree::CreateImageList(int size)
+void CIMarkerTree::CreateImageList(int size)
 {
     if (size == -1) {
         SetImageList(NULL);
@@ -506,7 +506,7 @@ void OPJMarkerTree::CreateImageList(int size)
 }
 
 #if USE_GENERIC_TREECTRL || !defined(__WXMSW__)
-void OPJMarkerTree::CreateButtonsImageList(int size)
+void CIMarkerTree::CreateButtonsImageList(int size)
 {
     if (size == -1) {
         SetButtonsImageList(NULL);
@@ -535,12 +535,12 @@ void OPJMarkerTree::CreateButtonsImageList(int size)
 
     AssignButtonsImageList(images);
 #else
-void OPJMarkerTree::CreateButtonsImageList(int WXUNUSED(size))
+void CIMarkerTree::CreateButtonsImageList(int WXUNUSED(size))
 {
 #endif
 }
 
-void OPJParseThread::LoadFile(wxFileName fname)
+void CIParseThread::LoadFile(wxFileName fname)
 {
     wxTreeItemId rootid;
 
@@ -561,7 +561,7 @@ void OPJParseThread::LoadFile(wxFileName fname)
         rootid = m_tree->AddRoot(wxT("Parsing..."),
                                  image,
                                  image,
-                                 new OPJMarkerData(fname.GetFullPath())
+                                 new CIMarkerData(fname.GetFullPath())
                                 );
         //m_tree->SetItemFont(rootid, *wxITALIC_FONT);
         m_tree->SetItemBold(rootid);
@@ -584,7 +584,7 @@ void OPJParseThread::LoadFile(wxFileName fname)
             // parse the file
             if (this->m_parentid) {
                 //WriteText(wxT("Only a subsection of jp2"));
-                OPJMarkerData *data = (OPJMarkerData *) m_tree->GetItemData(rootid);
+                CIMarkerData *data = (CIMarkerData *) m_tree->GetItemData(rootid);
                 ParseJ2KFile(&m_file, data->m_start, data->m_length, rootid);
                 m_tree->Expand(rootid);
 
@@ -617,7 +617,7 @@ void OPJParseThread::LoadFile(wxFileName fname)
     WriteText(wxT("Parsing finished!"));
 }
 
-/*int OPJMarkerTree::OnCompareItems(const wxTreeItemId& item1,
+/*int CIMarkerTree::OnCompareItems(const wxTreeItemId& item1,
                                const wxTreeItemId& item2)
 {
     if ( m_reverseSort )
@@ -631,7 +631,7 @@ void OPJParseThread::LoadFile(wxFileName fname)
     }
 }*/
 
-/*void OPJMarkerTree::AddItemsRecursively(const wxTreeItemId& idParent,
+/*void CIMarkerTree::AddItemsRecursively(const wxTreeItemId& idParent,
                                      size_t numChildren,
                                      size_t depth,
                                      size_t folder)
@@ -662,7 +662,7 @@ void OPJParseThread::LoadFile(wxFileName fname)
                 image = imageSel = -1;
             }
             wxTreeItemId id = AppendItem(idParent, str, image, imageSel,
-                                         new OPJMarkerData(str));
+                                         new CIMarkerData(str));
 
             // and now we also set the expanded one (only for the folders)
             if ( hasChildren && wxGetApp().ShowImages() )
@@ -683,13 +683,13 @@ void OPJParseThread::LoadFile(wxFileName fname)
     //else: done!
 }*/
 
-/*void OPJMarkerTree::AddTestItemsToTree(size_t numChildren,
+/*void CIMarkerTree::AddTestItemsToTree(size_t numChildren,
                                     size_t depth)
 {
-    int image = wxGetApp().ShowImages() ? OPJMarkerTree::TreeCtrlIcon_Folder : -1;
+    int image = wxGetApp().ShowImages() ? CIMarkerTree::TreeCtrlIcon_Folder : -1;
     wxTreeItemId rootId = AddRoot(wxT("Root"),
                                   image, image,
-                                  new OPJMarkerData(wxT("Root item")));
+                                  new CIMarkerData(wxT("Root item")));
     if ( image != -1 )
     {
         SetItemImage(rootId, TreeCtrlIcon_FolderOpened, wxTreeItemIcon_Expanded);
@@ -710,7 +710,7 @@ void OPJParseThread::LoadFile(wxFileName fname)
     SetItemBackgroundColour(id, *wxLIGHT_GREY);
 }*/
 
-/*void OPJMarkerTree::GetItemsRecursively(const wxTreeItemId& idParent,
+/*void CIMarkerTree::GetItemsRecursively(const wxTreeItemId& idParent,
                                      wxTreeItemIdValue cookie)
 {
     wxTreeItemId id;
@@ -732,7 +732,7 @@ void OPJParseThread::LoadFile(wxFileName fname)
     GetItemsRecursively(idParent, cookie);
 }*/
 
-/*void OPJMarkerTree::DoToggleIcon(const wxTreeItemId& item)
+/*void CIMarkerTree::DoToggleIcon(const wxTreeItemId& item)
 {
     int image = (GetItemImage(item) == TreeCtrlIcon_Folder)
                     ? TreeCtrlIcon_File
@@ -745,7 +745,7 @@ void OPJParseThread::LoadFile(wxFileName fname)
     SetItemImage(item, image, wxTreeItemIcon_Selected);
 }*/
 
-void OPJMarkerTree::LogEvent(const wxChar *name, const wxTreeEvent& event)
+void CIMarkerTree::LogEvent(const wxChar *name, const wxTreeEvent& event)
 {
     wxTreeItemId item = event.GetItem();
     wxString text;
@@ -757,10 +757,10 @@ void OPJMarkerTree::LogEvent(const wxChar *name, const wxTreeEvent& event)
     wxLogMessage(wxT("%s(%s)"), name, text.c_str());
 }
 
-OPJParseThread *OPJMarkerTree::CreateParseThread(wxTreeItemId parentid,
-        OPJChildFrame *subframe)
+CIParseThread *CIMarkerTree::CreateParseThread(wxTreeItemId parentid,
+        CIChildFrame *subframe)
 {
-    OPJParseThread *pthread = new OPJParseThread(this, parentid);
+    CIParseThread *pthread = new CIParseThread(this, parentid);
 
     if (pthread->Create() != wxTHREAD_NO_ERROR) {
         wxLogError(wxT("Can't create parse thread!"));
@@ -775,7 +775,7 @@ OPJParseThread *OPJMarkerTree::CreateParseThread(wxTreeItemId parentid,
 
 /*// avoid repetition
 #define TREE_EVENT_HANDLER(name)                                 \
-void OPJMarkerTree::name(wxTreeEvent& event)                        \
+void CIMarkerTree::name(wxTreeEvent& event)                        \
 {                                                                \
     LogEvent(_T(#name), event);                                  \
     SetLastItem(wxTreeItemId());                                 \
@@ -794,10 +794,10 @@ TREE_EVENT_HANDLER(OnSelChanging)*/
 
 /*#undef TREE_EVENT_HANDLER*/
 
-void OPJMarkerTree::OnItemExpanding(wxTreeEvent& event)
+void CIMarkerTree::OnItemExpanding(wxTreeEvent& event)
 {
     wxTreeItemId item = event.GetItem();
-    OPJMarkerData* data = (OPJMarkerData *) GetItemData(item);
+    CIMarkerData* data = (CIMarkerData *) GetItemData(item);
     wxString text;
 
     if (item.IsOk()) {
@@ -817,7 +817,7 @@ void OPJMarkerTree::OnItemExpanding(wxTreeEvent& event)
     // the codestream box is being asked for expansion
     wxTreeItemIdValue cookie;
     if (!GetFirstChild(item, cookie).IsOk()) {
-        OPJParseThread *pthread = CreateParseThread(item);
+        CIParseThread *pthread = CreateParseThread(item);
         if (pthread->Run() != wxTHREAD_NO_ERROR) {
             wxLogMessage(wxT("Can't start parse thread!"));
         } else {
@@ -826,13 +826,13 @@ void OPJMarkerTree::OnItemExpanding(wxTreeEvent& event)
     }
 }
 
-void OPJMarkerTree::OnSelChanged(wxTreeEvent& event)
+void CIMarkerTree::OnSelChanged(wxTreeEvent& event)
 {
     int bunch_linesize = 16;
     int bunch_numlines = 7;
 
     wxTreeItemId item = event.GetItem();
-    OPJMarkerData* data = (OPJMarkerData *) GetItemData(item);
+    CIMarkerData* data = (CIMarkerData *) GetItemData(item);
     wxString text;
     int l, c, pos = 0, pre_pos;
 
@@ -1041,14 +1041,14 @@ void OPJMarkerTree::OnSelChanged(wxTreeEvent& event)
                   event.MetaDown() ? wxT('M') : wxT('-'));
 }
 
-void OPJMarkerTree::OnTreeKeyDown(wxTreeEvent& event)
+void CIMarkerTree::OnTreeKeyDown(wxTreeEvent& event)
 {
     LogKeyEvent(wxT("Tree key down "), event.GetKeyEvent());
 
     event.Skip();
 }*/
 
-/*void OPJMarkerTree::OnBeginDrag(wxTreeEvent& event)
+/*void CIMarkerTree::OnBeginDrag(wxTreeEvent& event)
 {
     // need to explicitly allow drag
     if ( event.GetItem() != GetRootItem() )
@@ -1066,7 +1066,7 @@ void OPJMarkerTree::OnTreeKeyDown(wxTreeEvent& event)
     }
 }
 
-void OPJMarkerTree::OnEndDrag(wxTreeEvent& event)
+void CIMarkerTree::OnEndDrag(wxTreeEvent& event)
 {
     wxTreeItemId itemSrc = m_draggedItem,
                  itemDst = event.GetItem();
@@ -1101,7 +1101,7 @@ void OPJMarkerTree::OnEndDrag(wxTreeEvent& event)
     AppendItem(itemDst, text, image);
 }*/
 
-/*void OPJMarkerTree::OnBeginLabelEdit(wxTreeEvent& event)
+/*void CIMarkerTree::OnBeginLabelEdit(wxTreeEvent& event)
 {
     wxLogMessage(wxT("OnBeginLabelEdit"));
 
@@ -1120,7 +1120,7 @@ void OPJMarkerTree::OnEndDrag(wxTreeEvent& event)
     }
 }
 
-void OPJMarkerTree::OnEndLabelEdit(wxTreeEvent& event)
+void CIMarkerTree::OnEndLabelEdit(wxTreeEvent& event)
 {
     wxLogMessage(wxT("OnEndLabelEdit"));
 
@@ -1133,7 +1133,7 @@ void OPJMarkerTree::OnEndLabelEdit(wxTreeEvent& event)
     }
 }*/
 
-/*void OPJMarkerTree::OnItemCollapsing(wxTreeEvent& event)
+/*void CIMarkerTree::OnItemCollapsing(wxTreeEvent& event)
 {
     wxLogMessage(wxT("OnItemCollapsing"));
 
@@ -1147,11 +1147,11 @@ void OPJMarkerTree::OnEndLabelEdit(wxTreeEvent& event)
     }
 }*/
 
-/*void OPJMarkerTree::OnItemActivated(wxTreeEvent& event)
+/*void CIMarkerTree::OnItemActivated(wxTreeEvent& event)
 {
     // show some info about this item
     wxTreeItemId itemId = event.GetItem();
-    OPJMarkerData *item = (OPJMarkerData *)GetItemData(itemId);
+    CIMarkerData *item = (CIMarkerData *)GetItemData(itemId);
 
     if ( item != NULL )
     {
@@ -1161,10 +1161,10 @@ void OPJMarkerTree::OnEndLabelEdit(wxTreeEvent& event)
     wxLogMessage(wxT("OnItemActivated"));
 }*/
 
-void OPJMarkerTree::OnItemMenu(wxTreeEvent& event)
+void CIMarkerTree::OnItemMenu(wxTreeEvent& event)
 {
     /*wxTreeItemId itemId = event.GetItem();
-    OPJMarkerData *item = itemId.IsOk() ? (OPJMarkerData *)GetItemData(itemId)
+    CIMarkerData *item = itemId.IsOk() ? (CIMarkerData *)GetItemData(itemId)
                                          : NULL;
 
     wxLogMessage(wxT("OnItemMenu for item \"%s\""), item ? item->GetDesc()
@@ -1175,7 +1175,7 @@ void OPJMarkerTree::OnItemMenu(wxTreeEvent& event)
     //event.Skip();
 }
 
-/*void OPJMarkerTree::OnContextMenu(wxContextMenuEvent& event)
+/*void CIMarkerTree::OnContextMenu(wxContextMenuEvent& event)
 {
     wxPoint pt = event.GetPosition();
     wxTreeItemId item;
@@ -1209,7 +1209,7 @@ void OPJMarkerTree::OnItemMenu(wxTreeEvent& event)
     ShowMenu(item, pt);
 }*/
 
-/*void OPJMarkerTree::ShowMenu(wxTreeItemId id, const wxPoint& pt)
+/*void CIMarkerTree::ShowMenu(wxTreeItemId id, const wxPoint& pt)
 {
     wxString title;
     if ( id.IsOk() )
@@ -1232,10 +1232,10 @@ void OPJMarkerTree::OnItemMenu(wxTreeEvent& event)
 #endif // wxUSE_MENUS
 }*/
 
-/*void OPJMarkerTree::OnItemRClick(wxTreeEvent& event)
+/*void CIMarkerTree::OnItemRClick(wxTreeEvent& event)
 {
     wxTreeItemId itemId = event.GetItem();
-    OPJMarkerData *item = itemId.IsOk() ? (OPJMarkerData *)GetItemData(itemId)
+    CIMarkerData *item = itemId.IsOk() ? (CIMarkerData *)GetItemData(itemId)
                                          : NULL;
 
     wxLogMessage(wxT("Item \"%s\" right clicked"), item ? item->GetDesc()
@@ -1245,28 +1245,28 @@ void OPJMarkerTree::OnItemMenu(wxTreeEvent& event)
 }*/
 
 /*
-void OPJMarkerTree::OnRMouseDown(wxMouseEvent& event)
+void CIMarkerTree::OnRMouseDown(wxMouseEvent& event)
 {
     wxLogMessage(wxT("Right mouse button down"));
 
     event.Skip();
 }
 
-void OPJMarkerTree::OnRMouseUp(wxMouseEvent& event)
+void CIMarkerTree::OnRMouseUp(wxMouseEvent& event)
 {
     wxLogMessage(wxT("Right mouse button up"));
 
     event.Skip();
 }
 
-void OPJMarkerTree::OnRMouseDClick(wxMouseEvent& event)
+void CIMarkerTree::OnRMouseDClick(wxMouseEvent& event)
 {
     wxTreeItemId id = HitTest(event.GetPosition());
     if ( !id )
         wxLogMessage(wxT("No item under mouse"));
     else
     {
-        OPJMarkerData *item = (OPJMarkerData *)GetItemData(id);
+        CIMarkerData *item = (CIMarkerData *)GetItemData(id);
         if ( item )
             wxLogMessage(wxT("Item '%s' under mouse"), item->GetDesc());
     }
@@ -1280,7 +1280,7 @@ static inline const wxChar *Bool2String(bool b)
     return b ? wxT("") : wxT("not ");
 }
 
-void OPJMarkerData::ShowInfo(wxTreeCtrl *tree)
+void CIMarkerData::ShowInfo(wxTreeCtrl *tree)
 {
     wxLogMessage(wxT("Item '%s': %sselected, %sexpanded, %sbold,\n")
                  wxT("%u children (%u immediately under this item)."),

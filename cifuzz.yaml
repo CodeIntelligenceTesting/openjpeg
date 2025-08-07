@@ -2,6 +2,6 @@ build-system: cmake
 build-system-args:
   - -DBUILD_TESTING=ON
 
-# ubsan not that useful in openjpeg
+# ubsan not that useful in openci
 sanitizers:
   - address

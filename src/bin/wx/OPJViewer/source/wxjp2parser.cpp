@@ -28,7 +28,7 @@
  * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
  * POSSIBILITY OF SUCH DAMAGE.
  */
-#include "OPJViewer.h"
+#include "CIViewer.h"
 
 /* defines */
 #define SHORT_DESCR_LEN        32
@@ -350,7 +350,7 @@ struct boxdef j22box[] =
 #define STREAM_TO_UINT16(C, P)	(((unsigned long int) (C)[(P) + 0] << 8) + \
 								((unsigned long int) (C)[(P) + 1] << 0))
 
-#define OPJREAD_LONG(F,L,N) { \
+#define CIREAD_LONG(F,L,N) { \
 							if (F->Read(fourbytes, 4) < 4) { \
 								wxLogMessage(wxT("Problem reading " N " from the file (file ended?)")); \
 								return -1; \
@@ -373,7 +373,7 @@ void indprint(wxString printout, int level)
 }
 
 /* Box handler function */
-int OPJParseThread::box_handler_function(int boxtype, wxFile *fileid, wxFileOffset filepoint, wxFileOffset filelimit,
+int CIParseThread::box_handler_function(int boxtype, wxFile *fileid, wxFileOffset filepoint, wxFileOffset filelimit,
 						 wxTreeItemId parentid, int level, char *scansign, unsigned long int *scanpoint)
 {
 	switch ((j22boxtype) boxtype) {
@@ -390,7 +390,7 @@ int OPJParseThread::box_handler_function(int boxtype, wxFile *fileid, wxFileOffs
 			wxTreeItemId currid = m_tree->AppendItem(parentid,
 				wxString::Format(wxT("Check data: %X -> %s"), checkdata, (checkdata == 0x0D0A870A) ? wxT("OK") : wxT("KO")),
 				m_tree->TreeCtrlIcon_File, m_tree->TreeCtrlIcon_File + 1,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 		};
@@ -404,7 +404,7 @@ int OPJParseThread::box_handler_function(int boxtype, wxFile *fileid, wxFileOffs
 			wxTreeItemId currid = m_tree->AppendItem(parentid,
 				wxString(wxT("Codestream")),
 				m_tree->TreeCtrlIcon_Folder, m_tree->TreeCtrlIcon_Folder + 1,
-				new OPJMarkerData(wxT("INFO-CSTREAM"), m_tree->m_fname.GetFullPath(), filepoint, filelimit)
+				new CIMarkerData(wxT("INFO-CSTREAM"), m_tree->m_fname.GetFullPath(), filepoint, filelimit)
 				);
 
 			m_tree->SetItemHasChildren(currid);
@@ -435,13 +435,13 @@ int OPJParseThread::box_handler_function(int boxtype, wxFile *fileid, wxFileOffs
 				wxString::FromAscii(BR).Truncate(4) +
 				wxString::Format(wxT("/%d"), MinV),
 				m_tree->TreeCtrlIcon_File, m_tree->TreeCtrlIcon_File + 1,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			currid = m_tree->AppendItem(parentid,
 				wxString::Format(wxT("Compatibility list")),
 				m_tree->TreeCtrlIcon_Folder, m_tree->TreeCtrlIcon_Folder + 1,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			for (i = 0; i < numCL; i++) {
@@ -449,7 +449,7 @@ int OPJParseThread::box_handler_function(int boxtype, wxFile *fileid, wxFileOffs
 				m_tree->AppendItem(currid,
 					wxString::FromAscii(CL).Truncate(4),
 					m_tree->TreeCtrlIcon_File, m_tree->TreeCtrlIcon_File + 1,
-					new OPJMarkerData(wxT("INFO"))
+					new CIMarkerData(wxT("INFO"))
 					);
 			};
 			
@@ -479,25 +479,25 @@ int OPJParseThread::box_handler_function(int boxtype, wxFile *fileid, wxFileOffs
 			wxTreeItemId currid = m_tree->AppendItem(parentid,
 				wxString::Format(wxT("Dimensions: %d x %d x %d @ %d bpc"), width, height, nc, bpc + 1),
 				m_tree->TreeCtrlIcon_File, m_tree->TreeCtrlIcon_File + 1,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			currid = m_tree->AppendItem(parentid,
 				wxString::Format(wxT("Compression type: %d"), C),
 				m_tree->TreeCtrlIcon_File, m_tree->TreeCtrlIcon_File + 1,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			currid = m_tree->AppendItem(parentid,
 				wxString::Format(wxT("Colourspace unknown: %d"), UnkC),
 				m_tree->TreeCtrlIcon_File, m_tree->TreeCtrlIcon_File + 1,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			currid = m_tree->AppendItem(parentid,
 				wxString::Format(wxT("Intellectual Property Rights: %d"), IPR),
 				m_tree->TreeCtrlIcon_File, m_tree->TreeCtrlIcon_File + 1,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 			
 		};
@@ -550,19 +550,19 @@ int OPJParseThread::box_handler_function(int boxtype, wxFile *fileid, wxFileOffs
 				wxString::FromAscii(methdescr) +
 				wxT(")"),
 				m_tree->TreeCtrlIcon_File, m_tree->TreeCtrlIcon_File + 1,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			currid = m_tree->AppendItem(parentid,
 				wxString::Format(wxT("Precedence: %d"), PREC),
 				m_tree->TreeCtrlIcon_File, m_tree->TreeCtrlIcon_File + 1,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			currid = m_tree->AppendItem(parentid,
 				wxString::Format(wxT("Colourspace approximation: %d"), APPROX),
 				m_tree->TreeCtrlIcon_File, m_tree->TreeCtrlIcon_File + 1,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 
 			if (METH != 2)
@@ -571,14 +571,14 @@ int OPJParseThread::box_handler_function(int boxtype, wxFile *fileid, wxFileOffs
 					wxString::FromAscii(enumcsdescr) +
 					wxT(")"),
 					m_tree->TreeCtrlIcon_File, m_tree->TreeCtrlIcon_File + 1,
-					new OPJMarkerData(wxT("INFO"))
+					new CIMarkerData(wxT("INFO"))
 					);
 
 			if (METH != 1)
 				currid = m_tree->AppendItem(parentid,
 					wxString::Format(wxT("ICC profile: there is one")),
 					m_tree->TreeCtrlIcon_File, m_tree->TreeCtrlIcon_File + 1,
-					new OPJMarkerData(wxT("INFO"))
+					new CIMarkerData(wxT("INFO"))
 					);
 
 
@@ -611,23 +611,23 @@ int OPJParseThread::box_handler_function(int boxtype, wxFile *fileid, wxFileOffs
 				wxTreeItemId currid = m_tree->AppendItem(parentid,
 					wxString::Format(wxT("Creation time: %u (%.24s)"), creation_time, ctime(&unix_time)),
 					m_tree->TreeCtrlIcon_File, m_tree->TreeCtrlIcon_File + 1,
-					new OPJMarkerData(wxT("INFO"))
+					new CIMarkerData(wxT("INFO"))
 					);
 				const long unix_time1 = modification_time - 2082844800L;
 				currid = m_tree->AppendItem(parentid,
 					wxString::Format(wxT("Modification time: %u (%.24s)"), modification_time, ctime(&unix_time1)),
 					m_tree->TreeCtrlIcon_File, m_tree->TreeCtrlIcon_File + 1,
-					new OPJMarkerData(wxT("INFO"))
+					new CIMarkerData(wxT("INFO"))
 					);
 				currid = m_tree->AppendItem(parentid,
 					wxString::Format(wxT("Timescale: %u (%.6fs)"), timescale, 1.0 / (float) timescale),
 					m_tree->TreeCtrlIcon_File, m_tree->TreeCtrlIcon_File + 1,
-					new OPJMarkerData(wxT("INFO"))
+					new CIMarkerData(wxT("INFO"))
 					);
 				currid = m_tree->AppendItem(parentid,
 					wxString::Format(wxT("Duration: %u (%.3fs)"), duration, (float) duration / (float) timescale),
 					m_tree->TreeCtrlIcon_File, m_tree->TreeCtrlIcon_File + 1,
-					new OPJMarkerData(wxT("INFO"))
+					new CIMarkerData(wxT("INFO"))
 					);
 			} else {
 				int8byte creation_time, modification_time, duration;
@@ -643,22 +643,22 @@ int OPJParseThread::box_handler_function(int boxtype, wxFile *fileid, wxFileOffs
 				wxTreeItemId currid = m_tree->AppendItem(parentid,
 					wxString::Format(wxT("Creation time: %u"), creation_time),
 					m_tree->TreeCtrlIcon_File, m_tree->TreeCtrlIcon_File + 1,
-					new OPJMarkerData(wxT("INFO"))
+					new CIMarkerData(wxT("INFO"))
 					);
 				currid = m_tree->AppendItem(parentid,
 					wxString::Format(wxT("Modification time: %u"), modification_time),
 					m_tree->TreeCtrlIcon_File, m_tree->TreeCtrlIcon_File + 1,
-					new OPJMarkerData(wxT("INFO"))
+					new CIMarkerData(wxT("INFO"))
 					);
 				currid = m_tree->AppendItem(parentid,
 					wxString::Format(wxT("Timescale: %u"), timescale),
 					m_tree->TreeCtrlIcon_File, m_tree->TreeCtrlIcon_File + 1,
-					new OPJMarkerData(wxT("INFO"))
+					new CIMarkerData(wxT("INFO"))
 					);
 				currid = m_tree->AppendItem(parentid,
 					wxString::Format(wxT("Duration: %u"), duration),
 					m_tree->TreeCtrlIcon_File, m_tree->TreeCtrlIcon_File + 1,
-					new OPJMarkerData(wxT("INFO"))
+					new CIMarkerData(wxT("INFO"))
 					);
 			};
 			fileid->Read(&rate, sizeof(unsigned long int));
@@ -673,17 +673,17 @@ int OPJParseThread::box_handler_function(int boxtype, wxFile *fileid, wxFileOffs
 			wxTreeItemId currid = m_tree->AppendItem(parentid,
 				wxString::Format(wxT("Rate: %d (%d.%d)"), rate, rate >> 16, rate & 0x0000FFFF),
 				m_tree->TreeCtrlIcon_File, m_tree->TreeCtrlIcon_File + 1,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 			currid = m_tree->AppendItem(parentid,
 				wxString::Format(wxT("Volume: %d (%d.%d)"), volume, volume >> 8, volume & 0x00FF),
 				m_tree->TreeCtrlIcon_File, m_tree->TreeCtrlIcon_File + 1,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 			currid = m_tree->AppendItem(parentid,
 				wxString::Format(wxT("Next track ID: %d"), next_track_ID),
 				m_tree->TreeCtrlIcon_File, m_tree->TreeCtrlIcon_File + 1,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 		};
 		break;
@@ -700,7 +700,7 @@ int OPJParseThread::box_handler_function(int boxtype, wxFile *fileid, wxFileOffs
 			wxTreeItemId currid = m_tree->AppendItem(parentid,
 				wxString::Format(wxT("Entry count: %d"), entry_count),
 				m_tree->TreeCtrlIcon_File, m_tree->TreeCtrlIcon_File + 1,
-				new OPJMarkerData(wxT("INFO"), m_tree->m_fname.GetFullPath(), filepoint, filelimit)
+				new CIMarkerData(wxT("INFO"), m_tree->m_fname.GetFullPath(), filepoint, filelimit)
 				);
 			jpeg2000parse(fileid, filepoint + 8, filelimit, parentid, level + 1, scansign, scanpoint);
 		};
@@ -725,13 +725,13 @@ int OPJParseThread::box_handler_function(int boxtype, wxFile *fileid, wxFileOffs
 				wxTreeItemId currid = m_tree->AppendItem(parentid,
 					wxString::Format(wxT("Sample count: %d"), sample_count),
 					m_tree->TreeCtrlIcon_File, m_tree->TreeCtrlIcon_File + 1,
-					new OPJMarkerData(wxT("INFO"), m_tree->m_fname.GetFullPath(), filepoint, filelimit)
+					new CIMarkerData(wxT("INFO"), m_tree->m_fname.GetFullPath(), filepoint, filelimit)
 					);
 
 				currid = m_tree->AppendItem(parentid,
 					wxT("Entries size (bytes)"),
 					m_tree->TreeCtrlIcon_Folder, m_tree->TreeCtrlIcon_Folder + 1,
-					new OPJMarkerData(wxT("INFO"), m_tree->m_fname.GetFullPath(), filepoint, filelimit)
+					new CIMarkerData(wxT("INFO"), m_tree->m_fname.GetFullPath(), filepoint, filelimit)
 					);
 
 				wxString text;
@@ -745,7 +745,7 @@ int OPJParseThread::box_handler_function(int boxtype, wxFile *fileid, wxFileOffs
 						m_tree->AppendItem(currid,
 							text,
 							m_tree->TreeCtrlIcon_File, m_tree->TreeCtrlIcon_File + 1,
-							new OPJMarkerData(wxT("INFO"), m_tree->m_fname.GetFullPath(), filepoint, filelimit)
+							new CIMarkerData(wxT("INFO"), m_tree->m_fname.GetFullPath(), filepoint, filelimit)
 							);
 						text = wxT("");
 					}
@@ -801,13 +801,13 @@ int OPJParseThread::box_handler_function(int boxtype, wxFile *fileid, wxFileOffs
 				wxString::FromAscii(graphicsdescr) +
 				wxT(")"),
 				m_tree->TreeCtrlIcon_File, m_tree->TreeCtrlIcon_File + 1,
-				new OPJMarkerData(wxT("INFO"), m_tree->m_fname.GetFullPath(), filepoint, filelimit)
+				new CIMarkerData(wxT("INFO"), m_tree->m_fname.GetFullPath(), filepoint, filelimit)
 				);
 
 			currid = m_tree->AppendItem(parentid,
 				wxString::Format(wxT("OP color: %d %d %d"), opcolor[0], opcolor[1], opcolor[2]),
 				m_tree->TreeCtrlIcon_File, m_tree->TreeCtrlIcon_File + 1,
-				new OPJMarkerData(wxT("INFO"), m_tree->m_fname.GetFullPath(), filepoint, filelimit)
+				new CIMarkerData(wxT("INFO"), m_tree->m_fname.GetFullPath(), filepoint, filelimit)
 				);
 		};
 		break;
@@ -836,18 +836,18 @@ int OPJParseThread::box_handler_function(int boxtype, wxFile *fileid, wxFileOffs
 			wxTreeItemId currid = m_tree->AppendItem(parentid,
 				wxString::Format(wxT("Dimensions: %d x %d @ %d bpp"), width, height, depth),
 				m_tree->TreeCtrlIcon_File, m_tree->TreeCtrlIcon_File + 1,
-				new OPJMarkerData(wxT("INFO"), m_tree->m_fname.GetFullPath(), filepoint, filelimit)
+				new CIMarkerData(wxT("INFO"), m_tree->m_fname.GetFullPath(), filepoint, filelimit)
 				);
 			currid = m_tree->AppendItem(parentid,
 				wxString::Format(wxT("Resolution: %d.%d x %d.%d"), horizresolution >> 16, horizresolution & 0x0000FFFF,
 				vertresolution >> 16, vertresolution & 0x0000FFFF),
 				m_tree->TreeCtrlIcon_File, m_tree->TreeCtrlIcon_File + 1,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 			currid = m_tree->AppendItem(parentid,
 				wxString::Format(wxT("Compressor: %.32s"), compressor_name),
 				m_tree->TreeCtrlIcon_File, m_tree->TreeCtrlIcon_File + 1,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 			jpeg2000parse(fileid, filepoint + 78, filelimit, parentid, level + 1, scansign, scanpoint);
 
@@ -874,23 +874,23 @@ int OPJParseThread::box_handler_function(int boxtype, wxFile *fileid, wxFileOffs
 				wxTreeItemId currid = m_tree->AppendItem(parentid,
 					wxString::Format(wxT("Creation time: %u (%.24s)"), creation_time, ctime(&unix_time)),
 					m_tree->TreeCtrlIcon_File, m_tree->TreeCtrlIcon_File + 1,
-					new OPJMarkerData(wxT("INFO"))
+					new CIMarkerData(wxT("INFO"))
 					);
 				const long unix_time1 = modification_time - 2082844800L;
 				currid = m_tree->AppendItem(parentid,
 					wxString::Format(wxT("Modification time: %u (%.24s)"), modification_time, ctime(&unix_time1)),
 					m_tree->TreeCtrlIcon_File, m_tree->TreeCtrlIcon_File + 1,
-					new OPJMarkerData(wxT("INFO"))
+					new CIMarkerData(wxT("INFO"))
 					);
 				currid = m_tree->AppendItem(parentid,
 					wxString::Format(wxT("Timescale: %u (%.6fs)"), timescale, 1.0 / (float) timescale),
 					m_tree->TreeCtrlIcon_File, m_tree->TreeCtrlIcon_File + 1,
-					new OPJMarkerData(wxT("INFO"))
+					new CIMarkerData(wxT("INFO"))
 					);
 				currid = m_tree->AppendItem(parentid,
 					wxString::Format(wxT("Duration: %u (%.3fs)"), duration, (float) duration / (float) timescale),
 					m_tree->TreeCtrlIcon_File, m_tree->TreeCtrlIcon_File + 1,
-					new OPJMarkerData(wxT("INFO"))
+					new CIMarkerData(wxT("INFO"))
 					);
 			} else {
 				int8byte creation_time, modification_time, duration;
@@ -906,22 +906,22 @@ int OPJParseThread::box_handler_function(int boxtype, wxFile *fileid, wxFileOffs
 				wxTreeItemId currid = m_tree->AppendItem(parentid,
 					wxString::Format(wxT("Creation time: %u"), creation_time),
 					m_tree->TreeCtrlIcon_File, m_tree->TreeCtrlIcon_File + 1,
-					new OPJMarkerData(wxT("INFO"))
+					new CIMarkerData(wxT("INFO"))
 					);
 				currid = m_tree->AppendItem(parentid,
 					wxString::Format(wxT("Modification time: %u"), modification_time),
 					m_tree->TreeCtrlIcon_File, m_tree->TreeCtrlIcon_File + 1,
-					new OPJMarkerData(wxT("INFO"))
+					new CIMarkerData(wxT("INFO"))
 					);
 				currid = m_tree->AppendItem(parentid,
 					wxString::Format(wxT("Timescale: %u"), timescale),
 					m_tree->TreeCtrlIcon_File, m_tree->TreeCtrlIcon_File + 1,
-					new OPJMarkerData(wxT("INFO"))
+					new CIMarkerData(wxT("INFO"))
 					);
 				currid = m_tree->AppendItem(parentid,
 					wxString::Format(wxT("Duration: %u"), duration),
 					m_tree->TreeCtrlIcon_File, m_tree->TreeCtrlIcon_File + 1,
-					new OPJMarkerData(wxT("INFO"))
+					new CIMarkerData(wxT("INFO"))
 					);
 			}
 			fileid->Read(&language, sizeof(unsigned short int));
@@ -930,7 +930,7 @@ int OPJParseThread::box_handler_function(int boxtype, wxFile *fileid, wxFileOffs
 				wxString::Format(wxT("Language: %d (%c%c%c)"), language & 0xEFFF,
 				0x60 + (char) ((language >> 10) & 0x001F), 0x60 + (char) ((language >> 5) & 0x001F), 0x60 + (char) ((language >> 0) & 0x001F)),
 				m_tree->TreeCtrlIcon_File, m_tree->TreeCtrlIcon_File + 1,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 		};
 		break;
@@ -950,13 +950,13 @@ int OPJParseThread::box_handler_function(int boxtype, wxFile *fileid, wxFileOffs
 			wxTreeItemId currid = m_tree->AppendItem(parentid,
 				wxString::Format(wxT("Handler: %.4s"), handler),
 				m_tree->TreeCtrlIcon_File, m_tree->TreeCtrlIcon_File + 1,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 					 
 			currid = m_tree->AppendItem(parentid,
 				wxString::Format(wxT("Name: %.255s"), name),
 				m_tree->TreeCtrlIcon_File, m_tree->TreeCtrlIcon_File + 1,
-				new OPJMarkerData(wxT("INFO"))
+				new CIMarkerData(wxT("INFO"))
 				);
 					 				 
 		}
@@ -972,7 +972,7 @@ int OPJParseThread::box_handler_function(int boxtype, wxFile *fileid, wxFileOffs
 }
 
 
-void OPJParseThread::ParseJP2File(wxFile *fileid, wxFileOffset filepoint, wxFileOffset filelimit, wxTreeItemId parentid)
+void CIParseThread::ParseJP2File(wxFile *fileid, wxFileOffset filepoint, wxFileOffset filelimit, wxTreeItemId parentid)
 {
 	unsigned long int scanpoint;
 
@@ -988,7 +988,7 @@ void OPJParseThread::ParseJP2File(wxFile *fileid, wxFileOffset filepoint, wxFile
   scansign  = signature to scan for (NULL avoids search, returns "    " if successful)
   scanpoint = point where the scan signature lies
 */
-int OPJParseThread::jpeg2000parse(wxFile *fileid, wxFileOffset filepoint, wxFileOffset filelimit,
+int CIParseThread::jpeg2000parse(wxFile *fileid, wxFileOffset filepoint, wxFileOffset filelimit,
 								  wxTreeItemId parentid, int level, char *scansign, unsigned long int *scanpoint)
 {
 	unsigned long int       LBox = 0x00000000;
@@ -1077,7 +1077,7 @@ int OPJParseThread::jpeg2000parse(wxFile *fileid, wxFileOffset filepoint, wxFile
 				((unsigned long int) TBox[1] << 16) + ((unsigned long int) TBox[0] << 24)
 			),
 			image, imageSel,
-			new OPJMarkerData(wxT("BOX"), m_tree->m_fname.GetFullPath(), filepoint, filepoint + box_length)
+			new CIMarkerData(wxT("BOX"), m_tree->m_fname.GetFullPath(), filepoint, filepoint + box_length)
 			);
 
 		// append some info
@@ -1088,7 +1088,7 @@ int OPJParseThread::jpeg2000parse(wxFile *fileid, wxFileOffset filepoint, wxFile
 		wxTreeItemId subcurrid1 = m_tree->AppendItem(currid,
 			wxT("*** ") + wxString::FromAscii(j22box[box_type].name) + wxT(" ***"),
 			image, imageSel,
-			new OPJMarkerData(wxT("INFO"))
+			new CIMarkerData(wxT("INFO"))
 			);
 		m_tree->SetItemFont(subcurrid1, *wxITALIC_FONT);
 
@@ -1097,7 +1097,7 @@ int OPJParseThread::jpeg2000parse(wxFile *fileid, wxFileOffset filepoint, wxFile
 			wxLongLong(filepoint).ToString() + wxT(" > ") + wxLongLong(filepoint + box_length - 1).ToString() + 
 			wxT(", ") + wxString::Format(wxT("%d + 8 (%d)"), box_length, box_length + 8),
 			image, imageSel,
-			new OPJMarkerData(wxT("INFO"))
+			new CIMarkerData(wxT("INFO"))
 			);
 
 		/* go deep in the box */

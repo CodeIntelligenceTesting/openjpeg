@@ -35,7 +35,7 @@
  * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
  * POSSIBILITY OF SUCH DAMAGE.
  */
-#include "opj_apps_config.h"
+#include "ci_apps_config.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -43,7 +43,7 @@
 #include <ctype.h>
 #include <limits.h>
 
-#include "openjpeg.h"
+#include "openci.h"
 #include "convert.h"
 
 /*
@@ -61,21 +61,21 @@ static int int_floorlog2(int a)
 }
 
 /* Component precision scaling */
-void clip_component(opj_image_comp_t* component, OPJ_UINT32 precision)
+void clip_component(ci_image_comp_t* component, CI_UINT32 precision)
 {
-    OPJ_SIZE_T i;
-    OPJ_SIZE_T len;
-    OPJ_UINT32 umax = (OPJ_UINT32)((OPJ_INT32) - 1);
+    CI_SIZE_T i;
+    CI_SIZE_T len;
+    CI_UINT32 umax = (CI_UINT32)((CI_INT32) - 1);
 
-    len = (OPJ_SIZE_T)component->w * (OPJ_SIZE_T)component->h;
+    len = (CI_SIZE_T)component->w * (CI_SIZE_T)component->h;
     if (precision < 32) {
         umax = (1U << precision) - 1U;
     }
 
     if (component->sgnd) {
-        OPJ_INT32* l_data = component->data;
-        OPJ_INT32 max = (OPJ_INT32)(umax / 2U);
-        OPJ_INT32 min = -max - 1;
+        CI_INT32* l_data = component->data;
+        CI_INT32 max = (CI_INT32)(umax / 2U);
+        CI_INT32 min = -max - 1;
         for (i = 0; i < len; ++i) {
             if (l_data[i] > max) {
                 l_data[i] = max;
@@ -84,7 +84,7 @@ void clip_component(opj_image_comp_t* component, OPJ_UINT32 precision)
             }
         }
     } else {
-        OPJ_UINT32* l_data = (OPJ_UINT32*)component->data;
+        CI_UINT32* l_data = (CI_UINT32*)component->data;
         for (i = 0; i < len; ++i) {
             if (l_data[i] > umax) {
                 l_data[i] = umax;
@@ -95,33 +95,33 @@ void clip_component(opj_image_comp_t* component, OPJ_UINT32 precision)
 }
 
 /* Component precision scaling */
-static void scale_component_up(opj_image_comp_t* component,
-                               OPJ_UINT32 precision)
+static void scale_component_up(ci_image_comp_t* component,
+                               CI_UINT32 precision)
 {
-    OPJ_SIZE_T i, len;
+    CI_SIZE_T i, len;
 
-    len = (OPJ_SIZE_T)component->w * (OPJ_SIZE_T)component->h;
+    len = (CI_SIZE_T)component->w * (CI_SIZE_T)component->h;
     if (component->sgnd) {
-        OPJ_INT64  newMax = (OPJ_INT64)(1U << (precision - 1));
-        OPJ_INT64  oldMax = (OPJ_INT64)(1U << (component->prec - 1));
-        OPJ_INT32* l_data = component->data;
+        CI_INT64  newMax = (CI_INT64)(1U << (precision - 1));
+        CI_INT64  oldMax = (CI_INT64)(1U << (component->prec - 1));
+        CI_INT32* l_data = component->data;
         for (i = 0; i < len; ++i) {
-            l_data[i] = (OPJ_INT32)(((OPJ_INT64)l_data[i] * newMax) / oldMax);
+            l_data[i] = (CI_INT32)(((CI_INT64)l_data[i] * newMax) / oldMax);
         }
     } else {
-        OPJ_UINT64  newMax = (OPJ_UINT64)((1U << precision) - 1U);
-        OPJ_UINT64  oldMax = (OPJ_UINT64)((1U << component->prec) - 1U);
-        OPJ_UINT32* l_data = (OPJ_UINT32*)component->data;
+        CI_UINT64  newMax = (CI_UINT64)((1U << precision) - 1U);
+        CI_UINT64  oldMax = (CI_UINT64)((1U << component->prec) - 1U);
+        CI_UINT32* l_data = (CI_UINT32*)component->data;
         for (i = 0; i < len; ++i) {
-            l_data[i] = (OPJ_UINT32)(((OPJ_UINT64)l_data[i] * newMax) / oldMax);
+            l_data[i] = (CI_UINT32)(((CI_UINT64)l_data[i] * newMax) / oldMax);
         }
     }
     component->prec = precision;
 }
-void scale_component(opj_image_comp_t* component, OPJ_UINT32 precision)
+void scale_component(ci_image_comp_t* component, CI_UINT32 precision)
 {
     int shift;
-    OPJ_SIZE_T i, len;
+    CI_SIZE_T i, len;
 
     if (component->prec == precision) {
         return;
@@ -131,14 +131,14 @@ void scale_component(opj_image_comp_t* component, OPJ_UINT32 precision)
         return;
     }
     shift = (int)(component->prec - precision);
-    len = (OPJ_SIZE_T)component->w * (OPJ_SIZE_T)component->h;
+    len = (CI_SIZE_T)component->w * (CI_SIZE_T)component->h;
     if (component->sgnd) {
-        OPJ_INT32* l_data = component->data;
+        CI_INT32* l_data = component->data;
         for (i = 0; i < len; ++i) {
             l_data[i] >>= shift;
         }
     } else {
-        OPJ_UINT32* l_data = (OPJ_UINT32*)component->data;
+        CI_UINT32* l_data = (CI_UINT32*)component->data;
         for (i = 0; i < len; ++i) {
             l_data[i] >>= shift;
         }
@@ -149,30 +149,30 @@ void scale_component(opj_image_comp_t* component, OPJ_UINT32 precision)
 
 /* planar / interleaved conversions */
 /* used by PNG/TIFF */
-static void convert_32s_C1P1(const OPJ_INT32* pSrc, OPJ_INT32* const* pDst,
-                             OPJ_SIZE_T length)
+static void convert_32s_C1P1(const CI_INT32* pSrc, CI_INT32* const* pDst,
+                             CI_SIZE_T length)
 {
-    memcpy(pDst[0], pSrc, length * sizeof(OPJ_INT32));
+    memcpy(pDst[0], pSrc, length * sizeof(CI_INT32));
 }
-static void convert_32s_C2P2(const OPJ_INT32* pSrc, OPJ_INT32* const* pDst,
-                             OPJ_SIZE_T length)
+static void convert_32s_C2P2(const CI_INT32* pSrc, CI_INT32* const* pDst,
+                             CI_SIZE_T length)
 {
-    OPJ_SIZE_T i;
-    OPJ_INT32* pDst0 = pDst[0];
-    OPJ_INT32* pDst1 = pDst[1];
+    CI_SIZE_T i;
+    CI_INT32* pDst0 = pDst[0];
+    CI_INT32* pDst1 = pDst[1];
 
     for (i = 0; i < length; i++) {
         pDst0[i] = pSrc[2 * i + 0];
         pDst1[i] = pSrc[2 * i + 1];
     }
 }
-static void convert_32s_C3P3(const OPJ_INT32* pSrc, OPJ_INT32* const* pDst,
-                             OPJ_SIZE_T length)
+static void convert_32s_C3P3(const CI_INT32* pSrc, CI_INT32* const* pDst,
+                             CI_SIZE_T length)
 {
-    OPJ_SIZE_T i;
-    OPJ_INT32* pDst0 = pDst[0];
-    OPJ_INT32* pDst1 = pDst[1];
-    OPJ_INT32* pDst2 = pDst[2];
+    CI_SIZE_T i;
+    CI_INT32* pDst0 = pDst[0];
+    CI_INT32* pDst1 = pDst[1];
+    CI_INT32* pDst2 = pDst[2];
 
     for (i = 0; i < length; i++) {
         pDst0[i] = pSrc[3 * i + 0];
@@ -180,14 +180,14 @@ static void convert_32s_C3P3(const OPJ_INT32* pSrc, OPJ_INT32* const* pDst,
         pDst2[i] = pSrc[3 * i + 2];
     }
 }
-static void convert_32s_C4P4(const OPJ_INT32* pSrc, OPJ_INT32* const* pDst,
-                             OPJ_SIZE_T length)
+static void convert_32s_C4P4(const CI_INT32* pSrc, CI_INT32* const* pDst,
+                             CI_SIZE_T length)
 {
-    OPJ_SIZE_T i;
-    OPJ_INT32* pDst0 = pDst[0];
-    OPJ_INT32* pDst1 = pDst[1];
-    OPJ_INT32* pDst2 = pDst[2];
-    OPJ_INT32* pDst3 = pDst[3];
+    CI_SIZE_T i;
+    CI_INT32* pDst0 = pDst[0];
+    CI_INT32* pDst1 = pDst[1];
+    CI_INT32* pDst2 = pDst[2];
+    CI_INT32* pDst3 = pDst[3];
 
     for (i = 0; i < length; i++) {
         pDst0[i] = pSrc[4 * i + 0];
@@ -204,35 +204,35 @@ const convert_32s_CXPX convert_32s_CXPX_LUT[5] = {
     convert_32s_C4P4
 };
 
-static void convert_32s_P1C1(OPJ_INT32 const* const* pSrc, OPJ_INT32* pDst,
-                             OPJ_SIZE_T length, OPJ_INT32 adjust)
+static void convert_32s_P1C1(CI_INT32 const* const* pSrc, CI_INT32* pDst,
+                             CI_SIZE_T length, CI_INT32 adjust)
 {
-    OPJ_SIZE_T i;
-    const OPJ_INT32* pSrc0 = pSrc[0];
+    CI_SIZE_T i;
+    const CI_INT32* pSrc0 = pSrc[0];
 
     for (i = 0; i < length; i++) {
         pDst[i] = pSrc0[i] + adjust;
     }
 }
-static void convert_32s_P2C2(OPJ_INT32 const* const* pSrc, OPJ_INT32* pDst,
-                             OPJ_SIZE_T length, OPJ_INT32 adjust)
+static void convert_32s_P2C2(CI_INT32 const* const* pSrc, CI_INT32* pDst,
+                             CI_SIZE_T length, CI_INT32 adjust)
 {
-    OPJ_SIZE_T i;
-    const OPJ_INT32* pSrc0 = pSrc[0];
-    const OPJ_INT32* pSrc1 = pSrc[1];
+    CI_SIZE_T i;
+    const CI_INT32* pSrc0 = pSrc[0];
+    const CI_INT32* pSrc1 = pSrc[1];
 
     for (i = 0; i < length; i++) {
         pDst[2 * i + 0] = pSrc0[i] + adjust;
         pDst[2 * i + 1] = pSrc1[i] + adjust;
     }
 }
-static void convert_32s_P3C3(OPJ_INT32 const* const* pSrc, OPJ_INT32* pDst,
-                             OPJ_SIZE_T length, OPJ_INT32 adjust)
+static void convert_32s_P3C3(CI_INT32 const* const* pSrc, CI_INT32* pDst,
+                             CI_SIZE_T length, CI_INT32 adjust)
 {
-    OPJ_SIZE_T i;
-    const OPJ_INT32* pSrc0 = pSrc[0];
-    const OPJ_INT32* pSrc1 = pSrc[1];
-    const OPJ_INT32* pSrc2 = pSrc[2];
+    CI_SIZE_T i;
+    const CI_INT32* pSrc0 = pSrc[0];
+    const CI_INT32* pSrc1 = pSrc[1];
+    const CI_INT32* pSrc2 = pSrc[2];
 
     for (i = 0; i < length; i++) {
         pDst[3 * i + 0] = pSrc0[i] + adjust;
@@ -240,14 +240,14 @@ static void convert_32s_P3C3(OPJ_INT32 const* const* pSrc, OPJ_INT32* pDst,
         pDst[3 * i + 2] = pSrc2[i] + adjust;
     }
 }
-static void convert_32s_P4C4(OPJ_INT32 const* const* pSrc, OPJ_INT32* pDst,
-                             OPJ_SIZE_T length, OPJ_INT32 adjust)
+static void convert_32s_P4C4(CI_INT32 const* const* pSrc, CI_INT32* pDst,
+                             CI_SIZE_T length, CI_INT32 adjust)
 {
-    OPJ_SIZE_T i;
-    const OPJ_INT32* pSrc0 = pSrc[0];
-    const OPJ_INT32* pSrc1 = pSrc[1];
-    const OPJ_INT32* pSrc2 = pSrc[2];
-    const OPJ_INT32* pSrc3 = pSrc[3];
+    CI_SIZE_T i;
+    const CI_INT32* pSrc0 = pSrc[0];
+    const CI_INT32* pSrc1 = pSrc[1];
+    const CI_INT32* pSrc2 = pSrc[2];
+    const CI_INT32* pSrc3 = pSrc[3];
 
     for (i = 0; i < length; i++) {
         pDst[4 * i + 0] = pSrc0[i] + adjust;
@@ -266,38 +266,38 @@ const convert_32s_PXCX convert_32s_PXCX_LUT[5] = {
 
 /* bit depth conversions */
 /* used by PNG/TIFF up to 8bpp */
-static void convert_1u32s_C1R(const OPJ_BYTE* pSrc, OPJ_INT32* pDst,
-                              OPJ_SIZE_T length)
+static void convert_1u32s_C1R(const CI_BYTE* pSrc, CI_INT32* pDst,
+                              CI_SIZE_T length)
 {
-    OPJ_SIZE_T i;
-    for (i = 0; i < (length & ~(OPJ_SIZE_T)7U); i += 8U) {
-        OPJ_UINT32 val = *pSrc++;
-        pDst[i + 0] = (OPJ_INT32)(val >> 7);
-        pDst[i + 1] = (OPJ_INT32)((val >> 6) & 0x1U);
-        pDst[i + 2] = (OPJ_INT32)((val >> 5) & 0x1U);
-        pDst[i + 3] = (OPJ_INT32)((val >> 4) & 0x1U);
-        pDst[i + 4] = (OPJ_INT32)((val >> 3) & 0x1U);
-        pDst[i + 5] = (OPJ_INT32)((val >> 2) & 0x1U);
-        pDst[i + 6] = (OPJ_INT32)((val >> 1) & 0x1U);
-        pDst[i + 7] = (OPJ_INT32)(val & 0x1U);
+    CI_SIZE_T i;
+    for (i = 0; i < (length & ~(CI_SIZE_T)7U); i += 8U) {
+        CI_UINT32 val = *pSrc++;
+        pDst[i + 0] = (CI_INT32)(val >> 7);
+        pDst[i + 1] = (CI_INT32)((val >> 6) & 0x1U);
+        pDst[i + 2] = (CI_INT32)((val >> 5) & 0x1U);
+        pDst[i + 3] = (CI_INT32)((val >> 4) & 0x1U);
+        pDst[i + 4] = (CI_INT32)((val >> 3) & 0x1U);
+        pDst[i + 5] = (CI_INT32)((val >> 2) & 0x1U);
+        pDst[i + 6] = (CI_INT32)((val >> 1) & 0x1U);
+        pDst[i + 7] = (CI_INT32)(val & 0x1U);
     }
     if (length & 7U) {
-        OPJ_UINT32 val = *pSrc++;
+        CI_UINT32 val = *pSrc++;
         length = length & 7U;
-        pDst[i + 0] = (OPJ_INT32)(val >> 7);
+        pDst[i + 0] = (CI_INT32)(val >> 7);
 
         if (length > 1U) {
-            pDst[i + 1] = (OPJ_INT32)((val >> 6) & 0x1U);
+            pDst[i + 1] = (CI_INT32)((val >> 6) & 0x1U);
             if (length > 2U) {
-                pDst[i + 2] = (OPJ_INT32)((val >> 5) & 0x1U);
+                pDst[i + 2] = (CI_INT32)((val >> 5) & 0x1U);
                 if (length > 3U) {
-                    pDst[i + 3] = (OPJ_INT32)((val >> 4) & 0x1U);
+                    pDst[i + 3] = (CI_INT32)((val >> 4) & 0x1U);
                     if (length > 4U) {
-                        pDst[i + 4] = (OPJ_INT32)((val >> 3) & 0x1U);
+                        pDst[i + 4] = (CI_INT32)((val >> 3) & 0x1U);
                         if (length > 5U) {
-                            pDst[i + 5] = (OPJ_INT32)((val >> 2) & 0x1U);
+                            pDst[i + 5] = (CI_INT32)((val >> 2) & 0x1U);
                             if (length > 6U) {
-                                pDst[i + 6] = (OPJ_INT32)((val >> 1) & 0x1U);
+                                pDst[i + 6] = (CI_INT32)((val >> 1) & 0x1U);
                             }
                         }
                     }
@@ -306,78 +306,78 @@ static void convert_1u32s_C1R(const OPJ_BYTE* pSrc, OPJ_INT32* pDst,
         }
     }
 }
-static void convert_2u32s_C1R(const OPJ_BYTE* pSrc, OPJ_INT32* pDst,
-                              OPJ_SIZE_T length)
+static void convert_2u32s_C1R(const CI_BYTE* pSrc, CI_INT32* pDst,
+                              CI_SIZE_T length)
 {
-    OPJ_SIZE_T i;
-    for (i = 0; i < (length & ~(OPJ_SIZE_T)3U); i += 4U) {
-        OPJ_UINT32 val = *pSrc++;
-        pDst[i + 0] = (OPJ_INT32)(val >> 6);
-        pDst[i + 1] = (OPJ_INT32)((val >> 4) & 0x3U);
-        pDst[i + 2] = (OPJ_INT32)((val >> 2) & 0x3U);
-        pDst[i + 3] = (OPJ_INT32)(val & 0x3U);
+    CI_SIZE_T i;
+    for (i = 0; i < (length & ~(CI_SIZE_T)3U); i += 4U) {
+        CI_UINT32 val = *pSrc++;
+        pDst[i + 0] = (CI_INT32)(val >> 6);
+        pDst[i + 1] = (CI_INT32)((val >> 4) & 0x3U);
+        pDst[i + 2] = (CI_INT32)((val >> 2) & 0x3U);
+        pDst[i + 3] = (CI_INT32)(val & 0x3U);
     }
     if (length & 3U) {
-        OPJ_UINT32 val = *pSrc++;
+        CI_UINT32 val = *pSrc++;
         length = length & 3U;
-        pDst[i + 0] = (OPJ_INT32)(val >> 6);
+        pDst[i + 0] = (CI_INT32)(val >> 6);
 
         if (length > 1U) {
-            pDst[i + 1] = (OPJ_INT32)((val >> 4) & 0x3U);
+            pDst[i + 1] = (CI_INT32)((val >> 4) & 0x3U);
             if (length > 2U) {
-                pDst[i + 2] = (OPJ_INT32)((val >> 2) & 0x3U);
+                pDst[i + 2] = (CI_INT32)((val >> 2) & 0x3U);
 
             }
         }
     }
 }
-static void convert_4u32s_C1R(const OPJ_BYTE* pSrc, OPJ_INT32* pDst,
-                              OPJ_SIZE_T length)
+static void convert_4u32s_C1R(const CI_BYTE* pSrc, CI_INT32* pDst,
+                              CI_SIZE_T length)
 {
-    OPJ_SIZE_T i;
-    for (i = 0; i < (length & ~(OPJ_SIZE_T)1U); i += 2U) {
-        OPJ_UINT32 val = *pSrc++;
-        pDst[i + 0] = (OPJ_INT32)(val >> 4);
-        pDst[i + 1] = (OPJ_INT32)(val & 0xFU);
+    CI_SIZE_T i;
+    for (i = 0; i < (length & ~(CI_SIZE_T)1U); i += 2U) {
+        CI_UINT32 val = *pSrc++;
+        pDst[i + 0] = (CI_INT32)(val >> 4);
+        pDst[i + 1] = (CI_INT32)(val & 0xFU);
     }
     if (length & 1U) {
-        OPJ_UINT8 val = *pSrc++;
-        pDst[i + 0] = (OPJ_INT32)(val >> 4);
+        CI_UINT8 val = *pSrc++;
+        pDst[i + 0] = (CI_INT32)(val >> 4);
     }
 }
-static void convert_6u32s_C1R(const OPJ_BYTE* pSrc, OPJ_INT32* pDst,
-                              OPJ_SIZE_T length)
+static void convert_6u32s_C1R(const CI_BYTE* pSrc, CI_INT32* pDst,
+                              CI_SIZE_T length)
 {
-    OPJ_SIZE_T i;
-    for (i = 0; i < (length & ~(OPJ_SIZE_T)3U); i += 4U) {
-        OPJ_UINT32 val0 = *pSrc++;
-        OPJ_UINT32 val1 = *pSrc++;
-        OPJ_UINT32 val2 = *pSrc++;
-        pDst[i + 0] = (OPJ_INT32)(val0 >> 2);
-        pDst[i + 1] = (OPJ_INT32)(((val0 & 0x3U) << 4) | (val1 >> 4));
-        pDst[i + 2] = (OPJ_INT32)(((val1 & 0xFU) << 2) | (val2 >> 6));
-        pDst[i + 3] = (OPJ_INT32)(val2 & 0x3FU);
+    CI_SIZE_T i;
+    for (i = 0; i < (length & ~(CI_SIZE_T)3U); i += 4U) {
+        CI_UINT32 val0 = *pSrc++;
+        CI_UINT32 val1 = *pSrc++;
+        CI_UINT32 val2 = *pSrc++;
+        pDst[i + 0] = (CI_INT32)(val0 >> 2);
+        pDst[i + 1] = (CI_INT32)(((val0 & 0x3U) << 4) | (val1 >> 4));
+        pDst[i + 2] = (CI_INT32)(((val1 & 0xFU) << 2) | (val2 >> 6));
+        pDst[i + 3] = (CI_INT32)(val2 & 0x3FU);
 
     }
     if (length & 3U) {
-        OPJ_UINT32 val0 = *pSrc++;
+        CI_UINT32 val0 = *pSrc++;
         length = length & 3U;
-        pDst[i + 0] = (OPJ_INT32)(val0 >> 2);
+        pDst[i + 0] = (CI_INT32)(val0 >> 2);
 
         if (length > 1U) {
-            OPJ_UINT32 val1 = *pSrc++;
-            pDst[i + 1] = (OPJ_INT32)(((val0 & 0x3U) << 4) | (val1 >> 4));
+            CI_UINT32 val1 = *pSrc++;
+            pDst[i + 1] = (CI_INT32)(((val0 & 0x3U) << 4) | (val1 >> 4));
             if (length > 2U) {
-                OPJ_UINT32 val2 = *pSrc++;
-                pDst[i + 2] = (OPJ_INT32)(((val1 & 0xFU) << 2) | (val2 >> 6));
+                CI_UINT32 val2 = *pSrc++;
+                pDst[i + 2] = (CI_INT32)(((val1 & 0xFU) << 2) | (val2 >> 6));
             }
         }
     }
 }
-static void convert_8u32s_C1R(const OPJ_BYTE* pSrc, OPJ_INT32* pDst,
-                              OPJ_SIZE_T length)
+static void convert_8u32s_C1R(const CI_BYTE* pSrc, CI_INT32* pDst,
+                              CI_SIZE_T length)
 {
-    OPJ_SIZE_T i;
+    CI_SIZE_T i;
     for (i = 0; i < length; i++) {
         pDst[i] = pSrc[i];
     }
@@ -395,145 +395,145 @@ const convert_XXx32s_C1R convert_XXu32s_C1R_LUT[9] = {
 };
 
 
-static void convert_32s1u_C1R(const OPJ_INT32* pSrc, OPJ_BYTE* pDst,
-                              OPJ_SIZE_T length)
+static void convert_32s1u_C1R(const CI_INT32* pSrc, CI_BYTE* pDst,
+                              CI_SIZE_T length)
 {
-    OPJ_SIZE_T i;
-    for (i = 0; i < (length & ~(OPJ_SIZE_T)7U); i += 8U) {
-        OPJ_UINT32 src0 = (OPJ_UINT32)pSrc[i + 0];
-        OPJ_UINT32 src1 = (OPJ_UINT32)pSrc[i + 1];
-        OPJ_UINT32 src2 = (OPJ_UINT32)pSrc[i + 2];
-        OPJ_UINT32 src3 = (OPJ_UINT32)pSrc[i + 3];
-        OPJ_UINT32 src4 = (OPJ_UINT32)pSrc[i + 4];
-        OPJ_UINT32 src5 = (OPJ_UINT32)pSrc[i + 5];
-        OPJ_UINT32 src6 = (OPJ_UINT32)pSrc[i + 6];
-        OPJ_UINT32 src7 = (OPJ_UINT32)pSrc[i + 7];
+    CI_SIZE_T i;
+    for (i = 0; i < (length & ~(CI_SIZE_T)7U); i += 8U) {
+        CI_UINT32 src0 = (CI_UINT32)pSrc[i + 0];
+        CI_UINT32 src1 = (CI_UINT32)pSrc[i + 1];
+        CI_UINT32 src2 = (CI_UINT32)pSrc[i + 2];
+        CI_UINT32 src3 = (CI_UINT32)pSrc[i + 3];
+        CI_UINT32 src4 = (CI_UINT32)pSrc[i + 4];
+        CI_UINT32 src5 = (CI_UINT32)pSrc[i + 5];
+        CI_UINT32 src6 = (CI_UINT32)pSrc[i + 6];
+        CI_UINT32 src7 = (CI_UINT32)pSrc[i + 7];
 
-        *pDst++ = (OPJ_BYTE)((src0 << 7) | (src1 << 6) | (src2 << 5) | (src3 << 4) |
+        *pDst++ = (CI_BYTE)((src0 << 7) | (src1 << 6) | (src2 << 5) | (src3 << 4) |
                              (src4 << 3) | (src5 << 2) | (src6 << 1) | src7);
     }
 
     if (length & 7U) {
-        OPJ_UINT32 src0 = (OPJ_UINT32)pSrc[i + 0];
-        OPJ_UINT32 src1 = 0U;
-        OPJ_UINT32 src2 = 0U;
-        OPJ_UINT32 src3 = 0U;
-        OPJ_UINT32 src4 = 0U;
-        OPJ_UINT32 src5 = 0U;
-        OPJ_UINT32 src6 = 0U;
+        CI_UINT32 src0 = (CI_UINT32)pSrc[i + 0];
+        CI_UINT32 src1 = 0U;
+        CI_UINT32 src2 = 0U;
+        CI_UINT32 src3 = 0U;
+        CI_UINT32 src4 = 0U;
+        CI_UINT32 src5 = 0U;
+        CI_UINT32 src6 = 0U;
         length = length & 7U;
 
         if (length > 1U) {
-            src1 = (OPJ_UINT32)pSrc[i + 1];
+            src1 = (CI_UINT32)pSrc[i + 1];
             if (length > 2U) {
-                src2 = (OPJ_UINT32)pSrc[i + 2];
+                src2 = (CI_UINT32)pSrc[i + 2];
                 if (length > 3U) {
-                    src3 = (OPJ_UINT32)pSrc[i + 3];
+                    src3 = (CI_UINT32)pSrc[i + 3];
                     if (length > 4U) {
-                        src4 = (OPJ_UINT32)pSrc[i + 4];
+                        src4 = (CI_UINT32)pSrc[i + 4];
                         if (length > 5U) {
-                            src5 = (OPJ_UINT32)pSrc[i + 5];
+                            src5 = (CI_UINT32)pSrc[i + 5];
                             if (length > 6U) {
-                                src6 = (OPJ_UINT32)pSrc[i + 6];
+                                src6 = (CI_UINT32)pSrc[i + 6];
                             }
                         }
                     }
                 }
             }
         }
-        *pDst++ = (OPJ_BYTE)((src0 << 7) | (src1 << 6) | (src2 << 5) | (src3 << 4) |
+        *pDst++ = (CI_BYTE)((src0 << 7) | (src1 << 6) | (src2 << 5) | (src3 << 4) |
                              (src4 << 3) | (src5 << 2) | (src6 << 1));
     }
 }
 
-static void convert_32s2u_C1R(const OPJ_INT32* pSrc, OPJ_BYTE* pDst,
-                              OPJ_SIZE_T length)
+static void convert_32s2u_C1R(const CI_INT32* pSrc, CI_BYTE* pDst,
+                              CI_SIZE_T length)
 {
-    OPJ_SIZE_T i;
-    for (i = 0; i < (length & ~(OPJ_SIZE_T)3U); i += 4U) {
-        OPJ_UINT32 src0 = (OPJ_UINT32)pSrc[i + 0];
-        OPJ_UINT32 src1 = (OPJ_UINT32)pSrc[i + 1];
-        OPJ_UINT32 src2 = (OPJ_UINT32)pSrc[i + 2];
-        OPJ_UINT32 src3 = (OPJ_UINT32)pSrc[i + 3];
+    CI_SIZE_T i;
+    for (i = 0; i < (length & ~(CI_SIZE_T)3U); i += 4U) {
+        CI_UINT32 src0 = (CI_UINT32)pSrc[i + 0];
+        CI_UINT32 src1 = (CI_UINT32)pSrc[i + 1];
+        CI_UINT32 src2 = (CI_UINT32)pSrc[i + 2];
+        CI_UINT32 src3 = (CI_UINT32)pSrc[i + 3];
 
-        *pDst++ = (OPJ_BYTE)((src0 << 6) | (src1 << 4) | (src2 << 2) | src3);
+        *pDst++ = (CI_BYTE)((src0 << 6) | (src1 << 4) | (src2 << 2) | src3);
     }
 
     if (length & 3U) {
-        OPJ_UINT32 src0 = (OPJ_UINT32)pSrc[i + 0];
-        OPJ_UINT32 src1 = 0U;
-        OPJ_UINT32 src2 = 0U;
+        CI_UINT32 src0 = (CI_UINT32)pSrc[i + 0];
+        CI_UINT32 src1 = 0U;
+        CI_UINT32 src2 = 0U;
         length = length & 3U;
 
         if (length > 1U) {
-            src1 = (OPJ_UINT32)pSrc[i + 1];
+            src1 = (CI_UINT32)pSrc[i + 1];
             if (length > 2U) {
-                src2 = (OPJ_UINT32)pSrc[i + 2];
+                src2 = (CI_UINT32)pSrc[i + 2];
             }
         }
-        *pDst++ = (OPJ_BYTE)((src0 << 6) | (src1 << 4) | (src2 << 2));
+        *pDst++ = (CI_BYTE)((src0 << 6) | (src1 << 4) | (src2 << 2));
     }
 }
 
-static void convert_32s4u_C1R(const OPJ_INT32* pSrc, OPJ_BYTE* pDst,
-                              OPJ_SIZE_T length)
+static void convert_32s4u_C1R(const CI_INT32* pSrc, CI_BYTE* pDst,
+                              CI_SIZE_T length)
 {
-    OPJ_SIZE_T i;
-    for (i = 0; i < (length & ~(OPJ_SIZE_T)1U); i += 2U) {
-        OPJ_UINT32 src0 = (OPJ_UINT32)pSrc[i + 0];
-        OPJ_UINT32 src1 = (OPJ_UINT32)pSrc[i + 1];
+    CI_SIZE_T i;
+    for (i = 0; i < (length & ~(CI_SIZE_T)1U); i += 2U) {
+        CI_UINT32 src0 = (CI_UINT32)pSrc[i + 0];
+        CI_UINT32 src1 = (CI_UINT32)pSrc[i + 1];
 
-        *pDst++ = (OPJ_BYTE)((src0 << 4) | src1);
+        *pDst++ = (CI_BYTE)((src0 << 4) | src1);
     }
 
     if (length & 1U) {
-        OPJ_UINT32 src0 = (OPJ_UINT32)pSrc[i + 0];
-        *pDst++ = (OPJ_BYTE)((src0 << 4));
+        CI_UINT32 src0 = (CI_UINT32)pSrc[i + 0];
+        *pDst++ = (CI_BYTE)((src0 << 4));
     }
 }
 
-static void convert_32s6u_C1R(const OPJ_INT32* pSrc, OPJ_BYTE* pDst,
-                              OPJ_SIZE_T length)
+static void convert_32s6u_C1R(const CI_INT32* pSrc, CI_BYTE* pDst,
+                              CI_SIZE_T length)
 {
-    OPJ_SIZE_T i;
-    for (i = 0; i < (length & ~(OPJ_SIZE_T)3U); i += 4U) {
-        OPJ_UINT32 src0 = (OPJ_UINT32)pSrc[i + 0];
-        OPJ_UINT32 src1 = (OPJ_UINT32)pSrc[i + 1];
-        OPJ_UINT32 src2 = (OPJ_UINT32)pSrc[i + 2];
-        OPJ_UINT32 src3 = (OPJ_UINT32)pSrc[i + 3];
+    CI_SIZE_T i;
+    for (i = 0; i < (length & ~(CI_SIZE_T)3U); i += 4U) {
+        CI_UINT32 src0 = (CI_UINT32)pSrc[i + 0];
+        CI_UINT32 src1 = (CI_UINT32)pSrc[i + 1];
+        CI_UINT32 src2 = (CI_UINT32)pSrc[i + 2];
+        CI_UINT32 src3 = (CI_UINT32)pSrc[i + 3];
 
-        *pDst++ = (OPJ_BYTE)((src0 << 2) | (src1 >> 4));
-        *pDst++ = (OPJ_BYTE)(((src1 & 0xFU) << 4) | (src2 >> 2));
-        *pDst++ = (OPJ_BYTE)(((src2 & 0x3U) << 6) | src3);
+        *pDst++ = (CI_BYTE)((src0 << 2) | (src1 >> 4));
+        *pDst++ = (CI_BYTE)(((src1 & 0xFU) << 4) | (src2 >> 2));
+        *pDst++ = (CI_BYTE)(((src2 & 0x3U) << 6) | src3);
     }
 
     if (length & 3U) {
-        OPJ_UINT32 src0 = (OPJ_UINT32)pSrc[i + 0];
-        OPJ_UINT32 src1 = 0U;
-        OPJ_UINT32 src2 = 0U;
+        CI_UINT32 src0 = (CI_UINT32)pSrc[i + 0];
+        CI_UINT32 src1 = 0U;
+        CI_UINT32 src2 = 0U;
         length = length & 3U;
 
         if (length > 1U) {
-            src1 = (OPJ_UINT32)pSrc[i + 1];
+            src1 = (CI_UINT32)pSrc[i + 1];
             if (length > 2U) {
-                src2 = (OPJ_UINT32)pSrc[i + 2];
+                src2 = (CI_UINT32)pSrc[i + 2];
             }
         }
-        *pDst++ = (OPJ_BYTE)((src0 << 2) | (src1 >> 4));
+        *pDst++ = (CI_BYTE)((src0 << 2) | (src1 >> 4));
         if (length > 1U) {
-            *pDst++ = (OPJ_BYTE)(((src1 & 0xFU) << 4) | (src2 >> 2));
+            *pDst++ = (CI_BYTE)(((src1 & 0xFU) << 4) | (src2 >> 2));
             if (length > 2U) {
-                *pDst++ = (OPJ_BYTE)(((src2 & 0x3U) << 6));
+                *pDst++ = (CI_BYTE)(((src2 & 0x3U) << 6));
             }
         }
     }
 }
-static void convert_32s8u_C1R(const OPJ_INT32* pSrc, OPJ_BYTE* pDst,
-                              OPJ_SIZE_T length)
+static void convert_32s8u_C1R(const CI_INT32* pSrc, CI_BYTE* pDst,
+                              CI_SIZE_T length)
 {
-    OPJ_SIZE_T i;
+    CI_SIZE_T i;
     for (i = 0; i < length; ++i) {
-        pDst[i] = (OPJ_BYTE)pSrc[i];
+        pDst[i] = (CI_BYTE)pSrc[i];
     }
 }
 const convert_32sXXx_C1R convert_32sXXu_C1R_LUT[9] = {
@@ -662,19 +662,19 @@ static int tga_readheader(FILE *fp, unsigned int *bits_per_pixel,
     return 1;
 }
 
-#ifdef OPJ_BIG_ENDIAN
+#ifdef CI_BIG_ENDIAN
 
-static INLINE OPJ_UINT16 opj_swap16(OPJ_UINT16 x)
+static INLINE CI_UINT16 ci_swap16(CI_UINT16 x)
 {
-    return (OPJ_UINT16)(((x & 0x00ffU) <<  8) | ((x & 0xff00U) >>  8));
+    return (CI_UINT16)(((x & 0x00ffU) <<  8) | ((x & 0xff00U) >>  8));
 }
 
 #endif
 
 static int tga_writeheader(FILE *fp, int bits_per_pixel, int width, int height,
-                           OPJ_BOOL flip_image)
+                           CI_BOOL flip_image)
 {
-    OPJ_UINT16 image_w, image_h, us0;
+    CI_UINT16 image_w, image_h, us0;
     unsigned char uc0, image_type;
     unsigned char pixel_depth, image_desc;
 
@@ -725,7 +725,7 @@ static int tga_writeheader(FILE *fp, int bits_per_pixel, int width, int height,
     image_w = (unsigned short)width;
     image_h = (unsigned short) height;
 
-#ifndef OPJ_BIG_ENDIAN
+#ifndef CI_BIG_ENDIAN
     if (fwrite(&image_w, 2, 1, fp) != 1) {
         goto fails;
     }
@@ -733,8 +733,8 @@ static int tga_writeheader(FILE *fp, int bits_per_pixel, int width, int height,
         goto fails;
     }
 #else
-    image_w = opj_swap16(image_w);
-    image_h = opj_swap16(image_h);
+    image_w = ci_swap16(image_w);
+    image_h = ci_swap16(image_h);
     if (fwrite(&image_w, 2, 1, fp) != 1) {
         goto fails;
     }
@@ -763,18 +763,18 @@ fails:
     return 0;
 }
 
-opj_image_t* tgatoimage(const char *filename, opj_cparameters_t *parameters)
+ci_image_t* tgatoimage(const char *filename, ci_cparameters_t *parameters)
 {
     FILE *f;
-    opj_image_t *image;
+    ci_image_t *image;
     unsigned int image_width, image_height, pixel_bit_depth;
     unsigned int x, y;
     int flip_image = 0;
-    opj_image_cmptparm_t cmptparm[4];   /* maximum 4 components */
+    ci_image_cmptparm_t cmptparm[4];   /* maximum 4 components */
     int numcomps;
-    OPJ_COLOR_SPACE color_space;
-    OPJ_BOOL mono ;
-    OPJ_BOOL save_alpha;
+    CI_COLOR_SPACE color_space;
+    CI_BOOL mono ;
+    CI_BOOL save_alpha;
     int subsampling_dx, subsampling_dy;
     int i;
 
@@ -797,7 +797,7 @@ opj_image_t* tgatoimage(const char *filename, opj_cparameters_t *parameters)
     }
 
     /* initialize image components */
-    memset(&cmptparm[0], 0, 4 * sizeof(opj_image_cmptparm_t));
+    memset(&cmptparm[0], 0, 4 * sizeof(ci_image_cmptparm_t));
 
     mono = (pixel_bit_depth == 8) ||
            (pixel_bit_depth == 16);  /* Mono with & without alpha. */
@@ -805,23 +805,23 @@ opj_image_t* tgatoimage(const char *filename, opj_cparameters_t *parameters)
                  (pixel_bit_depth == 32); /* Mono with alpha, or RGB with alpha */
 
     if (mono) {
-        color_space = OPJ_CLRSPC_GRAY;
+        color_space = CI_CLRSPC_GRAY;
         numcomps = save_alpha ? 2 : 1;
     } else {
         numcomps = save_alpha ? 4 : 3;
-        color_space = OPJ_CLRSPC_SRGB;
+        color_space = CI_CLRSPC_SRGB;
     }
 
     /* If the declared file size is > 10 MB, check that the file is big */
     /* enough to avoid excessive memory allocations */
     if (image_height != 0 &&
-            image_width > 10000000U / image_height / (OPJ_UINT32)numcomps) {
+            image_width > 10000000U / image_height / (CI_UINT32)numcomps) {
         char ch;
-        OPJ_UINT64 expected_file_size =
-            (OPJ_UINT64)image_width * image_height * (OPJ_UINT32)numcomps;
+        CI_UINT64 expected_file_size =
+            (CI_UINT64)image_width * image_height * (CI_UINT32)numcomps;
         long curpos = ftell(f);
-        if (expected_file_size > (OPJ_UINT64)INT_MAX) {
-            expected_file_size = (OPJ_UINT64)INT_MAX;
+        if (expected_file_size > (CI_UINT64)INT_MAX) {
+            expected_file_size = (CI_UINT64)INT_MAX;
         }
         fseek(f, (long)expected_file_size - 1, SEEK_SET);
         if (fread(&ch, 1, 1, f) != 1) {
@@ -837,14 +837,14 @@ opj_image_t* tgatoimage(const char *filename, opj_cparameters_t *parameters)
     for (i = 0; i < numcomps; i++) {
         cmptparm[i].prec = 8;
         cmptparm[i].sgnd = 0;
-        cmptparm[i].dx = (OPJ_UINT32)subsampling_dx;
-        cmptparm[i].dy = (OPJ_UINT32)subsampling_dy;
+        cmptparm[i].dx = (CI_UINT32)subsampling_dx;
+        cmptparm[i].dy = (CI_UINT32)subsampling_dy;
         cmptparm[i].w = image_width;
         cmptparm[i].h = image_height;
     }
 
     /* create the image */
-    image = opj_image_create((OPJ_UINT32)numcomps, &cmptparm[0], color_space);
+    image = ci_image_create((CI_UINT32)numcomps, &cmptparm[0], color_space);
 
     if (!image) {
         fclose(f);
@@ -853,14 +853,14 @@ opj_image_t* tgatoimage(const char *filename, opj_cparameters_t *parameters)
 
 
     /* set image offset and reference grid */
-    image->x0 = (OPJ_UINT32)parameters->image_offset_x0;
-    image->y0 = (OPJ_UINT32)parameters->image_offset_y0;
-    image->x1 = !image->x0 ? (OPJ_UINT32)(image_width - 1)  *
-                (OPJ_UINT32)subsampling_dx + 1 : image->x0 + (OPJ_UINT32)(image_width - 1)  *
-                (OPJ_UINT32)subsampling_dx + 1;
-    image->y1 = !image->y0 ? (OPJ_UINT32)(image_height - 1) *
-                (OPJ_UINT32)subsampling_dy + 1 : image->y0 + (OPJ_UINT32)(image_height - 1) *
-                (OPJ_UINT32)subsampling_dy + 1;
+    image->x0 = (CI_UINT32)parameters->image_offset_x0;
+    image->y0 = (CI_UINT32)parameters->image_offset_y0;
+    image->x1 = !image->x0 ? (CI_UINT32)(image_width - 1)  *
+                (CI_UINT32)subsampling_dx + 1 : image->x0 + (CI_UINT32)(image_width - 1)  *
+                (CI_UINT32)subsampling_dx + 1;
+    image->y1 = !image->y0 ? (CI_UINT32)(image_height - 1) *
+                (CI_UINT32)subsampling_dy + 1 : image->y0 + (CI_UINT32)(image_height - 1) *
+                (CI_UINT32)subsampling_dy + 1;
 
     /* set image data */
     for (y = 0; y < image_height; y++) {
@@ -879,21 +879,21 @@ opj_image_t* tgatoimage(const char *filename, opj_cparameters_t *parameters)
                 if (!fread(&b, 1, 1, f)) {
                     fprintf(stderr,
                             "\nError: fread return a number of element different from the expected.\n");
-                    opj_image_destroy(image);
+                    ci_image_destroy(image);
                     fclose(f);
                     return NULL;
                 }
                 if (!fread(&g, 1, 1, f)) {
                     fprintf(stderr,
                             "\nError: fread return a number of element different from the expected.\n");
-                    opj_image_destroy(image);
+                    ci_image_destroy(image);
                     fclose(f);
                     return NULL;
                 }
                 if (!fread(&r, 1, 1, f)) {
                     fprintf(stderr,
                             "\nError: fread return a number of element different from the expected.\n");
-                    opj_image_destroy(image);
+                    ci_image_destroy(image);
                     fclose(f);
                     return NULL;
                 }
@@ -909,28 +909,28 @@ opj_image_t* tgatoimage(const char *filename, opj_cparameters_t *parameters)
                 if (!fread(&b, 1, 1, f)) {
                     fprintf(stderr,
                             "\nError: fread return a number of element different from the expected.\n");
-                    opj_image_destroy(image);
+                    ci_image_destroy(image);
                     fclose(f);
                     return NULL;
                 }
                 if (!fread(&g, 1, 1, f)) {
                     fprintf(stderr,
                             "\nError: fread return a number of element different from the expected.\n");
-                    opj_image_destroy(image);
+                    ci_image_destroy(image);
                     fclose(f);
                     return NULL;
                 }
                 if (!fread(&r, 1, 1, f)) {
                     fprintf(stderr,
                             "\nError: fread return a number of element different from the expected.\n");
-                    opj_image_destroy(image);
+                    ci_image_destroy(image);
                     fclose(f);
                     return NULL;
                 }
                 if (!fread(&a, 1, 1, f)) {
                     fprintf(stderr,
                             "\nError: fread return a number of element different from the expected.\n");
-                    opj_image_destroy(image);
+                    ci_image_destroy(image);
                     fclose(f);
                     return NULL;
                 }
@@ -949,10 +949,10 @@ opj_image_t* tgatoimage(const char *filename, opj_cparameters_t *parameters)
     return image;
 }
 
-int imagetotga(opj_image_t * image, const char *outfile)
+int imagetotga(ci_image_t * image, const char *outfile)
 {
     int width, height, bpp, x, y;
-    OPJ_BOOL write_alpha;
+    CI_BOOL write_alpha;
     unsigned int i;
     int adjustR, adjustG = 0, adjustB = 0, fails;
     unsigned int alpha_channel;
@@ -990,7 +990,7 @@ int imagetotga(opj_image_t * image, const char *outfile)
     /* Write TGA header  */
     bpp = write_alpha ? 32 : 24;
 
-    if (!tga_writeheader(fdest, bpp, width, height, OPJ_TRUE)) {
+    if (!tga_writeheader(fdest, bpp, width, height, CI_TRUE)) {
         goto fin;
     }
 
@@ -1151,28 +1151,28 @@ static unsigned int readuint(FILE * f, int bigendian)
     }
 }
 
-opj_image_t* pgxtoimage(const char *filename, opj_cparameters_t *parameters)
+ci_image_t* pgxtoimage(const char *filename, ci_cparameters_t *parameters)
 {
     FILE *f = NULL;
     int w, h, prec;
     int i, numcomps, max;
-    OPJ_COLOR_SPACE color_space;
-    opj_image_cmptparm_t cmptparm;  /* maximum of 1 component  */
-    opj_image_t * image = NULL;
+    CI_COLOR_SPACE color_space;
+    ci_image_cmptparm_t cmptparm;  /* maximum of 1 component  */
+    ci_image_t * image = NULL;
     int adjustS, ushift, dshift, force8;
-    OPJ_UINT64 expected_file_size;
+    CI_UINT64 expected_file_size;
 
     char endian1, endian2, sign;
     char signtmp[32];
 
     char temp[32];
     int bigendian;
-    opj_image_comp_t *comp = NULL;
+    ci_image_comp_t *comp = NULL;
 
     numcomps = 1;
-    color_space = OPJ_CLRSPC_GRAY;
+    color_space = CI_CLRSPC_GRAY;
 
-    memset(&cmptparm, 0, sizeof(opj_image_cmptparm_t));
+    memset(&cmptparm, 0, sizeof(ci_image_cmptparm_t));
 
     max = 0;
 
@@ -1218,12 +1218,12 @@ opj_image_t* pgxtoimage(const char *filename, opj_cparameters_t *parameters)
     }
 
     expected_file_size =
-        (OPJ_UINT64)w * (OPJ_UINT64)h * (prec > 16 ? 4 : prec > 8 ? 2 : 1);
+        (CI_UINT64)w * (CI_UINT64)h * (prec > 16 ? 4 : prec > 8 ? 2 : 1);
     if (expected_file_size > 10000000U) {
         char ch;
         long curpos = ftell(f);
-        if (expected_file_size > (OPJ_UINT64)INT_MAX) {
-            expected_file_size = (OPJ_UINT64)INT_MAX;
+        if (expected_file_size > (CI_UINT64)INT_MAX) {
+            expected_file_size = (CI_UINT64)INT_MAX;
         }
         fseek(f, (long)expected_file_size - 1, SEEK_SET);
         if (fread(&ch, 1, 1, f) != 1) {
@@ -1236,13 +1236,13 @@ opj_image_t* pgxtoimage(const char *filename, opj_cparameters_t *parameters)
 
     /* initialize image component */
 
-    cmptparm.x0 = (OPJ_UINT32)parameters->image_offset_x0;
-    cmptparm.y0 = (OPJ_UINT32)parameters->image_offset_y0;
-    cmptparm.w = !cmptparm.x0 ? (OPJ_UINT32)((w - 1) * parameters->subsampling_dx +
-                 1) : cmptparm.x0 + (OPJ_UINT32)(w - 1) * (OPJ_UINT32)parameters->subsampling_dx
+    cmptparm.x0 = (CI_UINT32)parameters->image_offset_x0;
+    cmptparm.y0 = (CI_UINT32)parameters->image_offset_y0;
+    cmptparm.w = !cmptparm.x0 ? (CI_UINT32)((w - 1) * parameters->subsampling_dx +
+                 1) : cmptparm.x0 + (CI_UINT32)(w - 1) * (CI_UINT32)parameters->subsampling_dx
                  + 1;
-    cmptparm.h = !cmptparm.y0 ? (OPJ_UINT32)((h - 1) * parameters->subsampling_dy +
-                 1) : cmptparm.y0 + (OPJ_UINT32)(h - 1) * (OPJ_UINT32)parameters->subsampling_dy
+    cmptparm.h = !cmptparm.y0 ? (CI_UINT32)((h - 1) * parameters->subsampling_dy +
+                 1) : cmptparm.y0 + (CI_UINT32)(h - 1) * (CI_UINT32)parameters->subsampling_dy
                  + 1;
 
     if (sign == '-') {
@@ -1265,12 +1265,12 @@ opj_image_t* pgxtoimage(const char *filename, opj_cparameters_t *parameters)
         ushift = dshift = force8 = adjustS = 0;
     }
 
-    cmptparm.prec = (OPJ_UINT32)prec;
-    cmptparm.dx = (OPJ_UINT32)parameters->subsampling_dx;
-    cmptparm.dy = (OPJ_UINT32)parameters->subsampling_dy;
+    cmptparm.prec = (CI_UINT32)prec;
+    cmptparm.dx = (CI_UINT32)parameters->subsampling_dx;
+    cmptparm.dy = (CI_UINT32)parameters->subsampling_dy;
 
     /* create the image */
-    image = opj_image_create((OPJ_UINT32)numcomps, &cmptparm, color_space);
+    image = ci_image_create((CI_UINT32)numcomps, &cmptparm, color_space);
     if (!image) {
         fclose(f);
         return NULL;
@@ -1323,7 +1323,7 @@ opj_image_t* pgxtoimage(const char *filename, opj_cparameters_t *parameters)
         comp->data[i] = v;
     }
     fclose(f);
-    comp->prec = (OPJ_UINT32)int_floorlog2(max) + 1;
+    comp->prec = (CI_UINT32)int_floorlog2(max) + 1;
 
     return image;
 }
@@ -1351,7 +1351,7 @@ static INLINE int clamp(const int value, const int prec, const int sgnd)
     }
 }
 
-int imagetopgx(opj_image_t * image, const char *outfile)
+int imagetopgx(ci_image_t * image, const char *outfile)
 {
     int w, h;
     int i, j, fails = 1;
@@ -1359,7 +1359,7 @@ int imagetopgx(opj_image_t * image, const char *outfile)
     FILE *fdest = NULL;
 
     for (compno = 0; compno < image->numcomps; compno++) {
-        opj_image_comp_t *comp = &image->comps[compno];
+        ci_image_comp_t *comp = &image->comps[compno];
         char bname[256]; /* buffer for name */
         char *name = bname; /* pointer */
         int nbytes = 0;
@@ -1783,16 +1783,16 @@ static int has_prec(int val)
     return 16;
 }
 
-opj_image_t* pnmtoimage(const char *filename, opj_cparameters_t *parameters)
+ci_image_t* pnmtoimage(const char *filename, ci_cparameters_t *parameters)
 {
     int subsampling_dx = parameters->subsampling_dx;
     int subsampling_dy = parameters->subsampling_dy;
 
     FILE *fp = NULL;
     int i, compno, numcomps, w, h, prec, format;
-    OPJ_COLOR_SPACE color_space;
-    opj_image_cmptparm_t cmptparm[4]; /* RGBA: max. 4 components */
-    opj_image_t * image = NULL;
+    CI_COLOR_SPACE color_space;
+    ci_image_cmptparm_t cmptparm[4]; /* RGBA: max. 4 components */
+    ci_image_t * image = NULL;
     struct pnm_header header_info;
 
     if ((fp = fopen(filename, "rb")) == NULL) {
@@ -1851,9 +1851,9 @@ opj_image_t* pnmtoimage(const char *filename, opj_cparameters_t *parameters)
         return NULL;
     }
     if (numcomps < 3) {
-        color_space = OPJ_CLRSPC_GRAY;    /* GRAY, GRAYA */
+        color_space = CI_CLRSPC_GRAY;    /* GRAY, GRAYA */
     } else {
-        color_space = OPJ_CLRSPC_SRGB;    /* RGB, RGBA */
+        color_space = CI_CLRSPC_SRGB;    /* RGB, RGBA */
     }
 
     prec = has_prec(header_info.maxval);
@@ -1867,17 +1867,17 @@ opj_image_t* pnmtoimage(const char *filename, opj_cparameters_t *parameters)
     subsampling_dx = parameters->subsampling_dx;
     subsampling_dy = parameters->subsampling_dy;
 
-    memset(&cmptparm[0], 0, (size_t)numcomps * sizeof(opj_image_cmptparm_t));
+    memset(&cmptparm[0], 0, (size_t)numcomps * sizeof(ci_image_cmptparm_t));
 
     for (i = 0; i < numcomps; i++) {
-        cmptparm[i].prec = (OPJ_UINT32)prec;
+        cmptparm[i].prec = (CI_UINT32)prec;
         cmptparm[i].sgnd = 0;
-        cmptparm[i].dx = (OPJ_UINT32)subsampling_dx;
-        cmptparm[i].dy = (OPJ_UINT32)subsampling_dy;
-        cmptparm[i].w = (OPJ_UINT32)w;
-        cmptparm[i].h = (OPJ_UINT32)h;
+        cmptparm[i].dx = (CI_UINT32)subsampling_dx;
+        cmptparm[i].dy = (CI_UINT32)subsampling_dy;
+        cmptparm[i].w = (CI_UINT32)w;
+        cmptparm[i].h = (CI_UINT32)h;
     }
-    image = opj_image_create((OPJ_UINT32)numcomps, &cmptparm[0], color_space);
+    image = ci_image_create((CI_UINT32)numcomps, &cmptparm[0], color_space);
 
     if (!image) {
         fclose(fp);
@@ -1885,11 +1885,11 @@ opj_image_t* pnmtoimage(const char *filename, opj_cparameters_t *parameters)
     }
 
     /* set image offset and reference grid */
-    image->x0 = (OPJ_UINT32)parameters->image_offset_x0;
-    image->y0 = (OPJ_UINT32)parameters->image_offset_y0;
-    image->x1 = (OPJ_UINT32)(parameters->image_offset_x0 + (w - 1) * subsampling_dx
+    image->x0 = (CI_UINT32)parameters->image_offset_x0;
+    image->y0 = (CI_UINT32)parameters->image_offset_y0;
+    image->x1 = (CI_UINT32)(parameters->image_offset_x0 + (w - 1) * subsampling_dx
                              + 1);
-    image->y1 = (OPJ_UINT32)(parameters->image_offset_y0 + (h - 1) * subsampling_dy
+    image->y1 = (CI_UINT32)(parameters->image_offset_y0 + (h - 1) * subsampling_dy
                              + 1);
 
     if ((format == 2) || (format == 3)) { /* ascii pixmap */
@@ -1900,12 +1900,12 @@ opj_image_t* pnmtoimage(const char *filename, opj_cparameters_t *parameters)
                 index = 0;
                 if (fscanf(fp, "%u", &index) != 1) {
                     fprintf(stderr, "Missing data. Quitting.\n");
-                    opj_image_destroy(image);
+                    ci_image_destroy(image);
                     fclose(fp);
                     return NULL;
                 }
 
-                image->comps[compno].data[i] = (OPJ_INT32)(index * 255) / header_info.maxval;
+                image->comps[compno].data[i] = (CI_INT32)(index * 255) / header_info.maxval;
             }
         }
     } else if ((format == 5)
@@ -1921,7 +1921,7 @@ opj_image_t* pnmtoimage(const char *filename, opj_cparameters_t *parameters)
             for (compno = 0; compno < numcomps; compno++) {
                 if (!fread(&c0, 1, 1, fp)) {
                     fprintf(stderr, "Missing data. Quitting.\n");
-                    opj_image_destroy(image);
+                    ci_image_destroy(image);
                     fclose(fp);
                     return NULL;
                 }
@@ -1930,7 +1930,7 @@ opj_image_t* pnmtoimage(const char *filename, opj_cparameters_t *parameters)
                 } else {
                     if (!fread(&c1, 1, 1, fp)) {
                         fprintf(stderr, "Missing data. Quitting.\n");
-                        opj_image_destroy(image);
+                        ci_image_destroy(image);
                         fclose(fp);
                         return NULL;
                     }
@@ -1945,7 +1945,7 @@ opj_image_t* pnmtoimage(const char *filename, opj_cparameters_t *parameters)
 
             if (fscanf(fp, "%u", &index) != 1) {
                 fprintf(stderr, "Missing data. Quitting.\n");
-                opj_image_destroy(image);
+                ci_image_destroy(image);
                 fclose(fp);
                 return NULL;
             }
@@ -1967,7 +1967,7 @@ opj_image_t* pnmtoimage(const char *filename, opj_cparameters_t *parameters)
                     uc = getc(fp);
                     if (uc == EOF) {
                         fprintf(stderr, "Missing data. Quitting.\n");
-                        opj_image_destroy(image);
+                        ci_image_destroy(image);
                         fclose(fp);
                         return NULL;
                     }
@@ -1983,7 +1983,7 @@ opj_image_t* pnmtoimage(const char *filename, opj_cparameters_t *parameters)
         for (i = 0; i < w * h; ++i) {
             if (!fread(&uc, 1, 1, fp)) {
                 fprintf(stderr, "Missing data. Quitting.\n");
-                opj_image_destroy(image);
+                ci_image_destroy(image);
                 fclose(fp);
                 return NULL;
             }
@@ -1995,7 +1995,7 @@ opj_image_t* pnmtoimage(const char *filename, opj_cparameters_t *parameters)
     return image;
 }/* pnmtoimage() */
 
-static int are_comps_similar(opj_image_t * image)
+static int are_comps_similar(ci_image_t * image)
 {
     unsigned int i;
     for (i = 1; i < image->numcomps; i++) {
@@ -2004,14 +2004,14 @@ static int are_comps_similar(opj_image_t * image)
                 (i <= 2 &&
                  (image->comps[0].prec != image->comps[i].prec ||
                   image->comps[0].sgnd != image->comps[i].sgnd))) {
-            return OPJ_FALSE;
+            return CI_FALSE;
         }
     }
-    return OPJ_TRUE;
+    return CI_TRUE;
 }
 
 
-int imagetopnm(opj_image_t * image, const char *outfile, int force_split)
+int imagetopnm(ci_image_t * image, const char *outfile, int force_split)
 {
     int *red, *green, *blue, *alpha;
     int wr, hr, max;
@@ -2090,14 +2090,14 @@ int imagetopnm(opj_image_t * image, const char *outfile, int force_split)
             const char *tt = (triple ? "RGB_ALPHA" : "GRAYSCALE_ALPHA");
 
             fprintf(fdest, "P7\n# OpenJPEG-%s\nWIDTH %d\nHEIGHT %d\nDEPTH %u\n"
-                    "MAXVAL %d\nTUPLTYPE %s\nENDHDR\n", opj_version(),
+                    "MAXVAL %d\nTUPLTYPE %s\nENDHDR\n", ci_version(),
                     wr, hr, ncomp, max, tt);
             alpha = image->comps[ncomp - 1].data;
             adjustA = (image->comps[ncomp - 1].sgnd ?
                        1 << (image->comps[ncomp - 1].prec - 1) : 0);
         } else {
             fprintf(fdest, "P6\n# OpenJPEG-%s\n%d %d\n%d\n",
-                    opj_version(), wr, hr, max);
+                    ci_version(), wr, hr, max);
             adjustA = 0;
         }
         adjustR = (image->comps[0].sgnd ? 1 << (image->comps[0].prec - 1) : 0);
@@ -2241,7 +2241,7 @@ int imagetopnm(opj_image_t * image, const char *outfile, int force_split)
         max = (1 << prec) - 1;
 
         fprintf(fdest, "P5\n#OpenJPEG-%s\n%d %d\n%d\n",
-                opj_version(), wr, hr, max);
+                ci_version(), wr, hr, max);
 
         red = image->comps[compno].data;
         if (!red) {
@@ -2302,17 +2302,17 @@ int imagetopnm(opj_image_t * image, const char *outfile, int force_split)
     RAW IMAGE FORMAT
 
  <<-- <<-- <<-- <<-- */
-static opj_image_t* rawtoimage_common(const char *filename,
-                                      opj_cparameters_t *parameters, raw_cparameters_t *raw_cp, OPJ_BOOL big_endian)
+static ci_image_t* rawtoimage_common(const char *filename,
+                                      ci_cparameters_t *parameters, raw_cparameters_t *raw_cp, CI_BOOL big_endian)
 {
     int subsampling_dx = parameters->subsampling_dx;
     int subsampling_dy = parameters->subsampling_dy;
 
     FILE *f = NULL;
     int i, compno, numcomps, w, h;
-    OPJ_COLOR_SPACE color_space;
-    opj_image_cmptparm_t *cmptparm;
-    opj_image_t * image = NULL;
+    CI_COLOR_SPACE color_space;
+    ci_image_cmptparm_t *cmptparm;
+    ci_image_t * image = NULL;
     unsigned short ch;
 
     if ((!(raw_cp->rawWidth & raw_cp->rawHeight & raw_cp->rawComp &
@@ -2340,18 +2340,18 @@ static opj_image_t* rawtoimage_common(const char *filename,
 
     /* FIXME ADE at this point, tcp_mct has not been properly set in calling function */
     if (numcomps == 1) {
-        color_space = OPJ_CLRSPC_GRAY;
+        color_space = CI_CLRSPC_GRAY;
     } else if ((numcomps >= 3) && (parameters->tcp_mct == 0)) {
-        color_space = OPJ_CLRSPC_SYCC;
+        color_space = CI_CLRSPC_SYCC;
     } else if ((numcomps >= 3) && (parameters->tcp_mct != 2)) {
-        color_space = OPJ_CLRSPC_SRGB;
+        color_space = CI_CLRSPC_SRGB;
     } else {
-        color_space = OPJ_CLRSPC_UNKNOWN;
+        color_space = CI_CLRSPC_UNKNOWN;
     }
     w = raw_cp->rawWidth;
     h = raw_cp->rawHeight;
-    cmptparm = (opj_image_cmptparm_t*) calloc((OPJ_UINT32)numcomps,
-               sizeof(opj_image_cmptparm_t));
+    cmptparm = (ci_image_cmptparm_t*) calloc((CI_UINT32)numcomps,
+               sizeof(ci_image_cmptparm_t));
     if (!cmptparm) {
         fprintf(stderr, "Failed to allocate image components parameters !!\n");
         fprintf(stderr, "Aborting\n");
@@ -2360,27 +2360,27 @@ static opj_image_t* rawtoimage_common(const char *filename,
     }
     /* initialize image components */
     for (i = 0; i < numcomps; i++) {
-        cmptparm[i].prec = (OPJ_UINT32)raw_cp->rawBitDepth;
-        cmptparm[i].sgnd = (OPJ_UINT32)raw_cp->rawSigned;
-        cmptparm[i].dx = (OPJ_UINT32)(subsampling_dx * raw_cp->rawComps[i].dx);
-        cmptparm[i].dy = (OPJ_UINT32)(subsampling_dy * raw_cp->rawComps[i].dy);
-        cmptparm[i].w = (OPJ_UINT32)w;
-        cmptparm[i].h = (OPJ_UINT32)h;
+        cmptparm[i].prec = (CI_UINT32)raw_cp->rawBitDepth;
+        cmptparm[i].sgnd = (CI_UINT32)raw_cp->rawSigned;
+        cmptparm[i].dx = (CI_UINT32)(subsampling_dx * raw_cp->rawComps[i].dx);
+        cmptparm[i].dy = (CI_UINT32)(subsampling_dy * raw_cp->rawComps[i].dy);
+        cmptparm[i].w = (CI_UINT32)w;
+        cmptparm[i].h = (CI_UINT32)h;
     }
     /* create the image */
-    image = opj_image_create((OPJ_UINT32)numcomps, &cmptparm[0], color_space);
+    image = ci_image_create((CI_UINT32)numcomps, &cmptparm[0], color_space);
     free(cmptparm);
     if (!image) {
         fclose(f);
         return NULL;
     }
     /* set image offset and reference grid */
-    image->x0 = (OPJ_UINT32)parameters->image_offset_x0;
-    image->y0 = (OPJ_UINT32)parameters->image_offset_y0;
-    image->x1 = (OPJ_UINT32)parameters->image_offset_x0 + (OPJ_UINT32)(w - 1) *
-                (OPJ_UINT32)subsampling_dx + 1;
-    image->y1 = (OPJ_UINT32)parameters->image_offset_y0 + (OPJ_UINT32)(h - 1) *
-                (OPJ_UINT32)subsampling_dy + 1;
+    image->x0 = (CI_UINT32)parameters->image_offset_x0;
+    image->y0 = (CI_UINT32)parameters->image_offset_y0;
+    image->x1 = (CI_UINT32)parameters->image_offset_x0 + (CI_UINT32)(w - 1) *
+                (CI_UINT32)subsampling_dx + 1;
+    image->y1 = (CI_UINT32)parameters->image_offset_y0 + (CI_UINT32)(h - 1) *
+                (CI_UINT32)subsampling_dy + 1;
 
     if (raw_cp->rawBitDepth <= 8) {
         unsigned char value = 0;
@@ -2390,7 +2390,7 @@ static opj_image_t* rawtoimage_common(const char *filename,
             for (i = 0; i < nloop; i++) {
                 if (!fread(&value, 1, 1, f)) {
                     fprintf(stderr, "Error reading raw file. End of file probably reached.\n");
-                    opj_image_destroy(image);
+                    ci_image_destroy(image);
                     fclose(f);
                     return NULL;
                 }
@@ -2407,13 +2407,13 @@ static opj_image_t* rawtoimage_common(const char *filename,
                 unsigned char temp2;
                 if (!fread(&temp1, 1, 1, f)) {
                     fprintf(stderr, "Error reading raw file. End of file probably reached.\n");
-                    opj_image_destroy(image);
+                    ci_image_destroy(image);
                     fclose(f);
                     return NULL;
                 }
                 if (!fread(&temp2, 1, 1, f)) {
                     fprintf(stderr, "Error reading raw file. End of file probably reached.\n");
-                    opj_image_destroy(image);
+                    ci_image_destroy(image);
                     fclose(f);
                     return NULL;
                 }
@@ -2428,7 +2428,7 @@ static opj_image_t* rawtoimage_common(const char *filename,
     } else {
         fprintf(stderr,
                 "OpenJPEG cannot encode raw components with bit depth higher than 16 bits.\n");
-        opj_image_destroy(image);
+        ci_image_destroy(image);
         fclose(f);
         return NULL;
     }
@@ -2441,20 +2441,20 @@ static opj_image_t* rawtoimage_common(const char *filename,
     return image;
 }
 
-opj_image_t* rawltoimage(const char *filename, opj_cparameters_t *parameters,
+ci_image_t* rawltoimage(const char *filename, ci_cparameters_t *parameters,
                          raw_cparameters_t *raw_cp)
 {
-    return rawtoimage_common(filename, parameters, raw_cp, OPJ_FALSE);
+    return rawtoimage_common(filename, parameters, raw_cp, CI_FALSE);
 }
 
-opj_image_t* rawtoimage(const char *filename, opj_cparameters_t *parameters,
+ci_image_t* rawtoimage(const char *filename, ci_cparameters_t *parameters,
                         raw_cparameters_t *raw_cp)
 {
-    return rawtoimage_common(filename, parameters, raw_cp, OPJ_TRUE);
+    return rawtoimage_common(filename, parameters, raw_cp, CI_TRUE);
 }
 
-static int imagetoraw_common(opj_image_t * image, const char *outfile,
-                             OPJ_BOOL big_endian)
+static int imagetoraw_common(ci_image_t * image, const char *outfile,
+                             CI_BOOL big_endian)
 {
     FILE *rawFile = NULL;
     size_t res;
@@ -2621,13 +2621,13 @@ fin:
     return fails;
 }
 
-int imagetoraw(opj_image_t * image, const char *outfile)
+int imagetoraw(ci_image_t * image, const char *outfile)
 {
-    return imagetoraw_common(image, outfile, OPJ_TRUE);
+    return imagetoraw_common(image, outfile, CI_TRUE);
 }
 
-int imagetorawl(opj_image_t * image, const char *outfile)
+int imagetorawl(ci_image_t * image, const char *outfile)
 {
-    return imagetoraw_common(image, outfile, OPJ_FALSE);
+    return imagetoraw_common(image, outfile, CI_FALSE);
 }
 

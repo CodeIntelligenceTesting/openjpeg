@@ -172,7 +172,7 @@ query_param_t * get_initquery(void)
     query_param_t *query;
     int i;
 
-    query = (query_param_t *)opj_malloc(sizeof(query_param_t));
+    query = (query_param_t *)ci_malloc(sizeof(query_param_t));
 
     query->target = NULL;
     query->tid = NULL;
@@ -192,15 +192,15 @@ query_param_t * get_initquery(void)
     memset(query->box_type, 0, MAX_NUMOFBOX * 4);
     memset(query->limit, 0, MAX_NUMOFBOX * sizeof(int));
     for (i = 0; i < MAX_NUMOFBOX; i++) {
-        query->w[i] = OPJ_FALSE;
-        query->s[i] = OPJ_FALSE;
-        query->g[i] = OPJ_FALSE;
-        query->a[i] = OPJ_FALSE;
-        query->priority[i] = OPJ_FALSE;
+        query->w[i] = CI_FALSE;
+        query->s[i] = CI_FALSE;
+        query->g[i] = CI_FALSE;
+        query->a[i] = CI_FALSE;
+        query->priority[i] = CI_FALSE;
     }
     query->root_bin = 0;
     query->max_depth = -1;
-    query->metadata_only = OPJ_FALSE;
+    query->metadata_only = CI_FALSE;
     query->return_type = UNKNOWN;
     query->len = -1;
 
@@ -355,7 +355,7 @@ void parse_metareq(char *field, query_param_t *query_param)
     }
 
     if ((ptr = strstr(field, "!!"))) {
-        query_param->metadata_only = OPJ_TRUE;
+        query_param->metadata_only = CI_TRUE;
     }
 }
 
@@ -382,28 +382,28 @@ void parse_req_box_prop(char *req_box_prop, int idx, query_param_t *query_param)
         while (*ptr == 'w' || *ptr == 's' || *ptr == 'g' || *ptr == 'a') {
             switch (*ptr) {
             case 'w':
-                query_param->w[idx] = OPJ_TRUE;
+                query_param->w[idx] = CI_TRUE;
                 break;
             case 's':
-                query_param->s[idx] = OPJ_TRUE;
+                query_param->s[idx] = CI_TRUE;
                 break;
             case 'g':
-                query_param->g[idx] = OPJ_TRUE;
+                query_param->g[idx] = CI_TRUE;
                 break;
             case 'a':
-                query_param->a[idx] = OPJ_TRUE;
+                query_param->a[idx] = CI_TRUE;
                 break;
             }
             ptr++;
         }
     } else {
-        query_param->g[idx] = OPJ_TRUE;
-        query_param->s[idx] = OPJ_TRUE;
-        query_param->w[idx] = OPJ_TRUE;
+        query_param->g[idx] = CI_TRUE;
+        query_param->s[idx] = CI_TRUE;
+        query_param->w[idx] = CI_TRUE;
     }
 
     if ((ptr = strchr(req_box_prop, '!'))) {
-        query_param->priority[idx] = OPJ_TRUE;
+        query_param->priority[idx] = CI_TRUE;
     }
 
     idx++;
@@ -434,39 +434,39 @@ void parse_comps(char *field, query_param_t *query_param)
     }
 
     query_param->lastcomp = stop > aux ? stop : aux;
-    query_param->comps = (OPJ_BOOL *)opj_calloc(1,
-                         (OPJ_SIZE_T)(query_param->lastcomp + 1) * sizeof(OPJ_BOOL));
+    query_param->comps = (CI_BOOL *)ci_calloc(1,
+                         (CI_SIZE_T)(query_param->lastcomp + 1) * sizeof(CI_BOOL));
 
     for (i = start; i <= stop; i++) {
-        query_param->comps[i] = OPJ_TRUE;
+        query_param->comps[i] = CI_TRUE;
     }
 
     if (aux != -1) {
-        query_param->comps[aux] = OPJ_TRUE;
+        query_param->comps[aux] = CI_TRUE;
     }
 }
 
 void delete_query(query_param_t **query)
 {
     if ((*query)->target) {
-        opj_free((*query)->target);
+        ci_free((*query)->target);
     }
 
     if ((*query)->tid) {
-        opj_free((*query)->tid);
+        ci_free((*query)->tid);
     }
 
     if ((*query)->comps) {
-        opj_free((*query)->comps);
+        ci_free((*query)->comps);
     }
 
     if ((*query)->cid) {
-        opj_free((*query)->cid);
+        ci_free((*query)->cid);
     }
 
     if ((*query)->cclose) {
-        opj_free((*query)->cclose);
+        ci_free((*query)->cclose);
     }
 
-    opj_free(*query);
+    ci_free(*query);
 }

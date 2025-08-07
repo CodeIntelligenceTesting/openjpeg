@@ -35,8 +35,8 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef _OPJ_FORMAT_DEFS_H_
-#define _OPJ_FORMAT_DEFS_H_
+#ifndef _CI_FORMAT_DEFS_H_
+#define _CI_FORMAT_DEFS_H_
 
 #define J2K_CFMT 0
 #define JP2_CFMT 1
@@ -52,4 +52,4 @@
 #define PNG_DFMT 17
 #define RAWL_DFMT 18 /* LSB / Little Endian */
 
-#endif /* _OPJ_FORMAT_DEFS_H_ */
+#endif /* _CI_FORMAT_DEFS_H_ */

@@ -40,10 +40,10 @@
 #include "jp2k_encoder.h"
 
 void handle_JPIPstreamMSG(SOCKET connected_socket, cachelist_param_t *cachelist,
-                          Byte_t **jpipstream, OPJ_SIZE_T *streamlen, msgqueue_param_t *msgqueue)
+                          Byte_t **jpipstream, CI_SIZE_T *streamlen, msgqueue_param_t *msgqueue)
 {
     Byte_t *newjpipstream;
-    OPJ_SIZE_T newstreamlen = 0;
+    CI_SIZE_T newstreamlen = 0;
     cache_param_t *cache;
     char *target, *tid, *cid;
     metadatalist_param_t *metadatalist;
@@ -53,11 +53,11 @@ void handle_JPIPstreamMSG(SOCKET connected_socket, cachelist_param_t *cachelist,
 
     fprintf(stderr, "newjpipstream length: %" PRIu64 "\n", newstreamlen);
 
-    parse_JPIPstream(newjpipstream, newstreamlen, (OPJ_OFF_T)*streamlen, msgqueue);
+    parse_JPIPstream(newjpipstream, newstreamlen, (CI_OFF_T)*streamlen, msgqueue);
 
     *jpipstream = update_JPIPstream(newjpipstream, newstreamlen, *jpipstream,
                                     streamlen);
-    opj_free(newjpipstream);
+    ci_free(newjpipstream);
 
     metadatalist = gene_metadatalist();
     parse_metamsg(msgqueue, *jpipstream, *streamlen, metadatalist);
@@ -87,16 +87,16 @@ void handle_JPIPstreamMSG(SOCKET connected_socket, cachelist_param_t *cachelist,
     cache->metadatalist = metadatalist;
 
     if (target) {
-        opj_free(target);
+        ci_free(target);
     }
     if (tid) {
-        opj_free(tid);
+        ci_free(tid);
     }
     if (cid) {
-        opj_free(cid);
+        ci_free(cid);
     }
 
-    response_signal(connected_socket, OPJ_TRUE);
+    response_signal(connected_socket, CI_TRUE);
 }
 
 void handle_PNMreqMSG(SOCKET connected_socket, Byte_t *jpipstream,
@@ -113,11 +113,11 @@ void handle_PNMreqMSG(SOCKET connected_socket, Byte_t *jpipstream,
 
     if (!(cache = search_cacheBycid(CIDorTID, cachelist)))
         if (!(cache = search_cacheBytid(CIDorTID, cachelist))) {
-            opj_free(CIDorTID);
+            ci_free(CIDorTID);
             return;
         }
 
-    opj_free(CIDorTID);
+    ci_free(CIDorTID);
 
     receive_line(connected_socket, tmp);
     fw = atoi(tmp);
@@ -134,8 +134,8 @@ void handle_PNMreqMSG(SOCKET connected_socket, Byte_t *jpipstream,
     send_PNMstream(connected_socket, pnmstream, ihdrbox->width, ihdrbox->height,
                    ihdrbox->nc, (Byte_t)maxval);
 
-    opj_free(ihdrbox);
-    opj_free(pnmstream);
+    ci_free(ihdrbox);
+    ci_free(pnmstream);
 }
 
 void handle_XMLreqMSG(SOCKET connected_socket, Byte_t *jpipstream,
@@ -149,29 +149,29 @@ void handle_XMLreqMSG(SOCKET connected_socket, Byte_t *jpipstream,
     cid = receive_string(connected_socket);
 
     if (!(cache = search_cacheBycid(cid, cachelist))) {
-        opj_free(cid);
+        ci_free(cid);
         return;
     }
 
-    opj_free(cid);
+    ci_free(cid);
 
     boxcontents = cache->metadatalist->last->boxcontents;
-    xmlstream = (Byte_t *)opj_malloc(boxcontents->length);
+    xmlstream = (Byte_t *)ci_malloc(boxcontents->length);
     memcpy(xmlstream, jpipstream + boxcontents->offset, boxcontents->length);
     send_XMLstream(connected_socket, xmlstream, boxcontents->length);
-    opj_free(xmlstream);
+    ci_free(xmlstream);
 }
 
 void handle_TIDreqMSG(SOCKET connected_socket, cachelist_param_t *cachelist)
 {
     char *target, *tid = NULL;
     cache_param_t *cache;
-    OPJ_SIZE_T tidlen = 0;
+    CI_SIZE_T tidlen = 0;
 
     target = receive_string(connected_socket);
     cache = search_cache(target, cachelist);
 
-    opj_free(target);
+    ci_free(target);
 
     if (cache) {
         tid = cache->tid;
@@ -184,12 +184,12 @@ void handle_CIDreqMSG(SOCKET connected_socket, cachelist_param_t *cachelist)
 {
     char *target, *cid = NULL;
     cache_param_t *cache;
-    OPJ_SIZE_T cidlen = 0;
+    CI_SIZE_T cidlen = 0;
 
     target = receive_string(connected_socket);
     cache = search_cache(target, cachelist);
 
-    opj_free(target);
+    ci_free(target);
 
     if (cache) {
         if (cache->numOfcid > 0) {
@@ -206,9 +206,9 @@ void handle_dstCIDreqMSG(SOCKET connected_socket, cachelist_param_t *cachelist)
 
     cid = receive_string(connected_socket);
     remove_cachecid(cid, cachelist);
-    response_signal(connected_socket, OPJ_TRUE);
+    response_signal(connected_socket, CI_TRUE);
 
-    opj_free(cid);
+    ci_free(cid);
 }
 
 void handle_SIZreqMSG(SOCKET connected_socket, Byte_t *jpipstream,
@@ -231,8 +231,8 @@ void handle_SIZreqMSG(SOCKET connected_socket, Byte_t *jpipstream,
         cache = search_cacheBycid(cid, cachelist);
     }
 
-    opj_free(tid);
-    opj_free(cid);
+    ci_free(tid);
+    ci_free(cid);
 
     width = height = 0;
     if (cache) {
@@ -257,17 +257,17 @@ void handle_JP2saveMSG(SOCKET connected_socket, cachelist_param_t *cachelist,
 
     cid = receive_string(connected_socket);
     if (!(cache = search_cacheBycid(cid, cachelist))) {
-        opj_free(cid);
+        ci_free(cid);
         return;
     }
 
-    opj_free(cid);
+    ci_free(cid);
 
     assert(cache->csn >= 0);
     jp2stream = recons_jp2(msgqueue, jpipstream, (Byte8_t)cache->csn, &jp2len);
 
     if (jp2stream) {
         save_codestream(jp2stream, jp2len, "jp2");
-        opj_free(jp2stream);
+        ci_free(jp2stream);
     }
 }

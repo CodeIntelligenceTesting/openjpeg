@@ -7,10 +7,10 @@ includedir=@includedir@
 
 Name: openjpip
 Description: JPEG2000 Interactivity tools, APIs and protocols (Part 9)
-URL: http://www.openjpeg.org/
+URL: http://www.openci.org/
 Version: @OPENJPEG_VERSION@
-Requires: libopenjp2
+Requires: liboci2
 Libs: -L${libdir} -lopenjpip
 Libs.private: -lm -lcurl -lfcgi -lpthread
 Cflags: -I${includedir}
-Cflags.private: -DOPJ_STATIC
+Cflags.private: -DCI_STATIC
